@@ -319,8 +319,8 @@ namespace SoMRandomizer.processing.openworld.randomization
                 return gottenPrizeNames.Contains(req.Substring(SpellShuffleAssignments.OWNED_SPIRIT_PREFIX.Length));
             byte family = SpellShuffleAssignments.getDependencyFamily(req);
             if(SpellShuffleAssignments.hasAssignments(context) && family >= 0x81 && family <= 0x88)
-                return gottenPrizeNames.Contains(req) &&
-                    SpellShuffleAssignments.getOrbCasters(context, family).Any(gottenPrizeNames.Contains);
+                return SpellShuffleAssignments.getOrbAccessPaths(context, family).Any(path =>
+                    gottenPrizeNames.Contains(path.Key) && gottenPrizeNames.Contains(path.Value));
             return haveRequirement(req, gottenPrizeNames, girlSpellsChars, spriteSpellsChars,
                 girlSpellChecks, spriteSpellChecks);
         }

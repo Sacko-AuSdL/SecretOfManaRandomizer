@@ -299,6 +299,8 @@ namespace SoMRandomizer.processing.hacks.openworld
             w.L(0xAF,0x7E00D4); for(int i=0;i<6;i++) w.B(0x4A); w.B(0xAA,0xE2,0x20);
             w.L(0xBF,ContextBase); w.B(0x48,0xA9,0); w.L(0x9F,ContextBase); w.B(0x68,0xC9,1); w.If(0xD0,"end");
             // The marker is consumed before validation on EVERY valid-target exit.
+            // Analyze uses its dedicated Sylphid pass, not a regular shuffled hit.
+            w.L(0xBF,ContextBase+2); w.B(0xC9,CrystalOrbAnalyze.ANALYZE_SPELL_ID); w.If(0xF0,"end");
             w.L(0xBF,ContextBase+1); w.B(0xC9,family); w.If(0xD0,"end");
             w.B(0xC2,0x20); w.L(0xBF,ContextBase+4); w.L(0xCF,0x7E00DC); w.If(0xD0,"end");
             w.L(0xAF,0x7E00D4); w.B(0xA8,0xE2,0x20);

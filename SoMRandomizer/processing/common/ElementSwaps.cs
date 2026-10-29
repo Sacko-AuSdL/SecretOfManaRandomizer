@@ -556,14 +556,17 @@ namespace SoMRandomizer.processing
 
                 for (int j=0; j < max; j++)
                 {
+                    byte actualSpell = (byte)spellIds[spellId++];
+                    // Analyze uses the dedicated, target-bound Sylphid pass;
+                    // a plain spell-ID comparison must not bypass that validation.
+                    if(actualSpell == CrystalOrbAnalyze.ANALYZE_SPELL_ID) continue;
                     // allow selected (all) spells
                     ev.Add(0x4E);
                     ev.Add(0x04);
                     ev.Add(0x81);
-                    ev.Add((byte)spellIds[spellId]);
+                    ev.Add(actualSpell);
                     ev.Add(0x02);
                     ev.Add(0x01);
-                    spellId++;
                 }
 
                 // set flag to 0, didn't find correct spell

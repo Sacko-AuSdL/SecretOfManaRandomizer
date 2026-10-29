@@ -106,6 +106,8 @@ namespace SoMRandomizer.processing.openworld
             // Install after CharacterClasses' role/menu patches; leave its native-ID calculation
             // and learned/level routing intact, replacing only the resulting player spell IDs.
             addModeSpecificHack(new SpellShuffle());
+            // Analyze identifies Orbs before their activation events, with or without Shuffle.
+            addModeSpecificHack(new CrystalOrbAnalyze());
             // show the seed as part of the intro menu screen
             // this needs to be the LAST thing since it's printing the state of our rng
             addModeSpecificHack(new TitleMenuSeedHashDisplay());

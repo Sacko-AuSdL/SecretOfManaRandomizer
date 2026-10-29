@@ -55,9 +55,11 @@ namespace SoMRandomizer.processing.openworld
             if (!isEnabled(settings) || hasAssignments(context)) return;
             // D0:DA75 chooses enemy records from bit 7. D0:DB32 explicitly admits species $55.
             // C0:3FAA notifies special targets before spell effects; damage is not required.
+            // Analyze has a separate Sylphid-only access rule, regardless of its ring.
             // Ally-only spells and the pinned Mana Magic entries cannot select an Orb.
             context.workingData.setIntArray(COMPATIBLE, Enumerable.Range(0, SPELL_COUNT)
-                .Where(id => (rom[0x102AD8 + id * 0x40] & 0x80) != 0).ToArray());
+                .Where(id => id != CrystalOrbAnalyze.ANALYZE_SPELL_ID &&
+                    (rom[0x102AD8 + id * 0x40] & 0x80) != 0).ToArray());
             if (isParty(settings)) resolveParty(context);
             else for (int slot = 0; slot < 3; slot++)
             {
@@ -144,7 +146,15 @@ namespace SoMRandomizer.processing.openworld
 
         public static List<string> getOrbCasters(RandoContext context, byte family)
         {
-            var result = new List<string>();
+            return getOrbAccessPaths(context, family).Select(path => path.Key).Distinct().ToList();
+        }
+
+        // Each alternative is (physical caster, spirit that unlocks the actual spell).
+        // Most spells use their destination ring; Analyze always opens Sylphid Orbs
+        // but still requires whichever ring actually contains it to have been obtained.
+        public static List<KeyValuePair<string, string>> getOrbAccessPaths(RandoContext context, byte family)
+        {
+            var result = new List<KeyValuePair<string, string>>();
             if (!hasAssignments(context)) return result;
             var compatible = new HashSet<int>(context.workingData.getIntArray(COMPATIBLE));
             for (int slot = 0; slot < 3; slot++)
@@ -153,10 +163,16 @@ namespace SoMRandomizer.processing.openworld
                 if (row == null) continue;
                 string role = context.workingData.get(Slots[slot] + "Class");
                 // Mana Magic is excluded both by targeting and by its late unlock.
-                if (getRoleSpellIds(role).Any(id => id != 0x20 && id != 0x23 &&
-                    getSpiritFamily(id) == family && compatible.Contains(row[id]))) result.Add(Slots[slot]);
+                foreach(int id in getRoleSpellIds(role).Where(id => id != 0x20 && id != 0x23))
+                {
+                    bool usable = row[id] == CrystalOrbAnalyze.ANALYZE_SPELL_ID
+                        ? family == 0x85
+                        : getSpiritFamily(id) == family && compatible.Contains(row[id]);
+                    if(usable) result.Add(new KeyValuePair<string, string>(Slots[slot],
+                        SomVanillaValues.elementOrbByteToName(getSpiritFamily(id), false) + " spells"));
+                }
             }
-            return result;
+            return result.Distinct().ToList();
         }
         public static List<byte> getValidOrbElements(RandoContext context)
         {

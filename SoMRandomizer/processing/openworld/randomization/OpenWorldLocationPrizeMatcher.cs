@@ -135,20 +135,22 @@ namespace SoMRandomizer.processing.openworld.randomization
                 string[] plLocked = prizeLocation.getLockedByPrizes(flammieDrumInLogic, upperLandOrbRequirement, goal, useCannonRegionModel);
                 foreach (string lockPrize in plLocked)
                 {
-                    removeByName(availablePrizes, lockPrize);
                     if (SpellShuffleAssignments.hasAssignments(context) && lockPrize.EndsWith(" spells"))
                     {
-                        List<string> casters = SpellShuffleAssignments.getOrbCasters(context,
+                        var paths = SpellShuffleAssignments.getOrbAccessPaths(context,
                             SpellShuffleAssignments.getDependencyFamily(lockPrize));
+                        // Only remove a spirit if EVERY way through this gate needs it.
+                        // Analyze may live in a different ring from the Sylphid requirement.
+                        var spirits = paths.Select(path => path.Value).Distinct().ToList();
+                        if(spirits.Count == 1) removeByName(availablePrizes, spirits[0]);
+                        var casters = paths.Select(path => path.Key).Distinct().ToList();
                         if(casters.Count == 1) removeByName(availablePrizes, casters[0]);
                     }
-                    else if (lockPrize == "lumina spells")
+                    else
                     {
-                        removeByName(availablePrizes, "girl");
-                    }
-                    else if (lockPrize.Contains(" spells"))
-                    {
-                        removeByName(availablePrizes, "sprite");
+                        removeByName(availablePrizes, lockPrize);
+                        if (lockPrize == "lumina spells") removeByName(availablePrizes, "girl");
+                        else if (lockPrize.Contains(" spells")) removeByName(availablePrizes, "sprite");
                     }
                 }
 

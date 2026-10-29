@@ -90,7 +90,9 @@ namespace SoMRandomizer.processing.common
         public const int SAVED_MUSIC_SLOT_16BIT = 0x7E044F;
         public const int SAVED_MUSIC_SCRATCH_16BIT = 0x7E0451;
         // SpellShuffle: one confirmed-magic context per actor, not a global last-menu value.
-        // 12 records x 8 bytes: valid, family, actual spell, caster slot, map word, reserved.
+        // 12 records x 8 bytes: state, family, actual spell, caster slot, map word, event word.
+        // State 1 is a normal shuffled hit; Analyze uses 2 (pending) then 3
+        // (validated Sylphid pass). The event word binds Analyze to its Orb.
         // Cleared on every map load; never serialized into the immutable seed assignment.
         public const int SPELL_SHUFFLE_ORB_CONTEXT = 0x7E0453;
         public const int SPELL_SHUFFLE_ORB_CONTEXT_LENGTH = 96;
