@@ -200,6 +200,19 @@ public sealed class SpellShuffleMachine
             case 0x5C: PC=O(3); break;
             case 0x7C: v=O(2); PC=(PC&0xFF0000)|Read((PC&0xFF0000)+v+X,2); break;
             case 0x60: v=Pull(2); PC=v==0xFFFE ? End : (PC&0xFF0000)|((v+1)&65535); break;
+            case 0x3B: L(S); break;
+            case 0x86: Write(DP+O(1),X,IW); break;
+            case 0xBE: X=Read(Abs()+Y,IW); NZ(X,IW); break;
+            case 0x3F: L(A&Read(O(3)+X,W)); break;
+            case 0x1F: L(A|Read(O(3)+X,W)); break;
+            case 0x91: Write(DB*65536+Read(DP+O(1),2)+Y,A,W); break;
+            case 0x05: L(A|Read(DP+O(1),W)); break;
+            case 0x6F: Math(Read(O(3),W),false); break;
+            case 0x79: Math(Read(Abs()+Y,W),false); break;
+            case 0xFF: Math(Read(O(3)+X,W),true); break;
+            case 0xD9: C(Read(Abs()+Y,W),A,W); break;
+            case 0xE6: v=DP+O(1); int inc=Read(v,W)+1; Write(v,inc,W); NZ(inc,W); break;
+            case 0xFC: v=O(2); v=Read((PC&0xFF0000)+v+X,2); Push((PC-1)&65535,2); PC=(PC&0xFF0000)|v; break;
             case 0xEA: break;
             default: throw new Exception("Unsupported spell instruction "+op.ToString("X2")+" at "+at.ToString("X6"));
         }

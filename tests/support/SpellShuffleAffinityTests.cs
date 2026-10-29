@@ -59,6 +59,78 @@ public static class SpellShuffleAffinityTests
         Check(m.S==0x1FF,"Native HP calculation unbalanced stack");
         return m.Read(0x7EE7F1,2);
     }
+    private static int[] MpDrain(byte[] rom,int caster,int spirit,int weak,int resist,
+        int targetMp=99,int casterMp=99,bool reverse=false) {
+        var m=Machine(rom,caster,0x19,spirit); m.Y=caster;
+        m.Write(0x7EE1A1+0x600,weak,1); m.Write(0x7EE1A3+0x600,resist,1);
+        m.Write(0x7EE192+0x600,reverse?0x40:0,1);
+        m.Write(0x7EE186+0x600,targetMp,1); m.Write(0x7EE186+caster,casterMp,1);
+        m.Write(0x7EE182+0x600,777,2); m.Write(0x7EE182+caster,555,2);
+        m.Write(0x7EE1F1+0x600,0x1234,2); m.Write(0x7EE1F1+caster,0x5678,2);
+        // Controlled native formula inputs: 240 neutral damage-equivalent / 10 MP.
+        m.Write(0x7E0391,80,1); m.Write(0x7E0396,40,2); m.Write(0x7E039D,2,1);
+        m.Run(0xC8EC3B,true); // actual MP handler, NOT the HP handler
+        Check(m.S==0x1FF && m.DB==0x7E && m.DP==0x300,"MP absorb corrupted execution state");
+        Check(m.Read(0x7EE182+0x600,2)==777 && m.Read(0x7EE182+caster,2)==555 &&
+            m.Read(0x7EE1F1+0x600,2)==0x1234 && m.Read(0x7EE1F1+caster,2)==0x5678,
+            "MP absorb became HP damage/healing");
+        return new[] {m.Read(0x7EE1F5+0x600,1),m.Read(0x7EE1F6+caster,1),
+            m.Read(0x7EE1F5+caster,1),m.Read(0x7EE1F6+0x600,1)};
+    }
+    private static void AbsorbChecks(byte[] native) {
+        var off=new OpenWorldSettings(new CommonSettings()); off.set("mode","open"); off.set("spellShuffle","off");
+        var untouched=Copy(native); Apply(new SpellShuffle(),native,untouched,off,Context());
+        Check(untouched.SequenceEqual(Copy(native)),"Off modified the ROM");
+        Check(MpDrain(untouched,0,2,8,0)[0]==24 && MpDrain(untouched,0,2,64,0)[0]==48 &&
+            MpDrain(untouched,0,2,0,64)[0]==12,"Off MP absorb stopped using native Luna affinity");
+        foreach(string mode in new[] {"perCharacter","party"}) {
+            var s=new OpenWorldSettings(new CommonSettings()); s.set("mode","open"); s.set("spellShuffle",mode);
+            var c=Context(); SpellShuffleAssignments.resolveAndStore(s,c,native);
+            var rows=Enumerable.Range(0,3).Select(i=>Enumerable.Range(0,42).ToArray()).ToArray();
+            // Unique within each character; different physical casters use different spirits.
+            foreach(int slot in Enumerable.Range(0,3)) {
+                int destination=slot==0?12:slot==1?6:18;
+                int previous=rows[slot][destination]; rows[slot][destination]=25; rows[slot][25]=previous;
+                c.workingData.setIntArray(SpellShuffleAssignments.ROW_PREFIX+slot,rows[slot]);
+            }
+            var rom=Copy(native); Apply(new CharacterClasses(),native,rom,s,c); Apply(new SpellShuffle(),native,rom,s,c);
+            Check(rom.Skip(0x8EC3B).Take(0x8ED04-0x8EC3B).SequenceEqual(native.Skip(0x8EC3B).Take(0x8ED04-0x8EC3B)),
+                "MP absorption/reverse/cap handlers were patched");
+            for(int slot=0;slot<3;slot++) {
+                int spirit=slot==0?2:slot==1?1:3, bit=Bits[spirit], caster=slot*512;
+                Check(MpDrain(rom,caster,spirit,0,0)[0]==24,"Neutral MP drain changed");
+                Check(MpDrain(rom,caster,spirit,bit,0)[0]==48,"Destination weakness did not double MP drain");
+                Check(MpDrain(rom,caster,spirit,0,bit)[0]==12,"Destination resistance did not halve MP drain");
+                Check(MpDrain(rom,caster,spirit,64,0)[0]==24 && MpDrain(rom,caster,spirit,0,64)[0]==24,
+                    "Shuffled MP absorb retained Luna affinity");
+                var normal=MpDrain(rom,caster,spirit,bit,0,7);
+                Check(normal.SequenceEqual(new[] {7,7,0,0}),"Target-MP cap/recovery changed");
+                Check(MpDrain(rom,caster,spirit,0,0,0).All(v=>v==0),"Empty target created MP");
+                var reverse=MpDrain(rom,caster,spirit,bit,0,99,5,true);
+                Check(reverse.SequenceEqual(new[] {0,0,5,5}),"Native reverse-drain direction/source-MP cap changed");
+                Check(Factor(Machine(rom,caster,25,(spirit+1)%8),64,0)==4,
+                    "Invalid assignment did not fall back to native affinity");
+            }
+            if(mode=="party") {
+                // Two actual instances on ONE caster, distinguished by queued spirit.
+                int t=rows[0][6]; rows[0][6]=rows[1][6]; rows[1][6]=t;
+                for(int i=0;i<3;i++) c.workingData.setIntArray(SpellShuffleAssignments.ROW_PREFIX+i,rows[i]);
+                var duplicates=Copy(native); Apply(new CharacterClasses(),native,duplicates,s,c); Apply(new SpellShuffle(),native,duplicates,s,c);
+                Check(MpDrain(duplicates,0,2,8,0)[0]==48 && MpDrain(duplicates,0,1,4,0)[0]==48 &&
+                    MpDrain(duplicates,0,1,8,0)[0]==24,"Duplicate MP absorb ignored queued spirit");
+                // Transfer a Sprite-origin instance to an actual Girl-role slot.
+                var cross=Context(); cross.workingData.set("boyClass","OGgirl");
+                SpellShuffleAssignments.resolveAndStore(s,cross,native);
+                var girl=Enumerable.Range(0,42).ToArray(); var sprite=Enumerable.Range(0,42).ToArray();
+                girl[15]=25; sprite[25]=15;
+                cross.workingData.setIntArray(SpellShuffleAssignments.ROW_PREFIX+0,girl);
+                cross.workingData.setIntArray(SpellShuffleAssignments.ROW_PREFIX+1,sprite);
+                cross.workingData.setIntArray(SpellShuffleAssignments.ROW_PREFIX+2,Enumerable.Range(0,42).ToArray());
+                var cr=Copy(native); Apply(new CharacterClasses(),native,cr,s,cross); Apply(new SpellShuffle(),native,cr,s,cross);
+                Check(MpDrain(cr,0,2,8,0)[0]==48,"Cross-role Girl MP absorb lost Fire affinity");
+            }
+        }
+    }
     public static string Run(byte[] native) {
         count=0;
         foreach(string mode in new[] {"perCharacter","party"}) {
@@ -75,7 +147,7 @@ public static class SpellShuffleAffinityTests
                 int id=SpellShuffleAssignments.getRow(c,slot)[dest], spirit=SpellShuffleAssignments.getSpiritIndex(dest);
                 // Only ordinary HP-damaging and HP-absorb native handlers should remap.
                 int handler=native[0x8E801+id*2]|native[0x8E802+id*2]<<8;
-                bool hp=new[] {0xEA8B,0xEB39,0xEB54,0xEBCA,0xEBE5}.Contains(handler);
+                bool hp=new[] {0xEA8B,0xEB39,0xEB54,0xEBCA,0xEBE5,0xEC3B}.Contains(handler);
                 if(!hp) { SameNative(native,rom,slot*512,id,spirit); continue; }
                 foreach(int target in new[] {0x600,0x800,0xA00,0x200}) { // multi-target and reflected player target
                     var m=Machine(rom,slot*512,id,spirit,target);
@@ -139,6 +211,7 @@ public static class SpellShuffleAffinityTests
         Check(Factor(pending,1,0)==4,"Simultaneous Sprite cast replaced Girl source");
         pending.Write(0x7E0383,0x400,2); pending.Write(0x7E03DC,6*64,2); pending.X=0x800;
         Check(Factor(pending,8,0)==4,"Simultaneous Girl cast replaced Sprite source");
-        return "PASS: "+count+" generated/native affinity, duplicate, caster, queue, enemy, support, RNG and damage-scaling assertions.";
+        AbsorbChecks(native);
+        return "PASS: "+count+" generated/native affinity, MP absorption/reverse/caps, duplicate, caster, queue, enemy, support, RNG and damage-scaling assertions.";
     }
 }

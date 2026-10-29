@@ -14,7 +14,7 @@ namespace SoMRandomizer.processing.hacks.openworld
     /// Player-menu ID remapping, installed AFTER CharacterClasses. All enemy/effect tables stay
     /// native. A confirmed special-target hit snapshots its source family: Per Character
     /// uses the unique inverse; Party uses the caster's queued spirit and learned membership.
-    /// Neither uses another player's menu or a mutable spell-power field. HP-damage
+    /// Neither uses another player's menu or a mutable spell-power field. HP/MP absorption and damage
     /// affinity independently reads the executing caster's queued destination spirit.
     /// </summary>
     public sealed class SpellShuffle : RandoProcessor
@@ -124,11 +124,12 @@ namespace SoMRandomizer.processing.hacks.openworld
             }
             int damageIds=context.workingOffset;
             // Native HP handlers: EA8B, EB39 (damage+slow), EB54 (HP absorb),
-            // EBCA (damage+confuse), EBE5 (damage+status). Status-only EA97/EBF4,
-            // MP absorb EC3B, random Lunar Magic EEF5 and percentage Evil Gate
+            // EBCA (damage+confuse), EBE5 (damage+status), plus MP absorb EC3B.
+            // Only their affinity read changes; absorption/caps/reverse drain stay native.
+            // Status-only EA97/EBF4, random Lunar Magic EEF5 and percentage Evil Gate
             // ED82 retain their native special mechanics. Mana Magic never enters.
-            var hpSpells=new HashSet<int> {0,1,6,7,8,12,13,14,16,17,18,19,31,37,40};
-            for(int id=0;id<42;id++) outRom[context.workingOffset++]=(byte)(hpSpells.Contains(id)?1:0);
+            var affinitySpells=new HashSet<int> {0,1,6,7,8,12,13,14,16,17,18,19,25,31,37,40};
+            for(int id=0;id<42;id++) outRom[context.workingOffset++]=(byte)(affinitySpells.Contains(id)?1:0);
             int affinityBits=context.workingOffset;
             // Orb-family order $81-$88 is NOT the native damage-bit order.
             foreach(byte bit in new byte[] {1,4,8,32,2,16,64,128}) outRom[context.workingOffset++]=bit;
@@ -221,7 +222,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             // InitialValues runs among common hacks, before this processor. Initialization
             // therefore belongs to the map-load hook, including the first startup map and
             // save/load restoration, rather than late additions to initialValues.
-            Logging.log("Spell Shuffle hooks: $D0:CEB2, $D0:D074/D080/D089, $C0:3FAA, $C0:BC14, $C8:E8A0 (player HP affinity); tables ROM $"+table.ToString("X6"));
+            Logging.log("Spell Shuffle hooks: $D0:CEB2, $D0:D074/D080/D089, $C0:3FAA, $C0:BC14, $C8:E8A0 (player damage/absorb affinity); tables ROM $"+table.ToString("X6"));
             return true;
         }
 
