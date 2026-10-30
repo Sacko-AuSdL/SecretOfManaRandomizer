@@ -2,6 +2,8 @@
 using SoMRandomizer.logging;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.util;
+using System.Collections.Generic;
 using static SoMRandomizer.processing.hacks.openworld.XmasRandoData;
 using static SoMRandomizer.processing.common.SomVanillaValues;
 
@@ -218,6 +220,19 @@ namespace SoMRandomizer.processing.openworld.events
             setObjectAlwaysVisible(outRom, MAPNUM_UNDINECAVE_EXTERIOR, 0);
             setObjectAlwaysVisible(outRom, MAPNUM_UNDINECAVE_EXTERIOR, 1);
             setObjectAlwaysVisible(outRom, MAPNUM_UNDINECAVE_EXTERIOR, 2);
+
+            // Undine's bottom exit normally restores the volatile CE00 room cache,
+            // including CE08 (the previous map). Loading an autosave directly into
+            // this room cannot reconstruct that cache. Use its existing Door $147
+            // triggers instead: tile $77 is graphically identical to $B4, but is a
+            // normal door tile rather than a cached-room return. Piece $34 belongs
+            // to this native room only; keep its geometry and every other tile.
+            // This also repairs existing saves without changing the save format.
+            byte[,] undineRoom = VanillaMapUtil.loadVanillaMapPiece(origRom, 0x34);
+            undineRoom[14, 34] = 0x77;
+            undineRoom[15, 34] = 0x77;
+            context.replacementMapPieces.Add(0x34,
+                new List<byte>(SomMapCompressor.EncodeMap(undineRoom)));
 
             // remove scorpion guys on salamando town map
             setObjectNeverVisible(outRom, MAPNUM_ICECOUNTRY_PARADISETOWN_COLD, 2);
