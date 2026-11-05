@@ -1,0 +1,20 @@
+Map,BossId,Placement,StageA,StageB,Evidence,Scope,StageBProgression,PartyDefeat,EntrySafety
+340,80,direct,passed,passed,User latest four production/StageB ROM acceptance,Triple native Sandship; transformations rewards Meria reentry autosave wipe,passed,prior-full-acceptance,no-issue-reported
+277,5B,direct,passed,passed,User latest four production/StageB ROM acceptance,Spikey native Undine; NPC prizes exits reload wipe,passed,prior-full-acceptance,no-issue-reported
+340,73,direct,passed,passed,User latest four production/StageB ROM acceptance,Snow Fix1 scroll plus Fix2 display,passed,prior-full-acceptance,no-issue-reported
+277,5D,direct,passed,passed,User latest four production/StageB ROM acceptance,Spring Fix2 accepted unchanged; lower-left landing not observed,passed,prior-full-acceptance,no-issue-reported
+260,6A,redirect,passed,passed,User LimeInMantis-TextboxFinal acceptance,Neutral stage and multiline dialogue return accepted,passed,prior-full-acceptance,no-issue-reported
+260,7C,redirect,passed,passed,User DreadInMantis-TextboxFinal acceptance,Neutral stage and multiline dialogue return accepted,passed,prior-full-acceptance,no-issue-reported
+260,80,redirect,passed,passed,User final Triple Tonpole runtime validation,Full implementation balance enabled,passed,prior-full-acceptance,no-issue-reported
+277,80,redirect,passed,passed,User accepted Triple/Undine fixes and cached-return Mesen validation,Three deaths completed reentry and NPC autosave exit,passed,prior-full-acceptance,no-issue-reported
+361,57,direct,passed,passed,User final Triple Tonpole runtime validation,Normal enemies and Ice Palace Mantis progression,passed,prior-full-acceptance,no-issue-reported
+407,57,redirect,passed,passed,User Doom slot redirect runtime approval,Destination-owned Northtown return and progression,passed,prior-full-acceptance,no-issue-reported
+260,81,redirect,passed,passed,User Doppelganger Phase1 acceptance,Normal party and three Sprite roles; incidental ghost observation remains separate,passed,prior-full-acceptance,no-issue-reported
+72,57,redirect,passed,passed,User final Jehk reverse-placement acceptance,Mantis trial reward return and completed reentry,passed,prior-full-acceptance,no-issue-reported
+364,77,direct,passed,passed,User Round1 StageB emulator acceptance 5/5,Completion Gold Key once exit cleared reentry autosave soft reset and Game Over passed; acceptable staircase background artifact,passed,passed,no-issue-reported
+377,61,direct,issues,unknown,User Round1 Snes9x 1.60 DoomsWall-MetalMantis StageA,Trapping and unreliable frontal eye Bow hits; post-combat black gaps override earlier no-trapping checkbox; higher Y13 initially fits eyes but native descent reaches invalid floor before shared crush threshold; BG2 still unresolved,not-tested,not-tested,no-issue-reported
+361,6B,direct,passed,integration-passed-entry-review,User normal progression and Quick-KO Game Over passed; Mesen C040BE X0200 HP0001->0000,Entry timing unresolved: F1 word8000 and D0 wordF400 have low bytes00; pre-hit actor movement gates not captured; production gated,passed,passed,under-review
+72,59,direct,passed,progression-passed,User Round1 StageB emulator acceptance 4/5; party defeat NOT tested,Burrow positions Bramblers spikes reachability and defeat accepted; victory Gold Key exit reentry autosave passed; manual Game Over untested,passed,not-tested,no-issue-reported
+204,71,direct,passed,progression-passed,User Round1 StageB emulator acceptance 4/5; party defeat NOT tested,Swallow transformation reachability and defeat accepted; cosmetic leaf occlusion caveat; victory Gold Key exit reentry autosave passed; manual Game Over untested,passed,not-tested,no-issue-reported
+377,76,direct,passed,passed,User consolidated successful Stage B acceptance; previous Stage A acceptance retained,Occasional Whip misses; no proven native-behavior deviation,passed,passed,no-issue-reported
+361,68,direct,passed,passed,User consolidated successful Stage B acceptance; previous Stage A acceptance retained,Native secondary Brambler indexing caveat retained; no extra enemy added,passed,passed,no-issue-reported
