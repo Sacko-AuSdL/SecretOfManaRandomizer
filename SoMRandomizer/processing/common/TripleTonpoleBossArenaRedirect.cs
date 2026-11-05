@@ -41,7 +41,7 @@ namespace SoMRandomizer.processing.common
         // Exactly the ordinary bosses formerly copied from Undine Cave. No
         // unsupported jumping, wall, dragon, or Mode-7 species are added.
         public static readonly byte[] ICE_BOSSES = VanillaBossMaps.TONPOLE.allSupportedBosses
-            .Concat(new[] { BOSS_ID }).ToArray();
+            .Concat(new[] { BOSS_ID, BOSSID_BOREAL }).ToArray();
 
         public static void reset(RandoContext context)
         {

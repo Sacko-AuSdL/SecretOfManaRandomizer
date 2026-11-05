@@ -425,6 +425,9 @@ namespace SoMRandomizer.processing.common
                 }
             }
 
+            if (randoMode == OpenWorldSettings.MODE_KEY)
+                AcceptedDirectBossPlacements.Prepare(context, newBossNums);
+
             foreach (VanillaBossMap testMap in swapMaps)
             {
                 byte bossNum = newBossNums[testMap];
@@ -437,6 +440,11 @@ namespace SoMRandomizer.processing.common
                 }
                 if (testMap == VanillaBossMaps.TRIPLE_TONPOLE)
                     context.workingData.setInt(TripleTonpoleBossArenaRedirect.PROPERTY_ICE_BOSS, bossNum);
+                if (randoMode == OpenWorldSettings.MODE_KEY && AcceptedDirectBossPlacements.UsesLateActor(context, testMap.originalMapNum))
+                {
+                    Logging.log("Boss map " + testMap + " has boss " + bossNum + ", accepted direct arena", "spoiler");
+                    continue;
+                }
                 if (bossNum == TripleTonpoleBossArenaRedirect.BOSS_ID)
                 {
                     Logging.log("Boss map " + testMap + " has boss Triple Tonpole (128)", "spoiler");

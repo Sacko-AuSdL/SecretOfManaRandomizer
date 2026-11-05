@@ -108,6 +108,8 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new SpellShuffle());
             // Analyze identifies Orbs before their activation events, with or without Shuffle.
             addModeSpecificHack(new CrystalOrbAnalyze());
+            // After all original-offset native-object writers, before serialization.
+            addModeSpecificHack(new AcceptedDirectBossPlacements());
             // show the seed as part of the intro menu screen
             // this needs to be the LAST thing since it's printing the state of our rng
             addModeSpecificHack(new TitleMenuSeedHashDisplay());
