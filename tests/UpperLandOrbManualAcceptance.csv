@@ -1,0 +1,4 @@
+Revision,Approach,Status,ROM,SHA256,Evidence
+Fix1,Both,superseded,UpperLand-Matango-WeaponOrb-Access-Fix1.sfc,994A643A14DBCAB538EBD512829F5D15029A5B83A221BCC5862ECA0EAA82BEFE,Relocation solved western access but regressed the eastern approach; retained historical diagnostic
+Fix2,West,passed,UpperLand-Matango-WeaponOrb-Access-Fix2.sfc,5337BCB4CA804EDB0E45DBE320E9426E504A57E5D949C57E161B74505A0064BA,User Mesen acceptance of closed-state Sword contact and wrong weapon rejection; opening and passage; persistence
+Fix2,East,passed,UpperLand-Matango-WeaponOrb-Access-Fix2-East.sfc,AD688882B550EEDD8408432652F77742E9F31000D3C874937832AFB375160992,User independent fresh-state Mesen acceptance; Sword contact and wrong weapon rejection; opening and passage; persistence

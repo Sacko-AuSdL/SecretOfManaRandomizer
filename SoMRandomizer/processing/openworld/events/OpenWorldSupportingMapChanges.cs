@@ -2,6 +2,7 @@
 using SoMRandomizer.logging;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.processing.hacks.openworld;
 using SoMRandomizer.util;
 using System.Collections.Generic;
 using static SoMRandomizer.processing.hacks.openworld.XmasRandoData;
@@ -25,6 +26,8 @@ namespace SoMRandomizer.processing.openworld.events
         {
             bool flammieDrumInLogic = settings.getBool(OpenWorldSettings.PROPERTYNAME_FLAMMIE_DRUM_IN_LOGIC);
             string goal = context.workingData.get(OpenWorldGoalProcessor.GOAL_SHORT_NAME);
+
+            makeUpperLandWeaponOrbAccessible(origRom, outRom, context);
 
             if(goal == OpenWorldGoalProcessor.GOAL_GIFTMODE || goal == OpenWorldGoalProcessor.GOAL_REINDEER)
             {
@@ -578,6 +581,48 @@ namespace SoMRandomizer.processing.openworld.events
             int mapObjOffset = VanillaMapUtil.getObjectOffset(outRom, mapNum);
             mapObjOffset += 8; // skip header
             return outRom[mapObjOffset + 8 * objNum + index];
+        }
+
+        private static void makeUpperLandWeaponOrbAccessible(byte[] origRom, byte[] outRom, RandoContext context)
+        {
+            CrystalOrbRequirement requirement;
+            if (!CrystalOrbRequirements.getResolvedRequirements(context).TryGetValue(
+                ElementSwaps.ORBMAP_UPPERLAND, out requirement)
+                || requirement.Type != CrystalOrbRequirementType.SpecificWeapon) return;
+
+            // Keep the Orb at its native (28,62). Replace the wide closed-state
+            // tree with a one-column hedge at x28, y61..64. The retained forest
+            // above and native forest below seal both ends, while the road on each
+            // side gives real weapon probes an unobstructed adjacent approach.
+            // The existing flag $20=4 removes these SAME conditional pieces.
+            foreach (int id in new[] { 0x11A, 0x120 })
+            {
+                byte[,] native = VanillaMapUtil.loadVanillaMapPiece(origRom, id);
+                byte[,] floor = VanillaMapUtil.loadVanillaMapPiece(origRom, id == 0x11A ? 0x115 : 0x116);
+                byte[,] data = (byte[,])native.Clone();
+                int ox = id == 0x11A ? 21 : 20, oy = id == 0x11A ? 57 : 56;
+                for (int y = 0; y < data.GetLength(1); y++)
+                    for (int x = 0; x < data.GetLength(0); x++)
+                        if (id == 0x120 || y >= 4) data[x, y] = floor[x + ox, y + oy];
+                if (id == 0x11A) for (int y = 4; y < 8; y++) data[7, y] = 0x8F;
+                List<byte> existing;
+                if (context.replacementMapPieces.TryGetValue(id, out existing))
+                {
+                    byte[,] prior = SomMapCompressor.DecodeMap(existing.ToArray());
+                    for (int y = 0; y < data.GetLength(1); y++)
+                        for (int x = 0; x < data.GetLength(0); x++)
+                            if (prior[x, y] != native[x, y] && prior[x, y] != data[x, y])
+                            {
+                                if (native[x, y] == data[x, y]) data[x, y] = prior[x, y];
+                                else throw new System.InvalidOperationException("Upper Land gate piece already modified.");
+                            }
+                }
+                context.replacementMapPieces[id] = new List<byte>(SomMapCompressor.EncodeMap(data));
+            }
+            MapObject orb = VanillaMapUtil.getObjects(outRom, MAPNUM_UPPERLAND_SOUTHEAST)[0];
+            if (orb.getSpecies() != 0x55 || orb.getYpos() != 62
+                || orb.getXpos() != 28)
+                throw new System.InvalidOperationException("Upper Land Orb object already modified.");
         }
 
         private static byte getObjectX(byte[] outRom, int mapNum, int objNum)
