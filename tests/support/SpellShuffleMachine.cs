@@ -192,6 +192,7 @@ public sealed class SpellShuffleMachine
             case 0x87: Write(Read(DP+O(1),3),A,W);break;
             case 0x23: L(A&Read(S+O(1),W)); break;
             case 0x09: L(A|O(W)); break;
+            case 0x03: L(A|Read((S+O(1))&65535,W)); break;
             case 0x1D: L(A|Read(Abs()+X,W)); break;
             case 0x0D: L(A|Read(Abs(),W)); break;
             case 0x19: L(A|Read(Abs()+Y,W)); break;

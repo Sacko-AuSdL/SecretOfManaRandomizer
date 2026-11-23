@@ -96,7 +96,10 @@ namespace SoMRandomizer.processing.common
         // Cleared on every map load; never serialized into the immutable seed assignment.
         public const int SPELL_SHUFFLE_ORB_CONTEXT = 0x7E0453;
         public const int SPELL_SHUFFLE_ORB_CONTEXT_LENGTH = 96;
-        // next: +179
+        // Volatile Ring cursors: 3 items + 3 armor + 3 spirits + 3x8 spells.
+        // Initialized alongside native ring scratch; never added to SRAM.
+        public const int CHARACTER_RING_STATE = 0x7E04B3;
+        // next: +212
 
         // /////////////////////
         // Open world enemy level stuff

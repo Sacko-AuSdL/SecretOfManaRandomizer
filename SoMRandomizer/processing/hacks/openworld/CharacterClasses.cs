@@ -28,6 +28,8 @@ namespace SoMRandomizer.processing.hacks.openworld
                 return false;
             }
 
+            CharacterMenuState.Install(origRom, outRom, context);
+
             // MOPPLE: this hack should include changes to mana magic to allow casting it on a "boy" type character
             // holding the mana sword.  there is a ton of stuff hardcoded to look specifically for the boy that needs
             // to be changed for it to work.
@@ -662,10 +664,8 @@ namespace SoMRandomizer.processing.hacks.openworld
             outRom[context.workingOffset++] = 0x00;
             outRom[context.workingOffset++] = 0x04;
             // next:
-            // LDA $1874 (vanilla) - girl spells selected element
-            outRom[context.workingOffset++] = 0xAD;
-            outRom[context.workingOffset++] = 0x74;
-            outRom[context.workingOffset++] = 0x18;
+            // Role chooses spell ownership; physical slot owns the cursor.
+            CharacterMenuState.EmitElementRead8(outRom, context);
             // INC A (vanilla)
             outRom[context.workingOffset++] = 0x1A;
             // CMP #07 (vanilla)
@@ -801,10 +801,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             outRom[context.workingOffset++] = 0x00;
             outRom[context.workingOffset++] = 0x04;
             // next:
-            // LDA $1875 (vanilla) - sprite spells selected element
-            outRom[context.workingOffset++] = 0xAD;
-            outRom[context.workingOffset++] = 0x75;
-            outRom[context.workingOffset++] = 0x18;
+            CharacterMenuState.EmitElementRead8(outRom, context);
             // INC A (vanilla)
             outRom[context.workingOffset++] = 0x1A;
             // PHA (vanilla)
@@ -1274,20 +1271,13 @@ namespace SoMRandomizer.processing.hacks.openworld
                 int loopJumpBackSource = context.workingOffset;
                 outRom[context.workingOffset++] = 0x00; // - to be filled in later
 
-                if (charClass == "OGgirl")
-                {
-                    // LDA $1874 - girl selected element in menu
-                    outRom[context.workingOffset++] = 0xAD;
-                    outRom[context.workingOffset++] = 0x74;
-                    outRom[context.workingOffset++] = 0x18;
-                }
-                else
-                {
-                    // LDA $1875 - sprite selected element in menu
-                    outRom[context.workingOffset++] = 0xAD;
-                    outRom[context.workingOffset++] = 0x75;
-                    outRom[context.workingOffset++] = 0x18;
-                }
+                // The icon layout is role-specific, but its remembered choice
+                // is owned by this party slot, including duplicate roles.
+                int selected = CharacterMenuState.Elements + charId;
+                outRom[context.workingOffset++] = 0xAF;
+                outRom[context.workingOffset++] = (byte)selected;
+                outRom[context.workingOffset++] = (byte)(selected >> 8);
+                outRom[context.workingOffset++] = (byte)(selected >> 16);
                 // AND #00FF
                 outRom[context.workingOffset++] = 0x29;
                 outRom[context.workingOffset++] = 0xFF;
