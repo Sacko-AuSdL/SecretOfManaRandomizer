@@ -110,6 +110,8 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new CrystalOrbAnalyze());
             // After all original-offset native-object writers, before serialization.
             addModeSpecificHack(new AcceptedDirectBossPlacements());
+            // Arm enemies on map load; release after entry control and reaction time.
+            addModeSpecificHack(new BossEntryDelay());
             // show the seed as part of the intro menu screen
             // this needs to be the LAST thing since it's printing the state of our rng
             addModeSpecificHack(new TitleMenuSeedHashDisplay());

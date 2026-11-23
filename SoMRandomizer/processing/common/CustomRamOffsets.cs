@@ -99,7 +99,10 @@ namespace SoMRandomizer.processing.common
         // Volatile Ring cursors: 3 items + 3 armor + 3 spirits + 3x8 spells.
         // Initialized alongside native ring scratch; never added to SRAM.
         public const int CHARACTER_RING_STATE = 0x7E04B3;
-        // next: +212
+        // Volatile encounter startup: FF waits for entry/control restoration,
+        // 60..1 is reaction time, zero permanently releases this map visit.
+        public const int BOSS_ENTRY_DELAY = 0x7E04D4;
+        // next: +213
 
         // /////////////////////
         // Open world enemy level stuff
