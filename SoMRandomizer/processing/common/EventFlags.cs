@@ -103,7 +103,8 @@
         public const byte SEA_HARES_TAIL_FLAG = 0x29;
         public const byte BOSS_RUSH_PHANNA_HEALS_FLAG = 0x29; // boss rush only; number of heals left
 
-        // 0x2a unused?
+        // 0x2a: Shade empty-prize collection in ordinary Open World goals;
+        // Christmas modes retain their existing use (ShadeEmptyPrizeGuard).
 
         public const byte FIRE_PALACE_SWITCHES_FLAG = 0x2B;
 

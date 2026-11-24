@@ -77,6 +77,8 @@ namespace SoMRandomizer.processing.openworld.randomization
                 context.replacementEvents[eventNum] = filteredEvent;
             }
 
+            ShadeEmptyPrizeGuard.Apply(prizePlacements, context);
+
             if (goal == OpenWorldGoalProcessor.GOAL_GIFTMODE)
             {
                 GiftModeProcessing.makeGiftModeEvents(settings, context);
