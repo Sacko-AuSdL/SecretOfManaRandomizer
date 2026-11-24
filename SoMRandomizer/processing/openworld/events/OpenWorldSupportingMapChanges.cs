@@ -52,7 +52,8 @@ namespace SoMRandomizer.processing.openworld.events
             else if (flammieDrumInLogic)
             {
                 int waterfallDoorNum = 0x82;
-                if(OpenWorldStartingLocation.useKakkara(settings, context))
+                OpenWorldStartingLocation.StartingTown town = OpenWorldStartingLocation.getTown(settings, context);
+                if(town != null)
                 {
                     // Door $228 supplies the proven Kakkara destination (map 89 at 29,36),
                     // but its $81 transition first walks an actor up out of the active desert
@@ -60,9 +61,9 @@ namespace SoMRandomizer.processing.openworld.events
                     // exit phase, so Door $82 needs the same direct $00 startup transition as
                     // the established Potos start.
                     Door kakkaraStartDoor = new Door();
-                    kakkaraStartDoor.setTargetMap((ushort)OpenWorldStartingLocation.KAKKARA_MAP);
-                    kakkaraStartDoor.setXpos((byte)OpenWorldStartingLocation.KAKKARA_X);
-                    kakkaraStartDoor.setYpos((byte)OpenWorldStartingLocation.KAKKARA_Y);
+                    kakkaraStartDoor.setTargetMap((ushort)town.Map);
+                    kakkaraStartDoor.setXpos((byte)town.X);
+                    kakkaraStartDoor.setYpos((byte)town.Y);
                     kakkaraStartDoor.setLayer2Collision(OpenWorldStartingLocation.KAKKARA_LAYER2_COLLISION);
                     kakkaraStartDoor.setTransitionType(OpenWorldStartingLocation.STARTUP_SAFE_TRANSITION);
                     VanillaDoorUtil.putDoor(outRom, kakkaraStartDoor, waterfallDoorNum);

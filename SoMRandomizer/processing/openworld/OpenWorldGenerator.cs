@@ -24,6 +24,8 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new OpenWorldCharacterSelection());
             // process goal settings
             addModeSpecificHack(new OpenWorldGoalProcessor());
+            // Resolve once before any startup events, cannon reachability or item placement.
+            addModeSpecificHack(new OpenWorldStartingLocationResolver());
             // process character class selection
             addModeSpecificHack(new OpenWorldClassSelection());
             addModeSpecificHack(new SpellShuffleAssignments());
