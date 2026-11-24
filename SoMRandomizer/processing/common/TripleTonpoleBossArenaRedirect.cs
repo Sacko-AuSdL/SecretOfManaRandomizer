@@ -17,6 +17,7 @@ namespace SoMRandomizer.processing.common
         public const byte BOSS_ID = VanillaBossMaps.VanillaBossMap.TRIPLE_TONPOLE_OBJECT_INDICATOR;
         public const string PROPERTY_ICE_BOSS = "IcePalaceBoss";
         public const string PROPERTY_SLOT_MAP = "TripleTonpoleForeignSlotMap";
+        public const string PROPERTY_DIRECT_SANDSHIP = "TripleTonpoleDirectSandship";
         private const string PROPERTY_DEATH_EVENT = "TripleTonpoleForeignDeathEvent";
         public const int MAP_ID = 0x1F4; // $1F5 is the empty pointer sentinel
         public const int OBJECT_OFFSET = 0x8FF20; // header + three native objects (32 bytes)
@@ -36,21 +37,34 @@ namespace SoMRandomizer.processing.common
             { MAPNUM_MECHRIDER2_ARENA, 0x35D }, { MAPNUM_WATERMELON_ARENA, 0x358 },
             { MAPNUM_MECHRIDER3_ARENA, 0x3F6 }, { MAPNUM_FROSTGIGAS_ARENA, 0x2CA },
             { MAPNUM_FIREGIGAS_ARENA, 0x14B }, { MAPNUM_TONPOLE_ARENA, 0x144 },
+            { MAPNUM_MECHRIDER1_ARENA, 0x193 },
         };
 
         // Exactly the ordinary bosses formerly copied from Undine Cave. No
         // unsupported jumping, wall, dragon, or Mode-7 species are added.
         public static readonly byte[] ICE_BOSSES = VanillaBossMaps.TONPOLE.allSupportedBosses
-            .Concat(new[] { BOSS_ID, BOSSID_BOREAL }).ToArray();
+            .Concat(new[] { BOSS_ID, BOSSID_BOREAL, BOSSID_REDDRAGON, BOSSID_AXEBEAK, BOSSID_BLUESPIKE }).ToArray();
 
         public static void reset(RandoContext context)
         {
             context.workingData.setInt(PROPERTY_SLOT_MAP, -1);
+            context.workingData.setBool(PROPERTY_DIRECT_SANDSHIP,false);
         }
 
         public static bool isSafeTarget(VanillaBossMaps.VanillaBossMap slot)
         {
-            return ENTRY_DOORS.ContainsKey(slot.originalMapNum);
+            return slot == VanillaBossMaps.DOOMSWALL || ENTRY_DOORS.ContainsKey(slot.originalMapNum);
+        }
+        public static bool isDirectSandship(RandoContext c)
+        { return c.workingData.hasSetting(PROPERTY_DIRECT_SANDSHIP) && c.workingData.getBool(PROPERTY_DIRECT_SANDSHIP); }
+        public static int foreignPhysicalMap(RandoContext c)
+        { return NativeTrioPlacements.Map(c,0x80)>=0 ? NativeTrioPlacements.Map(c,0x80) : c.workingData.getInt(PROPERTY_SLOT_MAP) == 407 ? 407 : isDirectSandship(c) ? MAPNUM_MECHRIDER1_ARENA : MAP_ID; }
+        internal static void planDirectSandship(RandoContext c,ushort death)
+        {
+            if(hasForeignTriple(c) || death!=0x2A1) throw new InvalidOperationException("Duplicate or invalid direct Sandship binding.");
+            c.workingData.setInt(PROPERTY_SLOT_MAP,MAPNUM_MECHRIDER1_ARENA);
+            c.workingData.setInt(PROPERTY_DEATH_EVENT,death);
+            c.workingData.setBool(PROPERTY_DIRECT_SANDSHIP,true);
         }
 
         public static bool isNativeTriple(RandoContext context)
@@ -69,20 +83,21 @@ namespace SoMRandomizer.processing.common
         {
             if (slot == VanillaBossMaps.TRIPLE_TONPOLE) return ICE_BOSSES;
             byte[] pool = DreadSlimeBossArenaRedirect.getOpenWorldRandomPool(slot);
+            if(AcceptedHydraDestinations.Supports(slot.originalMapNum)) pool=pool.Concat(new[]{BOSSID_HYDRA}).ToArray();
+            if(slot==VanillaBossMaps.TONPOLE) pool=pool.Concat(new[]{BOSSID_SPIKEY,BOSSID_SPRINGBEAK}).ToArray();
+            if(slot==VanillaBossMaps.FROSTGIGAS) pool=pool.Concat(new[]{BOSSID_BLUEDRAGON,BOSSID_WALLFACE}).ToArray();
+            if(slot==VanillaBossMaps.METALMANTIS) pool=pool.Concat(new[]{BOSSID_SNOWDRAGON}).ToArray();
+            if(slot==VanillaBossMaps.MECHRIDER1) pool=pool.Concat(new[]{BOSSID_SNOWDRAGON}).Concat(AcceptedDirectBossPlacements.SandshipOrdinaryBosses).ToArray();
+            if(slot==VanillaBossMaps.LIMESLIME && !pool.Contains(BOSSID_TONPOLE)) pool=pool.Concat(new[]{BOSSID_TONPOLE}).ToArray();
+            if(slot==VanillaBossMaps.LIMESLIME && !pool.Contains(BOSSID_KETTLEKIN)) pool=pool.Concat(new[]{BOSSID_KETTLEKIN}).ToArray();
+            if(slot==VanillaBossMaps.LIMESLIME) pool=pool.Concat(new[]{BOSSID_DOOMSWALL}).ToArray();
             return isSafeTarget(slot) ? pool.Concat(new[] { BOSS_ID }).ToArray() : pool;
-        }
-
-        public static bool canSwapInOpenWorld(VanillaBossMaps.VanillaBossMap slot, byte boss)
-        {
-            if (slot == VanillaBossMaps.TRIPLE_TONPOLE) return ICE_BOSSES.Contains(boss);
-            if (boss == BOSS_ID) return isSafeTarget(slot);
-            return DreadSlimeBossArenaRedirect.canSwapInOpenWorld(slot, boss);
         }
 
         public static void create(byte[] rom, RandoContext context,
             VanillaBossMaps.VanillaBossMap slot, ushort deathEvent)
         {
-            if (!isSafeTarget(slot) || hasForeignTriple(context))
+            if (!ENTRY_DOORS.ContainsKey(slot.originalMapNum) || hasForeignTriple(context))
                 throw new InvalidOperationException("Unsafe or duplicate Triple Tonpole redirect.");
             // Audited against source writers AND final ROMs: Dread/Fortress end
             // at $8FF17; Doom/Nesoberi/Lime/Shade/staging are disjoint. Fail on
@@ -179,7 +194,33 @@ namespace SoMRandomizer.processing.common
                 death.AddRange(original.Skip(6));
                 context.replacementEvents[0x66A] = death;
             }
-            if (!hasForeignTriple(context)) return;
+            if (!hasForeignTriple(context) || NativeTrioPlacements.Map(context,0x80)>=0) return;
+            // Sandship creates its destination-owned scripts after SupportingEvents.
+            // Bind it there, once those final scripts exist; leave other slots' order intact.
+            if (context.workingData.getInt(PROPERTY_SLOT_MAP) == MAPNUM_MECHRIDER1_ARENA
+                || context.workingData.getInt(PROPERTY_SLOT_MAP) == 407) return;
+            patchForeignEvents(context);
+        }
+
+        public static void patchSandshipEvents(RandoContext context)
+        {
+            if (!hasForeignTriple(context)
+                || context.workingData.getInt(PROPERTY_SLOT_MAP) != MAPNUM_MECHRIDER1_ARENA) return;
+            byte[] entrance = { 0x42, 0x28, 0xFF, 0x12, 0xA8, 0x19, 0x93, 0x27, 0x04, 0x00 };
+            if (context.workingData.getInt(PROPERTY_DEATH_EVENT) != 0x2A1
+                || !context.replacementEvents.ContainsKey(0x28A)
+                || !context.replacementEvents[0x28A].SequenceEqual(entrance)
+                || !context.replacementEvents.ContainsKey(0x2A1)
+                || !context.replacementEvents.ContainsKey(0x2A8))
+                throw new InvalidOperationException("Final Sandship event contract missing.");
+            patchForeignEvents(context);
+            // Reset before the event-issued door, independent of walk-on dispatch.
+            // The completed-entry branch runs first and must never reset the counter.
+            context.replacementEvents[0x28A].InsertRange(5, new byte[] { 0x30, COUNT_FLAG, 0 });
+        }
+
+        private static void patchForeignEvents(RandoContext context)
+        {
             foreach (int id in new[] { DEATH_EVENT, ENTRY_EVENT })
                 if (context.replacementEvents.ContainsKey(id)
                     || !VanillaEventUtil.getVanillaEvent(context.originalRom, id).SequenceEqual(new byte[] { 0 }))
@@ -187,6 +228,8 @@ namespace SoMRandomizer.processing.common
             int slotMap = context.workingData.getInt(PROPERTY_SLOT_MAP);
             int slotDeath = context.workingData.getInt(PROPERTY_DEATH_EVENT);
             EventScript entry = new EventScript();
+            if (slotMap == MAPNUM_MECHRIDER1_ARENA)
+                entry.Logic(EventFlags.DESERT_SHIP_FLAG, 15, 15, EventScript.GetJumpCmd(0x2A8));
             // Undine's death event has no return door. Door $147 is its real
             // native return, unchanged. Source portals use $6D4 to choose the
             // native room before loading a completed encounter's donor arena.

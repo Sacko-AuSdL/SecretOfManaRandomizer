@@ -55,7 +55,7 @@ namespace SoMRandomizer.processing.common
 
         public static readonly byte[] FORTRESS_BOSSES = DoomWallBossArenaRedirect.REDIRECTABLE_BOSSES
             .Where(b => b != BOSSID_KETTLEKIN && b != BOSSID_TONPOLE)
-            .Concat(new[] { BOSSID_DREADSLIME }).ToArray();
+            .Concat(new[] { BOSSID_DREADSLIME, BOSSID_KETTLEKIN, BOSSID_TONPOLE }).ToArray();
 
         public static void reset(RandoContext context)
         {
@@ -73,13 +73,6 @@ namespace SoMRandomizer.processing.common
             if (slot == VanillaBossMaps.DREADSLIME) return FORTRESS_BOSSES;
             byte[] pool = LimeSlimeBossArenaRedirect.getOpenWorldRandomPool(slot);
             return isSafeTarget(slot) ? pool.Concat(new[] { BOSSID_DREADSLIME }).ToArray() : pool;
-        }
-
-        public static bool canSwapInOpenWorld(VanillaBossMaps.VanillaBossMap slot, byte boss)
-        {
-            if (slot == VanillaBossMaps.DREADSLIME) return FORTRESS_BOSSES.Contains(boss);
-            if (boss == BOSSID_DREADSLIME) return isSafeTarget(slot);
-            return LimeSlimeBossArenaRedirect.canSwapInOpenWorld(slot, boss);
         }
 
         public static void createDreadInForeignSlot(byte[] rom, RandoContext context,

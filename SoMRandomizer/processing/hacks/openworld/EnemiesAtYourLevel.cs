@@ -45,6 +45,10 @@ namespace SoMRandomizer.processing.hacks.openworld
             int screenTextSubrLocation = context.workingData.getInt(CustomTopOfScreenText.OFFSET_HIROM);
             int minLevelTableLoc = context.workingData.getInt(MinMaxLevel.MINMAXLEVEL_MIN_OFFSET_HIROM);
             int maxLevelTableLoc = context.workingData.getInt(MinMaxLevel.MINMAXLEVEL_MAX_OFFSET_HIROM);
+            // Allocate outside the emitted loaders. Later map reads call this
+            // shared helper without injecting a routine into their fallthrough.
+            if (ReusableSlimeArena.Active(context) && (minLevelTableLoc != 0 || maxLevelTableLoc != 0))
+                ReusableSlimeArena.LevelMapRoutine(outRom, context);
 
             bool startSolo = context.workingData.getBool(OpenWorldCharacterSelection.START_SOLO);
 
@@ -625,6 +629,13 @@ namespace SoMRandomizer.processing.hacks.openworld
                             }
                         }
                         byte level = origRom[0x101C00 + i * 29 + 0];
+                        // Native shadows have level zero. The averages above already
+                        // normalize these rows to level 50; use the SAME denominator
+                        // for classification. Dividing HP/STR/DEF by zero classified
+                        // every nonzero shadow stat as +Infinity ("high"), inflating
+                        // three actors independently. This is not an HP balance nerf.
+                        if (level == 0 && DoppelgangerBossArenaRedirect.SHADOW_SPECIES.Contains((byte)i))
+                            level = 50;
                         int vanillaValue = 0;
                         if (sixteenBitOffsets.Contains(offset))
                         {
@@ -2239,10 +2250,21 @@ namespace SoMRandomizer.processing.hacks.openworld
                 // PHA
                 outRom[context.workingOffset++] = 0x48;
                 // LDA 7E00DC (map number)
-                outRom[context.workingOffset++] = 0xAF;
-                outRom[context.workingOffset++] = 0xDC;
-                outRom[context.workingOffset++] = 0x00;
-                outRom[context.workingOffset++] = 0x7E;
+                if (ReusableSlimeArena.Active(context))
+                {
+                    int logicalMap = ReusableSlimeArena.LevelMapRoutine(outRom, context);
+                    outRom[context.workingOffset++] = 0x22;
+                    outRom[context.workingOffset++] = (byte)logicalMap;
+                    outRom[context.workingOffset++] = (byte)(logicalMap >> 8);
+                    outRom[context.workingOffset++] = (byte)(logicalMap >> 16);
+                }
+                else
+                {
+                    outRom[context.workingOffset++] = 0xAF;
+                    outRom[context.workingOffset++] = 0xDC;
+                    outRom[context.workingOffset++] = 0x00;
+                    outRom[context.workingOffset++] = 0x7E;
+                }
                 // TAX
                 outRom[context.workingOffset++] = 0xAA;
                 // PLA

@@ -37,7 +37,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Basic, Restrictive\n" +
                 "Goal: Vanilla short/long, MTR\n" +
                 "MTR Mana seeds required 3-7\n" +
@@ -63,7 +63,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseSeed.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseSeed.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseSeed.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseSeed.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Basic", "Restrictive" };
             // 27 - start char
@@ -95,7 +95,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Basic, Restrictive\n" +
                 "Goal: Vanilla short/long, MTR\n" +
                 "MTR Mana seeds required 3-7\n" +
@@ -121,7 +121,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseSeedEasy.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseSeedEasy.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseSeedEasy.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseSeedEasy.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Basic", "Restrictive" };
             // 27 - start char
@@ -150,7 +150,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Basic, Restrictive\n" +
                 "Goal: Vanilla short/long, MTR\n" +
                 "MTR Mana seeds required 3-7\n" +
@@ -176,7 +176,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseSeedHard.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseSeedHard.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseSeedHard.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseSeedHard.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Basic", "Restrictive" };
             // 27 - start char
@@ -223,7 +223,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Basic, Restrictive\n" +
                 "Goal: MTR\n" +
                 "MTR Mana seeds required 3-7\n" +
@@ -249,7 +249,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseMtrSeedNormal.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseMtrSeedNormal.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseMtrSeedNormal.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseMtrSeedNormal.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Basic", "Restrictive" };
             // 27 - start char
@@ -281,7 +281,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Basic\n" +
                 "Goal: MTR\n" +
                 "MTR Mana seeds required 2-4\n" +
@@ -308,7 +308,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseMtrSeedQuick.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseMtrSeedQuick.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseMtrSeedQuick.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseMtrSeedQuick.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Basic" };
             // 27 - start char
@@ -338,7 +338,7 @@ namespace SoMRandomizer.forms
                 "Start character: any\n" +
                 "Other characters: various settings\n" +
                 "Enemies: Swap, or random spawns\n" +
-                "Bosses: Swap, or random\n" +
+                "Bosses: Random\n" +
                 "Logic: Restrictive\n" +
                 "Goal: MTR\n" +
                 "MTR Mana seeds required 5-7\n" +
@@ -365,7 +365,7 @@ namespace SoMRandomizer.forms
             // 22 - enemy swap type
             surpriseSeedMtrHard.comboBoxSelections[cmbOpenRandomizeEnemies] = new string[] { "Swap", "Swap", "Swap", "Random spawns" };
             // 25 - bosses
-            surpriseSeedMtrHard.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Swap", "Random" };
+            surpriseSeedMtrHard.comboBoxSelections[cmbOpenRandomizeBosses] = new string[] { "Random" };
             // 26 - logic
             surpriseSeedMtrHard.comboBoxSelections[cmbOpenLogicMode] = new string[] { "Restrictive" };
             // 27 - start char

@@ -46,7 +46,7 @@ namespace SoMRandomizer.forms
             t.SetToolTip(pictureBox11, "Note that these settings override \"Force starting weapon\" under open world misc if\nspecified for the starting character.");
             t.SetToolTip(pictureBox7, "Only applicable if boss elements are shuffled.\n\nNo change: randomize as normal\n\nDefault: force vanilla element\n\nElementless: force plain element");
             t.SetToolTip(pictureBox5, "Note that there are some restrictions based on map, and also\nwhether a boss has already been placed.\n\nThese may change in the future.\n\n" + 
-                "Also note, this currently only works if bosses are set to \"Random\" and not \"Swap\" or \"Vanilla\".\n\n" + 
+                "Also note, this currently only works if bosses are set to \"Random\" and not \"Vanilla\".\n\n" +
                 "Doom's Wall's map has special restrictions and is not part of \"Oops all.\"");
 
             button1.Click += Button1_Click;
@@ -158,6 +158,13 @@ namespace SoMRandomizer.forms
             panel2.Controls.Add(shipLabel);
             panel2.Controls.Add(shipButton);
             bossButtonPropertyNames[KEY_BOSS_MECHRIDER1] = shipButton;
+            Label doppelLabel = new Label { Text = "Jehk / Doppelgangers",
+                AutoSize = true, Location = new Point(10, 1034) };
+            Button doppelButton = new Button { Text = "(No change)",
+                Size = button89.Size, Location = new Point(205, 1031) };
+            panel2.Controls.Add(doppelLabel);
+            panel2.Controls.Add(doppelButton);
+            bossButtonPropertyNames[KEY_BOSS_DOPPELGANGERS] = doppelButton;
             foreach (string key in bossButtonPropertyNames.Keys)
             {
                 bossButtonPropertyNamesInv[bossButtonPropertyNames[key]] = key;
@@ -232,6 +239,7 @@ namespace SoMRandomizer.forms
 
         // due to hardcoded positions in vanilla game; may change later
         string[] singleInstanceBosses = new string[] {
+            VALUE_BOSS_DOPPELGANGERS,
             VALUE_BOSS_TRIPLE_TONPOLE,
             VALUE_BOSS_SPIKEY,
             VALUE_BOSS_BLUESPIKE,
@@ -265,6 +273,7 @@ namespace SoMRandomizer.forms
         };
 
         string[] allBossNameValues = new string[] {
+            VALUE_BOSS_DOPPELGANGERS,
             VALUE_BOSS_MANTISANT,
             VALUE_BOSS_TROPICALLO,
             VALUE_BOSS_SPIKEY,
@@ -283,6 +292,7 @@ namespace SoMRandomizer.forms
             VALUE_BOSS_VAMPIRE,
             VALUE_BOSS_METALMANTIS,
             VALUE_BOSS_MECHRIDER2,
+            VALUE_BOSS_MECHRIDER1,
             VALUE_BOSS_BLUESPIKE,
             VALUE_BOSS_GORGONBULL,
             VALUE_BOSS_HYDRA,
@@ -309,6 +319,7 @@ namespace SoMRandomizer.forms
             { KEY_BOSS_SPIKEY, VanillaBossMaps.SPIKEY },
             { KEY_BOSS_TONPOLE, VanillaBossMaps.TONPOLE },
             { KEY_BOSS_TRIPLE_TONPOLE, VanillaBossMaps.TRIPLE_TONPOLE },
+            { KEY_BOSS_DOPPELGANGERS, VanillaBossMaps.DOPPELGANGERS },
             { KEY_BOSS_MECHRIDER1, VanillaBossMaps.MECHRIDER1 },
             { KEY_BOSS_FIREGIGAS, VanillaBossMaps.FIREGIGAS },
             { KEY_BOSS_KILROY, VanillaBossMaps.KILROY },
@@ -348,6 +359,7 @@ namespace SoMRandomizer.forms
             { VanillaBossMaps.SPIKEY, 0x5B },
             { VanillaBossMaps.TONPOLE, 0x71 },
             { VanillaBossMaps.TRIPLE_TONPOLE, 0x80 },
+            { VanillaBossMaps.DOPPELGANGERS, DoppelgangerBossArenaRedirect.BOSS_ID },
             { VanillaBossMaps.MECHRIDER1, 0x60 },
             { VanillaBossMaps.FIREGIGAS, 0x74 },
             { VanillaBossMaps.KILROY, 0x65 },
@@ -1268,11 +1280,11 @@ namespace SoMRandomizer.forms
                 foreach(VanillaBossMap map in bossmaps.Values)
                 {
                     // doom's wall is REALLY restrictive atm, so special-case it
-                    if (map != VanillaBossMaps.DOOMSWALL)
+                    if (map != VanillaBossMaps.DOOMSWALL && map != VanillaBossMaps.DOPPELGANGERS)
                     {
                         if (BOSS_IDS_BY_PLANDO_VALUE.ContainsKey(bossName))
                         {
-                            if (!TripleTonpoleBossArenaRedirect.getOpenWorldRandomPool(map).Contains(BOSS_IDS_BY_PLANDO_VALUE[bossName]) && bossMapOriginalIds[map] != BOSS_IDS_BY_PLANDO_VALUE[bossName])
+                            if (!BossEncounterRegistry.GetRandomPool(map).Contains(BOSS_IDS_BY_PLANDO_VALUE[bossName]) && bossMapOriginalIds[map] != BOSS_IDS_BY_PLANDO_VALUE[bossName])
                             {
                                 valid = false;
                             }
@@ -1322,7 +1334,7 @@ namespace SoMRandomizer.forms
                     if (BOSS_IDS_BY_PLANDO_VALUE.ContainsKey(bossName))
                     {
                         VanillaBossMap map = bossmaps[bossPropertyName];
-                        if (!TripleTonpoleBossArenaRedirect.getOpenWorldRandomPool(map).Contains(BOSS_IDS_BY_PLANDO_VALUE[bossName]) && bossMapOriginalIds[map] != BOSS_IDS_BY_PLANDO_VALUE[bossName])
+                        if (!BossEncounterRegistry.GetRandomPool(map).Contains(BOSS_IDS_BY_PLANDO_VALUE[bossName]) && bossMapOriginalIds[map] != BOSS_IDS_BY_PLANDO_VALUE[bossName])
                         {
                             valid = false;
                         }
@@ -1349,6 +1361,17 @@ namespace SoMRandomizer.forms
             ToolStripMenuItem item = (ToolStripMenuItem)sender;
             foreach (Button button in bossButtonPropertyNames.Values)
             {
+                if (bossButtonPropertyNamesInv[button] == KEY_BOSS_DOPPELGANGERS)
+                {
+                    // The new restricted slot must not remove existing bulk
+                    // choices or receive an unsupported ordinary boss.
+                    if (item.Text == propertyToDisplay(VALUE_BOSS_MANTISANT))
+                    {
+                        button.Text = item.Text;
+                        bossSettings[KEY_BOSS_DOPPELGANGERS] = VALUE_BOSS_MANTISANT;
+                    }
+                    continue;
+                }
                 if (bossButtonPropertyNamesInv[button] != KEY_BOSS_DOOMSWALL)
                 {
                     button.Text = item.Text;

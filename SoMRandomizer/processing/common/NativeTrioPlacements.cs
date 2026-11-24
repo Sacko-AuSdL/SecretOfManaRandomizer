@@ -1,0 +1,72 @@
+using System;using System.Linq;using System.Collections.Generic;using SoMRandomizer.config.settings;using SoMRandomizer.processing.common.structure;using SoMRandomizer.util;
+namespace SoMRandomizer.processing.common {
+// Native single-object destination expansion. Existing singleton selection bounds capacity to two owners.
+public static class NativeTrioPlacements {
+ public const string ShadowKey="NativeTrioShadowMap",TripleKey="NativeTrioTripleMap";
+ public static readonly Dictionary<int,int[]> Positions=new Dictionary<int,int[]> {
+   { 100, new[]{16,20,13,19,19,19} },
+   { 143, new[]{17,38,15,36,19,36} },
+   { 166, new[]{14,6,13,9,17,9} },
+   { 204, new[]{15,10,13,12,12,15} },
+   { 213, new[]{19,23,16,24,21,25} },
+   { 226, new[]{24,32,25,29,27,33} },
+   { 230, new[]{12,16,12,12,10,14} },
+   { 231, new[]{12,16,16,16,14,18} },
+   { 232, new[]{12,16,12,12,10,14} },
+   { 237, new[]{14,20,14,16,12,18} },
+   { 238, new[]{13,11,13,7,11,9} },
+   { 260, new[]{13,14,13,10,11,12} },
+   { 277, new[]{19,12,18,9,21,10} },
+   { 290, new[]{22,37,15,38,26,37} },
+   { 364, new[]{10,12,7,13,13,13} },
+   { 495, new[]{15,20,15,16,13,18} },
+   { 488, new[]{12,12,12,8,10,10} },
+   { 489, new[]{12,12,12,8,10,10} }
+ };
+ public static readonly int[] TripleMaps={100,143,166,237,238,260,277,290,364,495};
+ public static int TripleEntryEvent(int map){return EntryEvents[map];}
+ static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
+ public static bool Supports(int map,int boss){return boss==0x81?Positions.ContainsKey(map)&&map!=277:boss==0x80&&TripleMaps.Contains(map);}
+ public static bool Prototype(RandoContext c,int map,int boss){return !Supports(map,boss)&&c!=null&&boss==0x81&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
+ public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
+ public static bool Has(RandoContext c,int map,int boss){return Map(c,boss)==map;}
+ public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map);}
+ internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
+  foreach(int boss in new[]{0x80,0x81}){var slots=assignments.Where(p=>p.Value==boss&&(Supports(p.Key.originalMapNum,boss)||Prototype(c,p.Key.originalMapNum,boss))).ToArray();if(slots.Length>1)throw new InvalidOperationException("Native trio singleton violated");int map=slots.Length==0?-1:slots[0].Key.originalMapNum;c.workingData.setInt(boss==0x81?ShadowKey:TripleKey,map);}
+ }
+ static void Check(bool b,string s){if(!b)throw new InvalidOperationException(s);}
+ static void ActiveGuard(EventScript e,int map){if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
+ internal static void Apply(byte[] original,byte[] r,RandoSettings settings,RandoContext c){
+  foreach(int boss in new[]{0x80,0x81}){int map=Map(c,boss);if(map<0)continue;var d=Destination(map);var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
+   Check(!c.generatedMaps.ContainsKey(map)&&d.Doors.All(id=>!c.replacementDoors.ContainsKey(id)),"Native trio destination redirected");
+   if(map==290)slot.process(r,(byte)boss); // Preserve the existing upstream interior-floor recipe used by ordinary replacements.
+   var targets=VanillaMapUtil.getObjects(r,map);Check(targets.Count==(map==100?2:map==143||map==290?3:1)&&targets[0].getSpecies()==slot.getOriginalBossId(original)&&targets[0].getEvent()==d.Death,"Native trio destination actor/callback already owned");
+   var target=targets[0];
+   // Jabber's three records are alternative native boss states, not NPCs.
+   // Reuse them. Tropicallo's two real NPC records must survive the expansion.
+   if(map==143)Check(targets.All(a=>a.getSpecies()==0x5C&&a.getEventVisFlag()==0x50),"Jabber alternate boss records changed");
+   else NativeBossObjectExpansion.Expand(r,c,map);
+   int at=VanillaMapUtil.getObjectOffset(r,map);
+   // Keep the native cleared-state NPC after the three contiguous boss actors.
+   if(map!=143)for(int i=1;i<targets.Count;i++)VanillaMapUtil.putObject(r,targets[i],map,i+2);
+   // Same normal OBJ display used by ordinary replacements in native BG2 boss rooms. Retain all pieces, scroll and collision.
+   if(map!=488&&map!=489&&(original[VanillaMapUtil.getObjectOffset(original,map)+3]&0xF0)==0xF0)r[at+5]=25;
+   var actors=VanillaMapUtil.getObjects(original,boss==0x80?361:72);Check(actors.Count==3,"Native trio source count changed");var pos=Positions[map];
+   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:d.Completed-1));a.setEvent((ushort)(boss==0x80?0x6D2:0));VanillaMapUtil.putObject(r,a,map,i);}
+   if(map==143||map==290){var entry=c.replacementEvents[d.EntryEvent];entry.InsertRange(0,new byte[]{0x42,(byte)d.Flag,(byte)((d.Completed<<4)|15),0x10,0});}
+   if(boss==0x80)Triple(original,r,c,d);else Shadows(original,r,settings,c,d);
+  }
+ }
+ static void Triple(byte[] original,byte[] r,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){
+  BossArenaGeometry.RequireUnusedEvents(original,c,0x6D2);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);e.Logic(0xE3,3,15,EventScript.GetJumpCmd(0));e.IncrFlag(0xE3);e.Logic(0xE3,0,2,EventScript.GetJumpCmd(0));e.Jump(d.Death);e.End();c.replacementEvents[0x6D2]=e;
+  if(d.Map==277){var walk=c.replacementEvents[0x232];Check(walk.SequenceEqual(new byte[]{0x42,0xA0,0,0x17,4,0}),"Undine native music/clear guard changed");var native=new EventScript();native.Logic(0xA0,1,15,EventScript.GetJumpCmd(0));native.SetFlag(0xE3,0);native.Jump(0x704);native.End();c.replacementEvents[0x232]=native;return;}
+  int entry=EntryEvents[d.Map],door=d.Doors[0];var script=c.replacementEvents.ContainsKey(entry)?c.replacementEvents[entry]:VanillaEventUtil.getVanillaEvent(original,entry).ToList();byte[] cmd={(byte)(0x18+(door>>8)),(byte)door};var hits=Enumerable.Range(0,script.Count-1).Where(i=>script.Skip(i).Take(2).SequenceEqual(cmd)).ToArray();Check(hits.Length==1,"Native trio entry door is not uniquely owned");script.InsertRange(hits[0],new byte[]{0x30,0xE3,0});c.replacementEvents[entry]=script;
+ }
+ static void Shadows(byte[] original,byte[] r,RandoSettings settings,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){
+  BossArenaGeometry.RequireUnusedEvents(original,c,0x6D6);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);for(byte a=4;a<=6;a++)e.AddRange(new byte[]{0x4A,a,0x91,0x7F,0x10,0});e.Jump(d.Death);e.End();c.replacementEvents[0x6D6]=e;
+  AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Completed,false,d.Map==143?0x50:-1);
+  // Native boss-record scanning also excludes cleared boss rooms. Match that policy exactly.
+  if(settings.getBool(OpenWorldSettings.PROPERTYNAME_AUTOSAVE))NativeDoomTrio.ProtectShadowAutosave(r,c,d.Map);
+ }
+}
+}

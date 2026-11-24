@@ -52,18 +52,16 @@ namespace SoMRandomizer.processing.common
         // layer selects the transparent $35F tile, not dungeon geometry.
         public const int LIME_REWARD_STAGING_BLANK_PIECE_ID = 0x0E9;
 
-        // Fixed, non-overlapping spans in the proven-unused tails of the vanilla
-        // bank-8 object/piece/trigger collections.  Doom currently ends at
-        // $08E078 / $088FB6, while the Open World Nesoberi trigger relocation
-        // owns $088FBE-$088FC9.  Keep both generated piece-reference blocks
-        // immediately after that range so later Open World processors cannot
-        // reinterpret trigger data as map-piece metadata.
+        // Object records retain their accepted addresses. Piece references live
+        // in audited C8 tail padding after the shadow reservation (ends 8FFB9),
+        // freeing 88FE0..88FFF for two independent native trio expansions.
+        // Empty trigger ranges contain no data and keep their original pointers.
         public const int LIME_OBJECT_DATA_OFFSET = 0x8E080;
         public const int LIME_REWARD_STAGING_OBJECT_DATA_OFFSET = 0x8E090;
         public const int SHADE_OBJECT_DATA_OFFSET = 0x8E098;
-        public const int LIME_PIECE_DATA_OFFSET = 0x88FCA;
-        public const int LIME_REWARD_STAGING_PIECE_DATA_OFFSET = 0x88FD6;
-        public const int SHADE_PIECE_DATA_OFFSET = 0x88FE2;
+        public const int LIME_PIECE_DATA_OFFSET = 0x8FFBA;
+        public const int LIME_REWARD_STAGING_PIECE_DATA_OFFSET = 0x8FFC6;
+        public const int SHADE_PIECE_DATA_OFFSET = 0x8FFD2;
         public const int LIME_TRIGGER_DATA_OFFSET = 0x88FEE;
         public const int SHADE_TRIGGER_DATA_OFFSET = 0x88FEE;
 
@@ -113,19 +111,6 @@ namespace SoMRandomizer.processing.common
             return SHADE_SLOT_RANDOM_BOSSES.Contains(bossId);
         }
 
-        public static bool canPlaceInOpenWorld(VanillaBossMaps.VanillaBossMap slot, byte bossId)
-        {
-            if (slot == VanillaBossMaps.LIMESLIME)
-            {
-                return isSafeShadeReplacement(bossId);
-            }
-            if (bossId == BOSSID_LIMESLIME)
-            {
-                return isSafeLimeTargetSlot(slot);
-            }
-            return slot.allSupportedBosses.Contains(bossId);
-        }
-
         public static byte[] getOpenWorldRandomPool(VanillaBossMaps.VanillaBossMap slot)
         {
             if (slot == VanillaBossMaps.LIMESLIME)
@@ -137,15 +122,6 @@ namespace SoMRandomizer.processing.common
                 return slot.allSupportedBosses.Concat(new byte[] { BOSSID_LIMESLIME }).ToArray();
             }
             return slot.allSupportedBosses;
-        }
-
-        public static bool canSwapInOpenWorld(VanillaBossMaps.VanillaBossMap slot, byte bossId)
-        {
-            if (slot == VanillaBossMaps.LIMESLIME || bossId == BOSSID_LIMESLIME)
-            {
-                return canPlaceInOpenWorld(slot, bossId);
-            }
-            return slot.supportedSwapBosses.Contains(bossId);
         }
 
         public static void createLimeInForeignSlot(byte[] outRom, RandoContext context,
@@ -458,7 +434,7 @@ namespace SoMRandomizer.processing.common
             int triggerDataSize = map.mapTriggers.Count * 2;
             if (objectDataSize > 0x20 || pieceData.Length > 0x0C || triggerDataSize != 0
                 || objectOffset + objectDataSize > 0x90000
-                || pieceOffset + pieceData.Length > triggerOffset
+                || pieceOffset + pieceData.Length > 0x8FFDE
                 || triggerOffset + triggerDataSize > 0x89000)
             {
                 throw new InvalidOperationException("Generated Lime redirect arena exceeds its reserved bank-8 spans.");

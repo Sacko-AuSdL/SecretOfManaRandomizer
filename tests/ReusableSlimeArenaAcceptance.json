@@ -1,0 +1,12 @@
+{
+  "rom": "Two-LimeSlimes-CrystalArena-Independent.sfc",
+  "sha256": "3B303D029BF8C9350122E059229B5FEC2E3E13F59D040EC1F6EE3319F0F0DCB5",
+  "source": "User acceptance in the playable-build task attachment, 2026-11-23",
+  "encounters": [
+    { "sourceMap": 260, "species": "6A", "execution": "shared-native-crystal-redirect", "clearFlag": "10", "completed": 12, "returnDoor": "08E" },
+    { "sourceMap": 290, "species": "6A", "execution": "shared-native-crystal-redirect", "clearFlag": "15", "completed": 8, "returnDoor": "052" }
+  ],
+  "manuallyAccepted": ["natural combat", "graphics", "rewards", "independent completion", "return routing", "save/reload"],
+  "partyDefeat": "No new manual observation supplied",
+  "productionScope": "These two Lime locations with scaled stats and non-Christmas goals. Dread repeats and other multi-foreign combinations remain diagnostic-only."
+}

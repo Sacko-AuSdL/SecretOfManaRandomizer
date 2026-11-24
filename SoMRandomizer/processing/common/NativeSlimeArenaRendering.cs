@@ -1,0 +1,160 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using SoMRandomizer.processing.common;
+using SoMRandomizer.util;
+
+namespace SoMRandomizer.processing.common
+{
+// Manually accepted native arena recipes in the native Lime and Dread arenas.
+public static class NativeSlimeArenaRendering
+{
+    public static int CacheHook,UploadHook,FinishHook,RefreshHook,Start,End;
+    public static int OwnerFlag,CompletedValue;
+
+    const string Plan="NativeSlimeArenaManualMask";
+    public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(Plan)&&(c.workingData.getInt(Plan)&(map==489?1:map==488?2:map==377?4:map==364?8:0))!=0;}
+    public static bool Supports(int map,byte boss){return map==489?new byte[]{0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58:map==377?boss==0x73:map==488&&new byte[]{0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss);}
+    public static bool IsManualPrototype(RandoContext c,int map,byte boss){return !Supports(map,boss)&&c!=null&&(map==488||map==489)&&(boss==0x5E||boss==0x74||boss==0x7D||boss==0x81||boss==0x79)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
+    public static byte Species(RandoContext c,int map){return (byte)c.workingData.getInt("NativeSlimeSpecies"+map);}
+    static IEnumerable<int> Maps(RandoContext c){return new[]{364,377,488,489}.Where(m=>Has(c,m));}
+    internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
+        int mask=((Supports(489,assignments[VanillaBossMaps.LIMESLIME])||IsManualPrototype(c,489,assignments[VanillaBossMaps.LIMESLIME]))?1:0)
+            |((Supports(488,assignments[VanillaBossMaps.DREADSLIME])||IsManualPrototype(c,488,assignments[VanillaBossMaps.DREADSLIME]))?2:0)
+            |(Supports(377,assignments[VanillaBossMaps.METALMANTIS])?4:0)
+            |(Supports(364,assignments[VanillaBossMaps.FROSTGIGAS])?8:0);
+        foreach(byte burrow in new byte[]{0x59,0x68})if((assignments[VanillaBossMaps.DREADSLIME]==burrow||assignments[VanillaBossMaps.LIMESLIME]==burrow)&&assignments.Values.Count(b=>b==burrow)!=1)throw new InvalidOperationException("Native burrow operands require the existing singleton owner.");
+        if((c.nativeSlimeArenaManualMask&~mask)!=0)throw new InvalidOperationException("Native slime diagnostic mask does not match accepted assignments.");
+        if(assignments[VanillaBossMaps.DOPPELGANGERS]==0x59&&assignments.Values.Count(b=>b==0x59)!=1)throw new InvalidOperationException("Native Jehk burrow requires the existing singleton owner.");
+        NativeArenaLandings.RequireExclusive(assignments);
+        c.workingData.setInt(Plan,mask);
+        foreach(int map in Maps(c)){
+            var slot=map==364?VanillaBossMaps.FROSTGIGAS:map==377?VanillaBossMaps.METALMANTIS:map==489?VanillaBossMaps.LIMESLIME:VanillaBossMaps.DREADSLIME;
+            c.workingData.setInt("NativeSlimeSpecies"+map,assignments[slot]);
+        }
+        if(Has(c,489))c.workingData.setInt(LimeSlimeBossArenaRedirect.PROPERTY_FOREIGN_IN_SHADE_SLOT,1);
+        if(Has(c,488))c.workingData.setInt(DreadSlimeBossArenaRedirect.PROPERTY_FOREIGN_IN_DREAD_SLOT,1);
+    }
+    internal static void Apply(byte[] original,byte[] output,RandoContext c){
+        if(!Maps(c).Any()){NativeSlimeBurrowPlacements.Apply(output,c);NativeArenaLandings.Apply(output,c);return;}
+        foreach(int map in Maps(c)){
+            BossArenaGeometry.RequireNativeBoundaries(original,output,map,map+1,false);
+            if(c.generatedMaps.ContainsKey(map))throw new InvalidOperationException("Native slime map already owned.");
+            int door=map==364?0x2CA:map==377?0x345:map==489?0x3A:0x152;
+            if(c.replacementDoors.ContainsKey(door))throw new InvalidOperationException("Native slime entry already redirected.");
+            var target=VanillaMapUtil.getObjects(output,map).Single();
+            if(target.getSpecies()!=(map==364?0x5E:map==377?0x63:map==489?0x6A:0x7C)||target.getEvent()!=(map==364?0x66D:map==377?0x527:map==489?0x544:0x425))throw new InvalidOperationException("Native slime callback contract changed.");
+            if(Species(c,map)==0x81 && NativeTrioPlacements.Has(c,map,0x81)){
+                // The accepted scene compositor owns header/cache/VRAM only;
+                // the common trio writer installs the native shadow records afterwards.
+                int trioHeader=VanillaMapUtil.getObjectOffset(output,map);output[trioHeader+3]&=7;output[trioHeader+5]=0;continue;
+            }
+            var source=VanillaBossMaps.BY_VANILLA_BOSS_ID[Species(c,map)];
+            var actor=VanillaMapUtil.getObjects(original,source.originalMapNum)[source.originalObjNum];
+            actor.setXpos((byte)(map==364?10:map==377?15:12));actor.setYpos((byte)(map==364?12:map==377?15:IsWall(c,map)?8:12));actor.setEvent(target.getEvent());
+            if(NativeArenaLandings.Supports(map,Species(c,map))){var p=NativeArenaLandings.Targets(map,Species(c,map))[0];actor.setXpos(p.X);actor.setYpos(p.Y);}
+            actor.setEventVisFlag(target.getEventVisFlag());actor.setEventVisMinimum(target.getEventVisMinimum());actor.setEventVisMaximum(target.getEventVisMaximum());actor.setLayer2Collision(target.getLayer2Collision());
+            VanillaMapUtil.putObject(output,actor,map,0);int at=VanillaMapUtil.getObjectOffset(output,map);output[at+3]&=7;output[at+5]=0;if(map==377||IsWall(c,map)||IsBg2Boss(Species(c,map)))output[at+4]=(byte)((output[at+4]&0xC0)|0x2E);
+        }
+        var scenes=InstallSlimes(output,c);
+        AcceptedWallVisuals.Install(output,c,scenes);
+        NativeSlimeBurrowPlacements.Apply(output,c);
+        NativeArenaLandings.Apply(output,c);
+    }
+    public static bool IsBg2Boss(byte boss){return boss==0x79||boss==0x6E||boss==0x73||boss==0x75||boss==0x77;}
+    public static bool IsWall(RandoContext c,int map){return Has(c,map)&&(Species(c,map)==0x58||Species(c,map)==0x61);}
+    sealed class Code
+    {
+        public List<byte>B=new List<byte>();public int At;
+        readonly Dictionary<string,int>labels=new Dictionary<string,int>();readonly List<Tuple<int,string>>branches=new List<Tuple<int,string>>();
+        public void E(params int[] b){foreach(int n in b)B.Add((byte)n);}
+        public void L(int op,int a){E(op,a,a>>8,a>>16);}
+        public void Mark(string s){labels.Add(s,B.Count);}
+        public void If(int inverse,string s){E(inverse,3,0x82);branches.Add(Tuple.Create(B.Count,s));E(0,0);}
+        public void Jump(string s){E(0x82);branches.Add(Tuple.Create(B.Count,s));E(0,0);}
+        public byte[] Finish(){foreach(var b in branches){int n=labels[b.Item2]-b.Item1-2;B[b.Item1]=(byte)n;B[b.Item1+1]=(byte)(n>>8);}return B.ToArray();}
+    }
+    static void Save(Code c){c.E(8,0xC2,0x30,0x48,0xDA,0x5A);}
+    static void Restore(Code c){c.E(0x7A,0xFA,0x68,0x28);}
+    static int Blob(byte[] r,RandoContext c,byte[] b){CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Length);int at=c.workingOffset;Array.Copy(b,0,r,at,b.Length);c.workingOffset+=b.Length;return at+0xC00000;}
+    static void Copy(Code c,int source,int target,int length){
+        if((length&1)!=0)throw new Exception("Word copy requires even length.");
+        c.E(0xA2,0,0);int loop=c.B.Count;c.L(0xBF,source);c.L(0x9F,target);c.E(0xE8,0xE8,0xE0,length,length>>8,0x90,0);
+        c.B[c.B.Count-1]=(byte)(loop-c.B.Count);
+    }
+    static void Upload(Code c,int source,int length){
+        // Channel7/VMAIN are the same synchronous forced-blank loader resources
+        // already used by native C1F413. No extra VRAM or OAM area is claimed.
+        c.E(0xE2,0x20,0xA9,0x80);c.L(0x8F,0x002115);c.E(0xC2,0x20,0xA9,0,0);c.L(0x8F,0x002116);
+        c.E(0xA9,1,0x18);c.L(0x8F,0x004370);c.E(0xA9,source,source>>8);c.L(0x8F,0x004372);
+        c.E(0xA9,length,length>>8);c.L(0x8F,0x004375);c.E(0xE2,0x20,0xA9,source>>16);c.L(0x8F,0x004374);
+        c.E(0xA9,0x80);c.L(0x8F,0x00420B);c.E(0xC2,0x20);
+    }
+    static void NoBg2(Code c){c.E(0xE2,0x20);c.L(0xAF,0x7E0021);c.E(0x29,0xFD);c.L(0x8F,0x7E0021);c.L(0x8F,0x00212C);c.E(0xC2,0x20);}
+    static void InstallSlimeLichFade(byte[] r,RandoContext context,int[] maps){
+        // Native $C26ECB moves the fading body to the subscreen and blends BG1.
+        // The crystal compositor's black floor is transparent BG1 (backdrop),
+        // so include that black backdrop without changing the native palette fade.
+        var c=new Code();Save(c);c.L(0xAF,0x7E00DC);
+        foreach(int map in maps.Take(maps.Length-1)){c.E(0xC9,map,map>>8);c.If(0xD0,"blend");}
+        int last=maps.Last();c.E(0xC9,last,last>>8);c.If(0xF0,"native");c.Mark("blend");
+        Restore(c);c.E(0xAD,0x23,0,0x09,0x21);c.L(0x8F,0x002131);c.E(0x6B);
+        c.Mark("native");Restore(c);c.E(0xAD,0x23,0,0x09,1);c.L(0x8F,0x002131);c.E(0x6B);
+        int at=InstallHook(r,context,0x26EDF,new byte[]{0xAD,0x23,0,0x09,1,0x8F,0x31,0x21,0},c.Finish());
+        context.workingData.setInt("NativeSlimeLichFadeHook",at);
+        if(maps.Contains(488))context.workingData.setInt("NativeDreadLichFadeHook",at);
+        // $C26EEB restores the original $23 after the fade; no persistent render state.
+    }
+    static void Scene(Code c,byte[] r,RandoContext context,NativeSlimeArenaScene s,bool upload){
+        Copy(c,Blob(r,context,s.Ids),0x7F0000,s.Ids.Length);
+        Copy(c,Blob(r,context,s.Definitions),0x7FC000,s.Definitions.Length);
+        Copy(c,Blob(r,context,s.Collisions),0x7FB800,s.Collisions.Length);
+        Copy(c,Blob(r,context,s.Palettes),0x7E0640,s.Palettes.Length);
+        if(upload)Upload(c,Blob(r,context,s.Graphics),s.Graphics.Length);
+    }
+    static int InstallHook(byte[] r,RandoContext c,int offset,byte[] expected,byte[] routine){
+        if(!r.Skip(offset).Take(expected.Length).SequenceEqual(expected))throw new Exception("Scene hook ownership conflict "+offset.ToString("X6"));
+        int at=Blob(r,c,routine);r[offset]=0x22;r[offset+1]=(byte)at;r[offset+2]=(byte)(at>>8);r[offset+3]=(byte)(at>>16);for(int n=4;n<expected.Length;n++)r[offset+n]=0xEA;return at;
+    }
+    // Allocate accepted native scenes together, with ONE owner per shared hook.
+    static void InstallMetalRefresh(byte[] r,RandoContext context){
+        byte[] tail={0xA2,14,0,0xBD,0xF0,5,0x95,0x20,0xCA,0xCA,0x10,0xF7};
+        if(!r.Skip(0xCB1A).Take(12).SequenceEqual(tail))throw new InvalidOperationException("Native refresh-tail ownership changed.");
+        var c=new Code();foreach(byte b in tail)c.E(b);Save(c);c.L(0xAF,0x7E00DC);c.E(0xC9,0x79,1);c.If(0xF0,"done");
+        c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");NoBg2(c);
+        c.Mark("done");Restore(c);c.E(0x6B);RefreshHook=Blob(r,context,c.Finish());
+        r[0xCB1A]=0x5C;r[0xCB1B]=(byte)RefreshHook;r[0xCB1C]=(byte)(RefreshHook>>8);r[0xCB1D]=(byte)(RefreshHook>>16);
+    }
+    // Selection pools remain unchanged; this replaces the former donor binding.
+    static Dictionary<int,NativeSlimeArenaScene> InstallSlimes(byte[] r,RandoContext context){
+        Start=context.workingOffset;var scenes=new Dictionary<int,NativeSlimeArenaScene>();
+        foreach(int map in Maps(context)){var s=NativeSlimeArenaScene.Create(context.originalRom,map);s.ValidatePixels(context.originalRom);scenes.Add(map,s);}
+        NativeSlimeArenaScene open=null;if(scenes.ContainsKey(377)){open=NativeSlimeArenaScene.Create(context.originalRom,377,4);scenes[377].ShareAtlas(context.originalRom,open);scenes[377].ValidatePixels(context.originalRom);open.ValidatePixels(context.originalRom);}
+        var c=new Code();Save(c);
+        foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);if(p.Key==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0x90,"metalOpen");}
+            Scene(c,r,context,p.Value,false);c.Jump("done");
+            if(p.Key==377){c.Mark("metalOpen");Scene(c,r,context,open,false);Copy(c,Blob(r,context,open.ForegroundCollisions),0x7FBC00,open.ForegroundCollisions.Length);c.Jump("done");}c.Mark("next"+p.Key);}
+        c.Mark("done");Restore(c);c.E(0xA5,0x9C,0x85,0x12,0xA5,0x9D,0x6B);
+        CacheHook=InstallHook(r,context,0xD03E,new byte[]{0xA5,0x9C,0x85,0x12,0xA5,0x9D},c.Finish());
+        c=new Code();Save(c);
+        foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);Upload(c,Blob(r,context,p.Value.Graphics),p.Value.Graphics.Length);c.Jump("done");c.Mark("next"+p.Key);}
+        c.Mark("done");Restore(c);c.L(0x22,0x01E0D7);c.E(0x6B);
+        UploadHook=InstallHook(r,context,0xBC27,new byte[]{0x22,0xD7,0xE0,1},c.Finish());
+        c=new Code();Save(c);
+        foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
+        c.Mark("done");Restore(c);c.E(0x9C,4,0x1D,0xE2,0x30,0x6B);
+        byte[] displaced={0x9C,4,0x1D,0xE2,0x30};
+        if(r[0xBC45]==0x22 && context.workingData.hasSetting("Mode7NeutralRewardStageCreated") && context.workingData.getBool("Mode7NeutralRewardStageCreated")){
+            displaced=r.Skip(0xBC45).Take(5).ToArray();
+            int prior=displaced[1]|displaced[2]<<8|displaced[3]<<16;
+            // Replace only the replay tail with the existing neutral-stage owner.
+            c.B.RemoveRange(c.B.Count-6,6);c.L(0x22,prior);c.E(0x6B);
+        }
+        FinishHook=InstallHook(r,context,0xBC45,displaced,c.Finish());if(scenes.ContainsKey(377))InstallMetalRefresh(r,context);
+        int[] lichMaps=scenes.Keys.Where(m=>(m==488||m==489)&&Species(context,m)==0x79).ToArray();
+        if(lichMaps.Length!=0)InstallSlimeLichFade(r,context,lichMaps);
+        End=context.workingOffset;return scenes;
+    }
+}
+
+}

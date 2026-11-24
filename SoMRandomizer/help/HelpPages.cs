@@ -591,12 +591,12 @@ namespace SoMRandomizer.help
                             Label bossesRandoLabel = getNormalLabel(
                                 "Bosses can be randomized in the following ways:\n" +
                                 "- Vanilla: No randomization; every boss is where they were in the original game.\n" +
-                                "- Swap: Every boss is swapped with another random boss.\n" +
                                 "- Random (default): Bosses are randomized at each spot with duplicates possible.\n" +
                                 "\n" +
                                 "Note that not every boss works properly on every map. Some larger bosses can only\n" +
                                 "be used on maps with no layer 2 since they use that space for graphics.\n" +
-                                "Currently, Slimes and Mana Beast are not randomized due to their use of Mode 7.\n" +
+                                "Lime and Dread Slime use their authentic crystal arenas at supported locations.\n" +
+                                "Mana Beast remains outside the randomized boss roster.\n" +
                                 "\n" +
                                 "\n"
                                 );

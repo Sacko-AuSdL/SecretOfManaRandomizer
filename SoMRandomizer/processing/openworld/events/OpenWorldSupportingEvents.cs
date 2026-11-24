@@ -582,6 +582,9 @@ namespace SoMRandomizer.processing.openworld.events
             // 0x66b: frost gigas fight intro
             EventScript newEvent66b = new EventScript();
             context.replacementEvents[0x66b] = newEvent66b;
+            // Preserve the native clear guard. Returning to Santa's room (also
+            // through an autosave) must not enter the now-empty boss room.
+            newEvent66b.Logic(EventFlags.ICE_PALACE_FLAG, 0x4, 0xF, EventScript.GetJumpCmd(0));
             newEvent66b.Door(0x2CA); // santa boss fight
             newEvent66b.Jump(0x704); // boss music
             newEvent66b.End();
@@ -1033,7 +1036,9 @@ namespace SoMRandomizer.processing.openworld.events
             // Dread uses the same neutral presentation boundary elsewhere;
             // a regular Fortress boss still owns the upstream $425/$42C tail.
             DreadSlimeBossArenaRedirect.patchEvents(context);
+            ReusableSlimeArena.Bind(outRom, context);
             TripleTonpoleBossArenaRedirect.patchEvents(context);
+            DoppelgangerBossArenaRedirect.patchEvents(context);
 
             return true;
         }

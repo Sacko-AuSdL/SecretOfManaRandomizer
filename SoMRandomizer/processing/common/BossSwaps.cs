@@ -51,7 +51,8 @@ namespace SoMRandomizer.processing.common
             else if (randoMode == OpenWorldSettings.MODE_KEY)
             {
                 string bossType = settings.get(OpenWorldSettings.PROPERTYNAME_RANDOMIZE_BOSSES);
-                swapOnly = bossType == "swap";
+                if (bossType != "vanilla" && bossType != "random")
+                    throw new InvalidOperationException("Open World boss mode must be Random or Vanilla. Pairwise Swap has been removed.");
                 bypass = bossType == "vanilla";
             }
             else
@@ -66,6 +67,8 @@ namespace SoMRandomizer.processing.common
 
             if(bypass)
             {
+                if (randoMode == OpenWorldSettings.MODE_KEY)
+                    BossEncounterRegistry.Capture(context, origRom, null);
                 Logging.log("Bypassing boss rando - configured not to randomize");
                 return false;
             }
@@ -75,7 +78,10 @@ namespace SoMRandomizer.processing.common
                 context.workingData.setInt(DoomWallBossArenaRedirect.PROPERTY_ENABLED, 0);
                 LimeSlimeBossArenaRedirect.reset(context);
                 DreadSlimeBossArenaRedirect.reset(context);
+                ReusableSlimeArena.Reset(context);
+                ReusableSlimeArena.Configure(settings, context);
                 TripleTonpoleBossArenaRedirect.reset(context);
+                DoppelgangerBossArenaRedirect.reset(context);
             }
 
             Random r = context.randomFunctional;
@@ -178,6 +184,7 @@ namespace SoMRandomizer.processing.common
                 swapMaps.Add(VanillaBossMaps.LIMESLIME);
                 swapMaps.Add(VanillaBossMaps.DREADSLIME);
                 swapMaps.Add(VanillaBossMaps.TRIPLE_TONPOLE);
+                swapMaps.Add(VanillaBossMaps.DOPPELGANGERS);
             }
             swapMaps.Add(VanillaBossMaps.BLUESPIKE);
             swapMaps.Add(VanillaBossMaps.HYDRA);
@@ -218,6 +225,7 @@ namespace SoMRandomizer.processing.common
                 restrictedPositionBosses.Add(BOSSID_LIMESLIME);
                 restrictedPositionBosses.Add(BOSSID_DREADSLIME);
                 restrictedPositionBosses.Add(TripleTonpoleBossArenaRedirect.BOSS_ID);
+                restrictedPositionBosses.Add(DoppelgangerBossArenaRedirect.BOSS_ID);
             }
 
             // make vampire behave like buffy collision-wise
@@ -272,6 +280,7 @@ namespace SoMRandomizer.processing.common
                 {MAPNUM_KETTLEKIN_ARENA, KEY_BOSS_KETTLEKIN},
                 {MAPNUM_TONPOLE_ARENA, KEY_BOSS_TONPOLE},
                 {MAPNUM_TRIPLETONPOLE_ARENA, KEY_BOSS_TRIPLE_TONPOLE},
+                {MAPNUM_DOPPEL_ARENA, KEY_BOSS_DOPPELGANGERS},
                 {MAPNUM_MECHRIDER3_ARENA, KEY_BOSS_MECHRIDER3},
                 {MAPNUM_SNOWDRAGON_ARENA, KEY_BOSS_SNOWDRAGON},
                 {MAPNUM_FIREGIGAS_ARENA, KEY_BOSS_FIREGIGAS},
@@ -311,6 +320,13 @@ namespace SoMRandomizer.processing.common
                 }
                 if (foundPlando)
                 {
+                    if (boss == DoppelgangerBossArenaRedirect.BOSS_ID && plandoMaps.Any(m => newBossNums[m] == boss))
+                        throw new InvalidOperationException("Doppelgangers are unique: multiple planned encounters share one trial allocation.");
+                    if ((swapMap1 == VanillaBossMaps.DOPPELGANGERS || boss == DoppelgangerBossArenaRedirect.BOSS_ID)
+                        && (randoMode != OpenWorldSettings.MODE_KEY
+                            || (!BossEncounterRegistry.GetRandomPool(swapMap1).Contains(boss)
+                                && !BossEncounterRegistry.AllowsManualPilot(context, swapMap1, boss))))
+                        throw new InvalidOperationException("Doppelganger plando is incompatible with this slot.");
                     if (swapMap1 == VanillaBossMaps.TRIPLE_TONPOLE
                         && !TripleTonpoleBossArenaRedirect.ICE_BOSSES.Contains(boss))
                         throw new InvalidOperationException("Ice Palace plando boss is incompatible with its native arena.");
@@ -325,21 +341,9 @@ namespace SoMRandomizer.processing.common
                 }
             }
 
-            // Swap mode starts from native assignments. A planned foreign
-            // trio must not leave a second, unplanned native trio behind.
-            if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly
-                && !plandoMaps.Contains(VanillaBossMaps.TRIPLE_TONPOLE))
-            {
-                VanillaBossMap plannedTriple = plandoMaps.FirstOrDefault(
-                    m => newBossNums[m] == TripleTonpoleBossArenaRedirect.BOSS_ID);
-                if (plannedTriple != null)
-                {
-                    byte displacedBoss = plannedTriple.getOriginalBossId(origRom);
-                    newBossNums[VanillaBossMaps.TRIPLE_TONPOLE] =
-                        TripleTonpoleBossArenaRedirect.ICE_BOSSES.Contains(displacedBoss)
-                            ? displacedBoss : BOSSID_TONPOLE;
-                }
-            }
+            if (randoMode == OpenWorldSettings.MODE_KEY)
+                ReusableSlimeArena.ValidatePlans(context, plandoMaps, newBossNums);
+            var assignedMaps = new List<VanillaBossMap>(plandoMaps);
 
             foreach (VanillaBossMap swapMap1 in swapMaps)
             {
@@ -352,16 +356,10 @@ namespace SoMRandomizer.processing.common
                         {
                             // pick a random one to try to swap with
                             VanillaBossMap swapMap2 = swapMaps[r.Next() % swapMaps.Count];
-                            // A new independent Ice draw must not steal any
-                            // already-planned slot's assignment during swapping.
-                            if (randoMode == OpenWorldSettings.MODE_KEY && plandoMaps.Contains(swapMap2)) continue;
-                            // not having its own boss in this list should mean it never gets swapped back
-                            bool firstAcceptsSecond = randoMode == OpenWorldSettings.MODE_KEY
-                                ? TripleTonpoleBossArenaRedirect.canSwapInOpenWorld(swapMap1, newBossNums[swapMap2])
-                                : swapMap1.supportedSwapBosses.Contains(newBossNums[swapMap2]);
-                            bool secondAcceptsFirst = randoMode == OpenWorldSettings.MODE_KEY
-                                ? TripleTonpoleBossArenaRedirect.canSwapInOpenWorld(swapMap2, newBossNums[swapMap1])
-                                : swapMap2.supportedSwapBosses.Contains(newBossNums[swapMap1]);
+                            // This roster-preserving path is still used by
+                            // Vanilla Rando, never by Open World.
+                            bool firstAcceptsSecond = swapMap1.supportedSwapBosses.Contains(newBossNums[swapMap2]);
+                            bool secondAcceptsFirst = swapMap2.supportedSwapBosses.Contains(newBossNums[swapMap1]);
                             if (firstAcceptsSecond && secondAcceptsFirst)
                             {
                                 byte boss1 = newBossNums[swapMap1];
@@ -376,16 +374,19 @@ namespace SoMRandomizer.processing.common
                     else
                     {
                         byte[] supportedBosses = randoMode == OpenWorldSettings.MODE_KEY
-                            ? TripleTonpoleBossArenaRedirect.getOpenWorldRandomPool(swapMap1)
+                            ? BossEncounterRegistry.GetRandomPool(swapMap1)
                             : swapMap1.allSupportedBosses;
                         byte boss = supportedBosses[r.Next() % supportedBosses.Length];
                         // don't allow duplicates of ones with hardcoded positions
-                        while (restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss))
+                        while (restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
+                            && !(randoMode == OpenWorldSettings.MODE_KEY && boss == BOSSID_LIMESLIME
+                                && ReusableSlimeArena.CanRepeatLime(context, swapMap1, assignedMaps, newBossNums)))
                         {
                             boss = supportedBosses[r.Next() % supportedBosses.Length];
                         }
                         restrictedPositionBossesRemaining.Remove(boss);
                         newBossNums[swapMap1] = boss;
+                        assignedMaps.Add(swapMap1);
 
                         // change display settings to disable layer 2 so it doesn't look all fucky for normal bosses
                         if (!layer2Bosses.Contains(newBossNums[swapMap1]))
@@ -426,11 +427,31 @@ namespace SoMRandomizer.processing.common
             }
 
             if (randoMode == OpenWorldSettings.MODE_KEY)
-                AcceptedDirectBossPlacements.Prepare(context, newBossNums);
+                AcceptedDirectBossPlacements.Prepare(context,newBossNums);
+            if (randoMode == OpenWorldSettings.MODE_KEY)
+                DoppelgangerEncounterExpansion.Configure(outRom, context, newBossNums);
 
             foreach (VanillaBossMap testMap in swapMaps)
             {
                 byte bossNum = newBossNums[testMap];
+                if (testMap == VanillaBossMaps.DOPPELGANGERS)
+                {
+                    context.workingData.setInt(DoppelgangerBossArenaRedirect.PROPERTY_NATIVE_BOSS, bossNum);
+                    Logging.log("Boss map Doppelgangers has boss " + (bossNum == DoppelgangerBossArenaRedirect.BOSS_ID
+                        ? "Doppelgangers" : context.namesOfThings.getOriginalName(NamesOfThings.INDEX_ENEMIES_START + bossNum)) + " (" + bossNum + ")", "spoiler");
+                    if (bossNum != DoppelgangerBossArenaRedirect.BOSS_ID && context.doppelgangerExpansion == null)
+                        DoppelgangerBossArenaRedirect.createReverse(outRom, context, bossNum);
+                    // No synthetic stat/species lookup or ordinary one-object patch.
+                    continue;
+                }
+                if (bossNum == DoppelgangerBossArenaRedirect.BOSS_ID)
+                {
+                    if (randoMode != OpenWorldSettings.MODE_KEY || !DoppelgangerEncounterExpansion.SupportsShadows(testMap))
+                        throw new InvalidOperationException("Unsafe Doppelganger redirect.");
+                    if (testMap != VanillaBossMaps.MECHRIDER1 && testMap != VanillaBossMaps.DOOMSWALL && context.doppelgangerExpansion == null) DoppelgangerBossArenaRedirect.createForeign(outRom, context);
+                    Logging.log("Boss map " + testMap + " has boss Doppelgangers (129)", "spoiler");
+                    continue;
+                }
                 if (randoMode == OpenWorldSettings.MODE_KEY && testMap == VanillaBossMaps.TONPOLE)
                 {
                     // Preserve the original cave tile fix even when this slot
@@ -440,10 +461,11 @@ namespace SoMRandomizer.processing.common
                 }
                 if (testMap == VanillaBossMaps.TRIPLE_TONPOLE)
                     context.workingData.setInt(TripleTonpoleBossArenaRedirect.PROPERTY_ICE_BOSS, bossNum);
-                if (randoMode == OpenWorldSettings.MODE_KEY && AcceptedDirectBossPlacements.UsesLateActor(context, testMap.originalMapNum))
+                if(randoMode==OpenWorldSettings.MODE_KEY && (AcceptedDirectBossPlacements.UsesLateActor(context,testMap.originalMapNum)
+                    || testMap==VanillaBossMaps.DOOMSWALL && context.nativeDoomArenaManualBoss==bossNum))
                 {
-                    Logging.log("Boss map " + testMap + " has boss " + bossNum + ", accepted direct arena", "spoiler");
-                    continue;
+                    Logging.log("Boss map "+testMap+" has boss "+bossNum+", accepted direct arena", "spoiler");
+                    continue; // Late native-object writer installs the accepted actor and operands.
                 }
                 if (bossNum == TripleTonpoleBossArenaRedirect.BOSS_ID)
                 {
@@ -451,7 +473,11 @@ namespace SoMRandomizer.processing.common
                     if (testMap != VanillaBossMaps.TRIPLE_TONPOLE)
                     {
                         MapObject source = VanillaMapUtil.getObjects(origRom, testMap.originalMapNum)[testMap.originalObjNum];
-                        TripleTonpoleBossArenaRedirect.create(outRom, context, testMap, source.getEvent());
+                        if(NativeTrioPlacements.Has(context,testMap.originalMapNum,0x80))
+                            context.workingData.setInt(TripleTonpoleBossArenaRedirect.PROPERTY_SLOT_MAP,testMap.originalMapNum);
+                        else if(testMap==VanillaBossMaps.MECHRIDER1)
+                            TripleTonpoleBossArenaRedirect.planDirectSandship(context,source.getEvent());
+                        else TripleTonpoleBossArenaRedirect.create(outRom, context, testMap, source.getEvent());
                     }
                     // Three genuine $71 actors, not a species/stat/name row $80.
                     continue;
@@ -478,10 +504,7 @@ namespace SoMRandomizer.processing.common
                     throw new InvalidOperationException("Boss " + bossNum.ToString("X2")
                         + " cannot safely replace the Lime Slime slot.");
                 }
-                bool redirectedDoomSlot = randoMode == OpenWorldSettings.MODE_KEY
-                    && testMap == VanillaBossMaps.DOOMSWALL
-                    && DoomWallBossArenaRedirect.requiresRedirect(bossNum);
-                bool redirectedArena = redirectedDoomSlot || redirectedLimeBoss || redirectedShadeSlot
+                bool redirectedArena = redirectedLimeBoss || redirectedShadeSlot
                     || redirectedDreadBoss || redirectedFortressSlot;
                 VanillaBossMap physicalArena = redirectedDreadBoss
                     ? VanillaBossMaps.DREADSLIME
@@ -490,18 +513,13 @@ namespace SoMRandomizer.processing.common
                     : redirectedLimeBoss
                     ? VanillaBossMaps.LIMESLIME
                     : redirectedShadeSlot
-                    ? LimeSlimeBossArenaRedirect.isSafeShadeReplacement(bossNum)
-                        ? VanillaBossMaps.BY_VANILLA_BOSS_ID[bossNum]
-                        : testMap
-                    : redirectedDoomSlot
-                    ? DoomWallBossArenaRedirect.getPhysicalArena(bossNum)
+                    ? VanillaBossMaps.BY_VANILLA_BOSS_ID[bossNum]
                     : testMap;
                 string bossName = context.namesOfThings.getOriginalName(NamesOfThings.INDEX_ENEMIES_START + bossNum);
                 Logging.log("Boss map " + testMap + " has boss " + bossName + " (" + bossNum + ")", "spoiler");
                 List<XyPos> pos = null;
                 List<XyPos> bpos = null;
-                // A redirected Doom-slot boss uses an untouched import of its own
-                // native arena, so do not mutate either native arena in outRom.
+                // Crystal-arena redirects keep their imported native arena.
                 if (!redirectedArena)
                 {
                     if (randoMode != OpenWorldSettings.MODE_KEY || testMap != VanillaBossMaps.TONPOLE)
@@ -761,18 +779,15 @@ namespace SoMRandomizer.processing.common
                     }
                 }
 
-                if (redirectedDoomSlot)
-                {
-                    DoomWallBossArenaRedirect.create(outRom, context, bossNum);
-                }
-                else if (redirectedLimeBoss)
+                if (redirectedLimeBoss)
                 {
                     int objectOffset = VanillaMapUtil.getObjectOffset(origRom, testMap.originalMapNum)
                         + 8 + testMap.originalObjNum * 8;
                     ushort slotDeathEvent = (ushort)(origRom[objectOffset + 6]
                         + ((origRom[objectOffset + 7] & 0x07) << 8));
-                    LimeSlimeBossArenaRedirect.createLimeInForeignSlot(
-                        outRom, context, testMap, slotDeathEvent);
+                    if (ReusableSlimeArena.Registers(context, testMap.originalMapNum, BOSSID_LIMESLIME))
+                        ReusableSlimeArena.Create(outRom, context, testMap, BOSSID_LIMESLIME, slotDeathEvent);
+                    else LimeSlimeBossArenaRedirect.createLimeInForeignSlot(outRom, context, testMap, slotDeathEvent);
                 }
                 else if (redirectedShadeSlot)
                 {
@@ -784,7 +799,9 @@ namespace SoMRandomizer.processing.common
                         + 8 + testMap.originalObjNum * 8;
                     ushort slotDeathEvent = (ushort)(origRom[objectOffset + 6]
                         + ((origRom[objectOffset + 7] & 0x07) << 8));
-                    DreadSlimeBossArenaRedirect.createDreadInForeignSlot(outRom, context, testMap, slotDeathEvent);
+                    if (ReusableSlimeArena.Registers(context, testMap.originalMapNum, BOSSID_DREADSLIME))
+                        ReusableSlimeArena.Create(outRom, context, testMap, BOSSID_DREADSLIME, slotDeathEvent);
+                    else DreadSlimeBossArenaRedirect.createDreadInForeignSlot(outRom, context, testMap, slotDeathEvent);
                 }
                 else if (redirectedFortressSlot)
                 {
@@ -904,8 +921,8 @@ namespace SoMRandomizer.processing.common
                 // Extend the existing native multi-actor $7F8 suppression
                 // to the private native-equivalent Triple arena.
                 outRom[context.workingOffset++] = 0xC9;
-                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.MAP_ID & 0xFF);
-                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.MAP_ID >> 8);
+                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) & 0xFF);
+                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) >> 8);
                 outRom[context.workingOffset++] = 0xF0;
                 outRom[context.workingOffset++] = 0x07;
             }
@@ -989,6 +1006,8 @@ namespace SoMRandomizer.processing.common
             // RTL
             outRom[context.workingOffset++] = 0x6B;
 
+            if (randoMode == OpenWorldSettings.MODE_KEY)
+                BossEncounterRegistry.Capture(context, origRom, newBossNums);
             return true;
         }
     }

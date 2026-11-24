@@ -948,7 +948,6 @@
             this.cmbOpenRandomizeBosses.FormattingEnabled = true;
             this.cmbOpenRandomizeBosses.Items.AddRange(new object[] {
             "Vanilla",
-            "Swap",
             "Random"});
             this.cmbOpenRandomizeBosses.Location = new System.Drawing.Point(74, 127);
             this.cmbOpenRandomizeBosses.Name = "cmbOpenRandomizeBosses";

@@ -240,7 +240,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             minLevels[MAPNUM_NTR_INTERIOR_F] = 25; // ntr
             minLevels[MAPNUM_NTR_INTERIOR_G] = 25; // ntr
             minLevels[MAPNUM_DOOMSWALL_ARENA] = 25; // ntr wall
-            minLevels[DoomWallBossArenaRedirect.GENERATED_MAP_ID] = 25; // redirected ntr wall slot arena
+            minLevels[DoomWallBossArenaRedirect.GENERATED_MAP_ID] = 25; // reserved legacy slot; retain existing table bytes
             minLevels[MAPNUM_VAMPIRE_ARENA] = 25; // ntr vampire
             minLevels[MAPNUM_NTR_INTERIOR_H] = 25; // ntr
             minLevels[MAPNUM_GRANDPALACE_INTERIOR_A] = 40; // sunken
@@ -292,8 +292,14 @@ namespace SoMRandomizer.processing.hacks.openworld
             }
 
             if (TripleTonpoleBossArenaRedirect.hasForeignTriple(context))
-                minLevels[TripleTonpoleBossArenaRedirect.MAP_ID] = minLevels[
+                minLevels[TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context)] = minLevels[
                     context.workingData.getInt(TripleTonpoleBossArenaRedirect.PROPERTY_SLOT_MAP)];
+
+            if (DoppelgangerBossArenaRedirect.hasForeign(context))
+                minLevels[DoppelgangerBossArenaRedirect.SHADOW_MAP] = minLevels[
+                    context.doppelgangerExpansion == null ? MAPNUM_MANTISANT_ARENA : context.doppelgangerExpansion.ForeignSlot.originalMapNum];
+            if (DoppelgangerBossArenaRedirect.hasReverse(context))
+                minLevels[DoppelgangerBossArenaRedirect.MANTIS_MAP] = minLevels[MAPNUM_DOPPEL_ARENA];
 
             for (int i = 0; i < 512; i++)
             {

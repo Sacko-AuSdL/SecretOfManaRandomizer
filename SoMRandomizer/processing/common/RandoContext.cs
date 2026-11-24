@@ -43,5 +43,20 @@ namespace SoMRandomizer.processing.common
         public Dictionary<int, Door> replacementDoors = new Dictionary<int, Door>();
         // generated map palette sets
         public Dictionary<int, MapPaletteSet> replacementMapPalettes = new Dictionary<int, MapPaletteSet>();
+        // Generation metadata only. The existing selector and runtime adapters
+        // remain authoritative; this is not another boss roll or runtime router.
+        public BossEncounterRegistry bossEncounters;
+        public DoppelgangerEncounterExpansion doppelgangerExpansion;
+        // Deliberately no UI/serialized option. Only manual test tooling sets
+        // this internal gate before BossSwaps via reflection.
+        internal bool frostJehkManualPilot = false;
+        // Harness-only native Lime/Dread Mantis integration; never serialized.
+        internal int nativeSlimeArenaManualMask = 0;
+        // Harness-only native Doom destination pilot; never a serialized option.
+        internal int nativeDoomArenaManualBoss = -1;
+        // Explicit diagnostic opt-in. No setting, selector change or RNG use.
+        internal bool reusableSlimeArenaPilot = false;
+        internal bool reusableSlimeArenaProduction = false;
+        internal List<ReusableSlimeArena.Instance> reusableSlimeInstances = new List<ReusableSlimeArena.Instance>();
     }
 }

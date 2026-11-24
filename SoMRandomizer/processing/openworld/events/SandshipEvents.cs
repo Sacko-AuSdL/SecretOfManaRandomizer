@@ -86,6 +86,9 @@ namespace SoMRandomizer.processing.openworld.events
             returnDoor.setYpos(39);
             returnDoor.setTransitionType(0x80);
             returnDoor.put(outRom, 0x83000 + 4 * 0x194);
+            // This adapter needs the final destination scripts, including Meria's
+            // independent prize. SupportingEvents runs too early to bind Sandship.
+            TripleTonpoleBossArenaRedirect.patchSandshipEvents(context);
             return true;
         }
 

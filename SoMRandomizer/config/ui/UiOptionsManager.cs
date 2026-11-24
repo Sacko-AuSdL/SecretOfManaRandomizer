@@ -368,6 +368,8 @@ namespace SoMRandomizer.config.ui
                     ComboBox combo = (ComboBox)currentControl;
                     if (value != null)
                     {
+                        if (settings is OpenWorldSettings && propertyName == OpenWorldSettings.PROPERTYNAME_RANDOMIZE_BOSSES && value == "swap")
+                            throw new OptionsException(versionMatch, "Open World Pairwise Swap has been removed. Choose Random or Vanilla.");
                         int selectedValue = settings.getIndex(propertyName, value);
                         try
                         {
