@@ -1,7 +1,9 @@
 param(
  [string]$AssemblyPath=(Join-Path $PSScriptRoot '../.codex-build/reusable-slime-arena/bin/SoMRandomizer.exe'),
  [ValidateSet('Lime','Dread')][string]$Species='Lime', [switch]$WriteRom,
- [switch]$Control,[switch]$SingleForeign,[switch]$Unscaled,[switch]$Production,[switch]$AcceptedParity,[ValidateSet('random','swap')][string]$BossMode='random',
+ [switch]$Control,[switch]$SingleForeign,[switch]$Unscaled,[switch]$Production,[switch]$AcceptedParity,[switch]$VerifyDeterminism,[ValidateSet('random','swap')][string]$BossMode='random',
+ [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/reusable-slime-arena'),
+ [string]$FixtureRoot=(Join-Path $PSScriptRoot '../.codex-build/reusable-slime-arena'),
  [string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc'
 )
 $ErrorActionPreference='Stop'
@@ -37,15 +39,20 @@ if(-not $success){
  foreach($logger in [SoMRandomizer.logging.Logging]::specificMessageTypeLoggers['general']){if($logger -is [SoMRandomizer.logging.DebugLogger]){$logger.logMessages|Select-Object -Last 12|Write-Output}}
  throw ('Crystal-arena generation failed: '+$g.Error)
 }
-$root=Join-Path $PSScriptRoot '../.codex-build/reusable-slime-arena'
+$root=[IO.Path]::GetFullPath($OutputRoot)
 [void][IO.Directory]::CreateDirectory($root)
 if($Control){
  Write-Output ('Control SHA256='+([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($rom))))
  return
 }
+if($VerifyDeterminism){
+ $again=[ReusableSlimeTestGenerator]::new();$again.Pilot=$g.Pilot;$again.Manual=$g.Manual;$repeat=[byte[]]$padded.Clone()
+ if(-not $method.Invoke($again,[object[]]@($padded,$repeat,'Reusable-Crystal-Arenas-2026',$s)) -or -not (Same $rom $repeat)){throw 'Repeated crystal construction is nondeterministic.'}
+ 'PASS deterministic repeated '+$Species+' construction, including native source encounters.'
+}
 [ReusableSlimeArenaChecks]::Run($g,$rom)
 if($AcceptedParity){
- $accepted=Join-Path $root 'Two-LimeSlimes-CrystalArena-Independent.sfc'
+ $accepted=Join-Path $FixtureRoot 'Two-LimeSlimes-CrystalArena-Independent.sfc'
  if(-not [Linq.Enumerable]::SequenceEqual([byte[]]$rom,[byte[]][IO.File]::ReadAllBytes($accepted))){throw 'Production differs from the manually accepted two-Lime ROM.'}
  Write-Output 'PASS production opt-in (no diagnostic ownership gate) exactly matches accepted two-Lime ROM bytes.'
 }
@@ -57,11 +64,10 @@ $data=@{
 }
 $data|ConvertTo-Json -Depth 5|Set-Content (Join-Path $root ("$Species-evidence.json"))
 if($WriteRom){
- if($Species -ne 'Lime'){throw 'Only the requested Lime playable ROM may be written.'}
- $path=[IO.Path]::GetFullPath((Join-Path $root 'Two-LimeSlimes-CrystalArena-Independent.sfc'))
+ $path=[IO.Path]::GetFullPath((Join-Path $root ('Two-'+$Species+'Slimes-CrystalArena-Independent.sfc')))
  if(Test-Path -LiteralPath $path){throw 'Refusing to overwrite the diagnostic ROM.'}
  [IO.File]::WriteAllBytes($path,$rom)
- [IO.File]::WriteAllText((Join-Path $root 'diagnostic.settings.txt'),$s.ToString())
+ [IO.File]::WriteAllText((Join-Path $root ('diagnostic.'+$Species+'.settings.txt')),$s.ToString())
  Write-Output $path
  Write-Output $data.Hash
 }
