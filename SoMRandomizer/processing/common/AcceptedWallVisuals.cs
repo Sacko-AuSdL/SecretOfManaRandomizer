@@ -29,6 +29,7 @@ namespace SoMRandomizer.processing.common
                     0x68,0x28,0xBD,0x30,0,0x18,0x7D,0x3E,0,0x6B};
                 CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset,code.Length);int at=context.workingOffset,cpu=at+0xC00000;
                 Array.Copy(code,0,rom,at,code.Length);context.workingOffset+=code.Length;
+                context.workingData.setInt("AcceptedLimeWallDescent",cpu);
                 rom[0x27E08]=0x22;rom[0x27E09]=(byte)cpu;rom[0x27E0A]=(byte)(cpu>>8);rom[0x27E0B]=(byte)(cpu>>16);
                 for(int i=4;i<7;i++)rom[0x27E08+i]=0xEA;
             }

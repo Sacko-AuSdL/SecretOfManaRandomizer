@@ -77,6 +77,8 @@ namespace SoMRandomizer.processing.common
             if (slot == VanillaBossMaps.MECHRIDER2 || slot == VanillaBossMaps.MECHRIDER3
                 || slot == VanillaBossMaps.KILROY)
                 return pool.Concat(new[] { BOSSID_VAMPIRE, BOSSID_BUFFY }).Distinct().ToArray();
+            if(slot==VanillaBossMaps.METALMANTIS)
+                return pool.Concat(new[]{BOSSID_DOOMSWALL}).Distinct().ToArray();
             return pool;
         }
 
