@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-24",
+  "manualAcceptance": "NOT PERFORMED for these revisions; both public admissions remain gated",
+  "artifactRoot": ".codex-build/prototype-finish-20261124",
+  "romSHA256": {
+    "Tropicallo-Undine-Native-Scoped-Brambler-Fix2.sfc": "7C82DF7E7411872F827600B70FEF8CCAD5D0685558921BE92D09E827C5D7253A",
+    "Doppelgangers-IcePalace-Native-Completion-Fix2.sfc": "F4ED5FA6616D740D813D89B00D78627D4256CD6D8C1A6933604CA2CB84120AB5"
+  },
+  "artifactSHA256": {
+    "IceCompletion.lua": "60838AF489FE14198AA33EB9DBAE29B2879FF1CE53BDAED859D62AC9043E2CB3",
+    "IceCompletion-ice-shadows.json": "1AD559A86706EFFDBB8A7D908935CCE0F19A30913920AA90ABEA095DFA582ACA",
+    "mesen-ice.log": "6CB3F8D8F3F26F2E691D9B56E5A0564D6A69A1AD107AB5D1E8122D9792009B58",
+    "NativeAutosaveReload.lua": "5B569F5DB8A482F9DC9DD8E031CECD92C262C2E9A372817D627F0F1C416F4BD7",
+    "NativeAutosaveReload.json": "9F6D8BA849405F19EED9FB9D54BEF116A4BC2AF97A4676EEB7A3118B81A668D4",
+    "mesen-reload.log": "6109669C782EE9C7F84B6B72CBC15EA4B64DA201C975B2B0C4149D8407E9A6CA",
+    "thunder-scene.log": "5E40F79658F18CB732F42D7281E18BC5B8692351D65AF629845EF766977C8D63"
+  },
+  "automatedMesen": {
+    "entryAndCompletion": {
+      "Case": "ice-shadows",
+      "Label": "IceCompletion",
+      "OK": true,
+      "Control": 2787,
+      "Ready": 2788,
+      "Release": 2857,
+      "AI": 2859,
+      "Move": 2869,
+      "Pending": -1,
+      "Damage": -1,
+      "HeldAI": 0,
+      "HeldMovement": 0,
+      "HeldDamage": 0,
+      "AIUpdates": 132,
+      "FinalMap": 359,
+      "FinalD0": 0
+    },
+    "resetAndReload": {
+      "Passed": true,
+      "Stage": 2,
+      "Map": 360,
+      "SavedDoor": 705,
+      "GoldKey": 1,
+      "IceClear": 3,
+      "Timer": 0,
+      "Control": 1,
+      "HeaderLoads": 3
+    },
+    "combatBoundary": "Enemy HP reduced to1 after release; native attacks, shadow death cleanup, controller-owned dialogue, rewards, walking, native autosave and native reset/load were used. Not a manual StageB pass."
+  },
+  "remainingGates": {
+    "Tropicallo/Undine": "Scoped Brambler ownership verified with native Boreal present; manual combat/visual acceptance required.",
+    "Doppelgangers/IcePalace": "Native3-record/controller-owned completion and autosave reload verified in Mesen; manual lifecycle acceptance required.",
+    "RedDragon/ThunderGigas": "Lossless existing compositor needs6 palette banks before and after flag46 progression;4 safe banks available. Existing helper does not own this destination or its conditional passage.",
+    "multiple foreign Doppelgangers": "One selected map, one event6D6 owner and one accepted idle dispatcher. Existing research clones do not allocate/register independent production bindings. Singleton retained.",
+    "repeated Dread": "Diagnostic species/instance ownership tests pass; independent manual Dread runtime acceptance absent. Unscaled and Christmas ownership remain gated.",
+    "WallFace/Sandship": "Existing lossless palette-allocation conflict; no new palette architecture.",
+    "Lime/Dread directly in Sandship": "Mode7/destination composition unresolved; retain crystal redirects and offline research."
+  }
+}
