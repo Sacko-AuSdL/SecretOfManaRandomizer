@@ -736,25 +736,9 @@ namespace SoMRandomizer.forms
         private void cmbOpenStatGrowth_SelectedIndexChanged(object sender, EventArgs e)
         {
             // open world enemy stat growth
-            if(((string)cmbOpenStatGrowth.SelectedItem).Contains("None"))
-            {
-                // difficulty option for enemies
-                cmbOpenStatGrowthDifficulty.Enabled = false;
-                // randomize bosses - default to swap
-                if(cmbOpenRandomizeBosses.SelectedIndex == 2)
-                {
-                    cmbOpenRandomizeBosses.SelectedIndex = 1;
-                }
-            }
-            else
-            {
-                cmbOpenStatGrowthDifficulty.Enabled = true;
-                // randomize bosses - default to random
-                if (cmbOpenRandomizeBosses.SelectedIndex == 1)
-                {
-                    cmbOpenRandomizeBosses.SelectedIndex = 2;
-                }
-            }
+            // Stat scaling no longer changes the independently selected boss mode.
+            cmbOpenStatGrowthDifficulty.Enabled = cmbOpenStatGrowth.SelectedIndex !=
+                openWorldSettings.getIndex(OpenWorldSettings.PROPERTYNAME_ENEMY_STAT_GROWTH, "vanilla");
         }
 
         private void picOpenDetails_Click(object sender, EventArgs e)
