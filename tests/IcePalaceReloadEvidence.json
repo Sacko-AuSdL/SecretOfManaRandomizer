@@ -1,0 +1,52 @@
+{
+  "kind": "automated-native-Mesen-replay",
+  "date": "2026-11-24",
+  "rom": ".codex-build/entry-delay-20261123/Vampire-IcePalace-DelayedStart.sfc",
+  "romSHA256": "1E869D97B4F4A559BACF20EE5B2D38B1524557B471408B7A025C7C6F3F9F477A",
+  "artifactDirectory": ".codex-build/backlog-20261124",
+  "artifacts": {
+    "ReloadWalk.lua": "CD7B1064D0008753A5FE87FEED8C70F8340CF91910076EE2F1C3CC9222700447",
+    "NativeAutosaveReload.lua": "CF99623CEB0C8BFF6B13B996581DEBD0248225842EFCD4B5199B84A64B89F592",
+    "ReloadWalk-ice-vampire.json": "F8B6BA10AEA4FD3419CF8EC3C57CA964F8A84C7926B9C65B4DCA782CCC3A8EDA",
+    "NativeAutosaveReload.json": "9F6D8BA849405F19EED9FB9D54BEF116A4BC2AF97A4676EEB7A3118B81A668D4",
+    "ReloadWalk.log": "1214DFDAD07773D3D8A2C206DBB2CC948156E605337B38FD66C8AC69A509128B",
+    "NativeAutosaveReload-final.log": "E18C0CCD2C8F15431C135B4948BD8C30A7EEF0A473F1A859F69F81AD029CD997"
+  },
+  "entry": {
+    "Case": "ice-vampire",
+    "Label": "ReloadWalk",
+    "OK": true,
+    "Control": 2819,
+    "Ready": 2820,
+    "Release": 2880,
+    "AI": 2881,
+    "Move": 2882,
+    "Pending": -1,
+    "Damage": -1,
+    "HeldAI": 0,
+    "HeldMovement": 0,
+    "HeldDamage": 0,
+    "AIUpdates": 916,
+    "FinalMap": 359,
+    "FinalD0": 0
+  },
+  "reload": {
+    "Passed": true,
+    "Stage": 2,
+    "Map": 360,
+    "SavedDoor": 705,
+    "GoldKey": 1,
+    "IceClear": 3,
+    "Timer": 0,
+    "Control": 1,
+    "HeaderLoads": 3
+  },
+  "interpretation": [
+    "Boss group released after60 active updates; no held AI/movement/damage observed.",
+    "Debugger reduced enemy HP to1; actual attacks, native death, rewards and normal walking through Door2C1 were used.",
+    "Select switches away from incapacitated Girl. Native stair navigation requires down+sideways movement.",
+    "The subsequent replay loads that real native autosave, calls emu.reset, loads it again and walks into the cleared room.",
+    "Gold Key remains1, clear flag25 remains3, continuation Door2C1 survives; no revived boss or duplicate prize.",
+    "This is automated emulator evidence, not manual StageB acceptance. No production fix or regenerated ROM was required."
+  ]
+}
