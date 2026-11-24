@@ -221,6 +221,8 @@ public sealed class SpellShuffleMachine
             case 0xE5: Math(Read(DP+O(1),W),true); break;
             case 0xFF: Math(Read(O(3)+X,W),true); break;
             case 0xC9: C(O(W),A,W); break;
+            case 0xC3: C(Read(S+O(1),W),A,W); break;
+            case 0xE3: Math(Read(S+O(1),W),true); break;
             case 0xCF: C(Read(O(3),W),A,W); break;
             case 0xCD: C(Read(Abs(),W),A,W); break;
             case 0xC5: C(Read(DP+O(1),W),A,W); break;
