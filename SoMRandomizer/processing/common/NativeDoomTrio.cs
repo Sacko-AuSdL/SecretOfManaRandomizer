@@ -52,6 +52,8 @@ public static void Apply(byte[] r,RandoSettings settings,RandoContext c){int sel
         AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,407,0x2D,4,false);
     }
     public static void ProtectShadowAutosave(byte[] r,RandoContext c,int map=407)
+    { ProtectShadowAutosave(r,c,new[]{map}); }
+    internal static void ProtectShadowAutosave(byte[] r,RandoContext c,IEnumerable<int> maps)
     {
         Check(r[0x1E7D6]==0x22,"Native door autosave hook missing.");
         int entry=(r[0x1E7D7]|r[0x1E7D8]<<8|r[0x1E7D9]<<16)-0xC00000;
@@ -62,9 +64,10 @@ public static void Apply(byte[] r,RandoSettings settings,RandoContext c){int sel
         // Match its normal excluded-map epilogue exactly. Other maps replay
         // displaced instructions and continue the unchanged boss scan.
         int start=c.workingOffset;
-        byte[] code={0xC9,(byte)map,(byte)(map>>8),0xD0,3,0xFA,0x68,0x6B,
-            0x0A,0xAA,0xBF,0,0x40,0xC8,
-            0x5C,(byte)(at+6),(byte)((at+6)>>8),(byte)(((at+6)>>16)+0xC0)};
+        var filter=new List<byte>();
+        foreach(int map in maps.Distinct())filter.AddRange(new byte[]{0xC9,(byte)map,(byte)(map>>8),0xD0,3,0xFA,0x68,0x6B});
+        filter.AddRange(new byte[]{0x0A,0xAA,0xBF,0,0x40,0xC8,0x5C,(byte)(at+6),(byte)((at+6)>>8),(byte)(((at+6)>>16)+0xC0)});
+        byte[] code=filter.ToArray();
         CodeGenerationUtils.ensureSpaceInBank(ref start,code.Length);
         Array.Copy(code,0,r,start,code.Length);c.workingOffset=start+code.Length;
         r[at]=0x5C;r[at+1]=(byte)start;r[at+2]=(byte)(start>>8);r[at+3]=(byte)((start>>16)+0xC0);r[at+4]=r[at+5]=0xEA;

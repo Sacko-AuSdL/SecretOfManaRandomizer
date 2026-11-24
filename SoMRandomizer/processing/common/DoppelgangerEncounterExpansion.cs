@@ -142,7 +142,7 @@ namespace SoMRandomizer.processing.common
         {
             var foreign = assignments.Where(p => p.Key != VanillaBossMaps.DOPPELGANGERS && p.Value == 0x81).Select(p => p.Key).ToArray();
             int count = assignments.Count(p => p.Value == 0x81);
-            if (count > 1) throw new InvalidOperationException("Doppelgangers are a unique encounter: only one native or foreign assignment is supported.");
+            if (count > 1 && !RepeatedDoppelgangerEncounters.Allows(context,assignments)) throw new InvalidOperationException("Doppelgangers are a unique encounter: only one native or foreign assignment is supported.");
             // Sandship is constructed late in its native arena, not in the
             // shared foreign trial. Preserve the existing Jehk reverse half.
             foreign=foreign.Where(s=>s!=VanillaBossMaps.MECHRIDER1 && s!=VanillaBossMaps.DOOMSWALL && !NativeTrioPlacements.Has(context,s.originalMapNum,0x81)).ToArray();

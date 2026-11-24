@@ -132,14 +132,14 @@ namespace SoMRandomizer.processing.common
 
             if (NativeTrioPlacements.Supports(physical,boss)||NativeTrioPlacements.Prototype(context,physical,boss))
             {
-                adapter="NativeTrioPlacements";kind=BossExecutionKind.Direct;encounterEvent=boss==0x80?0x6D2:0x6D6;
+                adapter="NativeTrioPlacements";kind=BossExecutionKind.Direct;encounterEvent=boss==0x80?0x6D2:RepeatedDoppelgangerEncounters.Completion(context,physical);
                 condition=boss==0x80?"Three final transformed deaths; entry resets E3 before native door":"Native all-three shadow status gate; controlled living event owner";
                 resources.Add("Three native actors; Jabber reuses three alternate-state records, Tropicallo expands to five preserving two NPCs, other maps add16 bytes; prefix capacity bounded to two singleton owners; native scenery/doors and original destination completion");
             }
             else if (slot == VanillaBossMaps.DOOMSWALL && (boss == 0x80 || boss == 0x81))
             {
                 adapter="NativeDoomTrio"; kind=BossExecutionKind.Direct;
-                encounterEvent=boss==0x80?0x6D2:0x6D6;
+                encounterEvent=boss==0x80?0x6D2:RepeatedDoppelgangerEncounters.Completion(context,physical);
                 entries=new List<int>{0x54D,0x54E}; doors=new List<int>{0x14F,0x150};
                 condition="All three final deaths -> destination553; flag2D=5 exactly once";
                 reentry="Cleared native map410 and original northern progression doors";

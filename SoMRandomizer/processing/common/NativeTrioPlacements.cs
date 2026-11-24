@@ -65,10 +65,10 @@ public static class NativeTrioPlacements {
   int entry=EntryEvents[d.Map],door=d.Doors[0];var script=c.replacementEvents.ContainsKey(entry)?c.replacementEvents[entry]:VanillaEventUtil.getVanillaEvent(original,entry).ToList();byte[] cmd={(byte)(0x18+(door>>8)),(byte)door};var hits=Enumerable.Range(0,script.Count-1).Where(i=>script.Skip(i).Take(2).SequenceEqual(cmd)).ToArray();Check(hits.Length==1,"Native trio entry door is not uniquely owned");script.InsertRange(hits[0],new byte[]{0x30,0xE3,0});c.replacementEvents[entry]=script;
  }
  static void Shadows(byte[] original,byte[] r,RandoSettings settings,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){
-  BossArenaGeometry.RequireUnusedEvents(original,c,0x6D6);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);for(byte a=4;a<=6;a++)e.AddRange(new byte[]{0x4A,a,0x91,0x7F,0x10,0});e.Jump(d.Death);e.End();c.replacementEvents[0x6D6]=e;
-  AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Map==361?2:d.Completed,d.Map==361,d.Map==143?0x50:-1);
+  int completion=RepeatedDoppelgangerEncounters.Completion(c,d.Map);BossArenaGeometry.RequireUnusedEvents(original,c,completion);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);for(byte a=4;a<=6;a++)e.AddRange(new byte[]{0x4A,a,0x91,0x7F,0x10,0});e.Jump(d.Death);e.End();c.replacementEvents[completion]=e;
+  AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Map==361?2:d.Completed,d.Map==361,d.Map==143?0x50:-1,completion);
   // Native boss-record scanning also excludes cleared boss rooms. Match that policy exactly.
-  if(settings.getBool(OpenWorldSettings.PROPERTYNAME_AUTOSAVE))NativeDoomTrio.ProtectShadowAutosave(r,c,d.Map);
+  if(settings.getBool(OpenWorldSettings.PROPERTYNAME_AUTOSAVE))NativeDoomTrio.ProtectShadowAutosave(r,c,RepeatedDoppelgangerEncounters.Enabled(c)?new[]{340,361}:new[]{d.Map});
  }
 }
 }

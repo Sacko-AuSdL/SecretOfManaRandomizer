@@ -320,7 +320,8 @@ namespace SoMRandomizer.processing.common
                 }
                 if (foundPlando)
                 {
-                    if (boss == DoppelgangerBossArenaRedirect.BOSS_ID && plandoMaps.Any(m => newBossNums[m] == boss))
+                    if (boss == DoppelgangerBossArenaRedirect.BOSS_ID && plandoMaps.Any(m => newBossNums[m] == boss)
+                        && !RepeatedDoppelgangerEncounters.CanPlan(context,swapMap1))
                         throw new InvalidOperationException("Doppelgangers are unique: multiple planned encounters share one trial allocation.");
                     if ((swapMap1 == VanillaBossMaps.DOPPELGANGERS || boss == DoppelgangerBossArenaRedirect.BOSS_ID)
                         && (randoMode != OpenWorldSettings.MODE_KEY
