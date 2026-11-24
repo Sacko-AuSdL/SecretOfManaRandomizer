@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-24",
+  "manualAcceptance": "NOT PERFORMED",
+  "romSHA256": {
+    "dread/Two-DreadSlimes-CrystalArena-Independent.sfc": "48564C811E294258F29A54307CFA8B360EE9ED328D1A8F5044A994B7A6F91534",
+    "shadows/Two-Doppelgangers-Sandship-IcePalace-Independent.sfc": "E110E3AB84677A175AC3258978287B2EC3F4A384F04BABD855FE9309B7B4CE31"
+  },
+  "artifactSHA256": {
+    "dread-tests.log": "500C0E857CCD67C325C341CA832343748F14499DAF1BFC1584CB668E28954EC3",
+    "index-shadow-tests.log": "06F33336EE6CF7DE655C8349EB73568BBB9BC572301D79F2B3BBD5F27235F640",
+    "RepeatShip.lua": "63195543083A9CF1B8958231B93AD2B3FDDFE1730D1731B0EF3ADACCC15E0A2D",
+    "RepeatShip-ship-shadows.json": "BB90C28A20DC6CF4D4AA3ACBBB5FDEA85BD66D69CF165CDE8606E6701EE16E67",
+    "mesen-ship.log": "094A56BBA2B3E9A2C03E5ACFB4DDC9E290BCAE76FAED908722AD3E542FEBE619",
+    "palette-340-14.json": "C00FAAF5EA68DB7461BDB3A4DDA59DB93710A4A60B5E10248D952BB20DFEB7E9",
+    "palette-226-4.json": "A54CA1C868E8C8ACDF5883989337B651FCE7B715EC2859A69AC8004695EBAFC4",
+    "palette-226-5.json": "A97E57CAF9C6D666BDB6186F0CA97EC733569EEBD53929B07D10267E837B4EDB"
+  },
+  "automatedMesenScope": "Sandship only in the repeated-shadow ROM; native AI, attacks, deaths, dialogue and crew return with enemy HP reduced to1 after entry release. Not a two-fight runtime pass. Prior single-Ice Mesen evidence is retained separately.",
+  "automatedChecks": [
+    "Both Dread completion orders, separate destination rewards and packed native SRAM continuation",
+    "96 shadow dispatcher combinations through outer entry-delay hook; independent6D6/6A9 ownership",
+    "Both shadow completion orders, saved continuation, cleared reentry and wipe/autosave policy",
+    "Native Jehk retained; two foreign shadows coexist with two shared Lime instances and native Undine Triple",
+    "Public duplicate-shadow rejection and deterministic diagnostic generation"
+  ],
+  "paletteBlockers": {
+    "scope": "Current exact flattened4bpp scene adapter with four owned BG palette banks2-5; not a proof that every future native renderer is impossible.",
+    "WallFace/Sandship": {
+      "greedyBanks": 8,
+      "provenMinimumBanks": 5
+    },
+    "RedDragon/ThunderGigas": {
+      "greedyBanks": 6,
+      "provenMinimumBanks": 5,
+      "progressionStates": [
+        4,
+        5
+      ]
+    },
+    "proof": "Five per-glyph color sets whose pairwise unions each exceed16 colors exist in every recorded constraint file. Even optimal packing cannot fit these in four banks."
+  },
+  "authenticFallbackEvaluation": {
+    "status": "NOT IMPLEMENTED; no additional admissions or fallback ROMs",
+    "reuse": "GeneratedMapUtil.importVanillaBossArena already preserves native palette/header, regular BG/FG scenery and native collision while stripping donor doors.",
+    "WallFace/Sandship": "Native source166 could use existing final map510 reservation, destination2A1 completion and Meria2A3. Cleared28A must keep its original2A8 bypass. Require independent entry ownership and bounded map/piece reservations before use.",
+    "RedDragon/ThunderGigas": "Native source231 could reuse the importer. Native226 has flag46-dependent passage; redirecting both entry doors permanently would break cleared traversal. Require guarded5F4 redirect and post-reward return before original5F5 Jump62A, retaining flag46=5 and original3A5/3A8."
+  },
+  "publicGates": "Repeated Dread and multiple foreign shadows remain diagnostic-only; no singleton relaxation. Existing accepted scaled Mantis/Tropicallo repeated Lime policy unchanged."
+}
