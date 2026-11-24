@@ -51,6 +51,6 @@ public static class PlayableBuildChecks
         Check(typeof(ReusableSlimeArena).Assembly.GetType("SoMRandomizer.processing.common.NativeAffineSlimeFrames") == null, "Offline affine research leaked into ordinary build.");
         foreach (var map in VanillaBossMaps.BY_VANILLA_BOSS_ID.Values.Distinct())
             Check(BossEncounterRegistry.GetRandomPool(map).Distinct().Count() == BossEncounterRegistry.GetRandomPool(map).Length, "Duplicate candidate weight introduced.");
-        return "PASS ordinary " + s.get("opBosses") + " generation: 38 locations, final shuffle hooks, duplicate-role cursor integration and unique candidate weights; research renderer excluded. " + SpellShuffleTestGenerator.Validate(s, c);
+        return "PASS ordinary " + s.get("opBosses") + " generation: 38 locations, final shuffle hooks, duplicate-role cursor integration and unique candidate weights; research renderer excluded. " + SpellShuffleTestGenerator.Validate(s, c);
     }
 }
