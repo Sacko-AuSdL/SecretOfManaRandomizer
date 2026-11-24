@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$AssemblyPath,[string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc',[string[]]$Cases=@('Metal','DualDoom'))
+param([Parameter(Mandatory=$true)][string]$AssemblyPath,[string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc',[string[]]$Cases=@('Metal','Dread','Both','DualDoom'))
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'support/BossArenaStage1.ps1')
 $cp=[CodeDom.Compiler.CompilerParameters]::new();$cp.GenerateInMemory=$true
@@ -31,4 +31,10 @@ foreach($case in $Cases){foreach($flammie in @('yes','no')){
  }
  'PASS '+$case+' FlammieInLogic='+$flammie
 }}
+$duplicate=Native-Pins;$duplicate.dreadSlime='Wall-Face'
+$s.set('plandoSettings',(($duplicate.Keys|Sort-Object|ForEach-Object{'P_'+$_+':'+$duplicate[$_]+';'})-join ''))
+$g=[Activator]::CreateInstance($generator);[byte[]]$invalid=$padded.Clone()
+Assert-True (-not $invoke.Invoke($g,[object[]]@($padded,$invalid,'Reject-Shared-WallFace-Threshold',$s))) 'Duplicate global Wall Face threshold owner was allowed'
+Assert-True ($generator.GetField('Error').GetValue($null).Contains('singleton threshold owner')) 'Duplicate rejected for an unrelated reason'
+'PASS unsafe duplicate Wall Face plando rejected; existing Random singleton selection unchanged.'
 'PASS bounded accepted-wall production, opposite Flammie policies, deterministic generation and shared-hook coexistence; no new manual acceptance claimed.'

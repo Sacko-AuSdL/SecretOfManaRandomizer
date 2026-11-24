@@ -79,6 +79,8 @@ namespace SoMRandomizer.processing.common
                 return pool.Concat(new[] { BOSSID_VAMPIRE, BOSSID_BUFFY }).Distinct().ToArray();
             if(slot==VanillaBossMaps.METALMANTIS)
                 return pool.Concat(new[]{BOSSID_DOOMSWALL}).Distinct().ToArray();
+            if(slot==VanillaBossMaps.DREADSLIME)
+                return pool.Concat(new[]{BOSSID_WALLFACE}).Distinct().ToArray();
             return pool;
         }
 

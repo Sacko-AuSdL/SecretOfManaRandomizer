@@ -29,8 +29,8 @@ public static class VampireArenaChecks
             var b=(BossEncounterBinding)describe.Invoke(null,new object[]{original,s,id,null});
             if(b.Execution==BossExecutionKind.Direct||b.Execution==BossExecutionKind.DestinationCopy)direct++;else redirects++;
         }
-        Check(allowed==1117&&direct==1061&&redirects==18,"Unexpected compatibility delta");
-        return "PASS Random=1117; blocked=327; native identities=38; direct substitutions=1061; redirects=18; Vampire/Buffy and Blue Spike/Ice preserved; current native encounter baseline.";
+        Check(allowed==1119&&direct==1063&&redirects==18,"Unexpected compatibility delta");
+        return "PASS Random=1119; blocked=325; native identities=38; direct substitutions=1063; redirects=18; Vampire/Buffy and Blue Spike/Ice preserved; reviewed Metal/Dread wall admissions.";
     }
     static ArenaVramCapture Load(byte[] r,int map,int phase)
     {
