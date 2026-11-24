@@ -1,0 +1,169 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using SoMRandomizer.processing.common;
+using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.util;
+
+namespace SoMRandomizer.processing.common
+{
+// Exact native crystal scenery for an ordinary boss in a native slime room.
+// Built from the supplied ROM; no ROM-derived graphics are embedded.
+// Remapped BG IDs retain byte-identical native collision records.
+public sealed class NativeSlimeArenaScene
+{
+    public int Map,Width,Height,GlyphCount,TileCount,PaletteCount,Hook,Start,End;
+    public byte[] Bg,Fg,Ids,Definitions,Collisions,ForegroundCollisions,Graphics,Palettes;
+    public ushort[] Pixels;
+    static void Check(bool b,string why){if(!b)throw new Exception(why);}
+    static ushort Word(byte[] r,int at){return (ushort)(r[at]|r[at+1]<<8);}
+    static void Put(byte[] r,int at,int v){r[at]=(byte)v;r[at+1]=(byte)(v>>8);}
+    static int WidthFor(byte[] r,int map){return map==364?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
+    static int HeightFor(byte[] r,int map){return map==364?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
+    public static byte[] Layer(byte[] r,int map,bool foreground,int flag34){
+        int w=WidthFor(r,map),h=HeightFor(r,map);var result=new byte[w*h];
+        var refs=VanillaMapUtil.getMapPieceReference(r,map);
+        foreach(var p in foreground?refs.fgPieces:refs.bgPieces){
+            if(p.eventVisibilityFlagId!=0){Check(map==377&&p.eventVisibilityFlagId==0x34,"Unknown conditional scene.");if(flag34<p.eventVisibilityValueLow||flag34>p.eventVisibilityValueHigh)continue;}
+            var a=VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex);
+            for(int y=0;y<a.GetLength(1);y++)for(int x=0;x<a.GetLength(0);x++)result[(y+p.yPos)*w+x+p.xPos]=a[x,y];
+        }return result;
+    }
+    static int Index(byte[] raw,int tile,int x,int y){int a=tile*32+y*2;int c=0;for(int b=0;b<4;b++)c|=((raw[a+(b/2)*16+b%2]>>(7-x))&1)<<b;return c;}
+    static int Pixel(byte[] raw,ushort tile,int x,int y){return Index(raw,tile&1023,(tile&0x4000)!=0?7-x:x,(tile&0x8000)!=0?7-y:y);}
+    static string Key(IEnumerable<ushort> a){return String.Join(",",a.OrderBy(v=>v).Select(v=>v.ToString("X4")).ToArray());}
+    static byte[] Encode(byte[] indices){var b=new byte[32];for(int y=0;y<8;y++)for(int x=0;x<8;x++)for(int bit=0;bit<4;bit++)b[y*2+bit/2*16+bit%2]|=(byte)(((indices[y*8+x]>>bit)&1)<<(7-x));return b;}
+    public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3)
+    {
+        Check(map==377||map==488||map==489||map==364,"Unknown native scene.");
+        var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map)};
+        s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];
+        if(map==377||map==364){
+            int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
+            int bgHalf=(r[header+2]&0x40)!=0?192:0,fgHalf=(r[header+2]&0x80)!=0?192:0;
+            byte[] v=DecodeNativeBackground(r,map);
+            var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(r,tileset));
+            var pal=VanillaPaletteUtil.getMapPaletteSet(r,VanillaMapUtil.getHeader(r,map).getPaletteSet());ushort[] colors=new ushort[128];
+            for(int p=1;p<8;p++)for(int c=1;c<16;c++)colors[p*16+c]=(ushort)(pal.getColor(p-1,c-1).getRed()/8|pal.getColor(p-1,c-1).getGreen()/8<<5|pal.getColor(p-1,c-1).getBlue()/8<<10);
+            for(int y=0;y<s.Height*16;y++)for(int x=0;x<s.Width*16;x++){
+                int cell=y/16*s.Width+x/16,part=(y%16/8)*2+x%16/8; // native TL,TR,BL,BR
+                Check(s.Bg[cell]<192&&s.Fg[cell]<192,"Event-coded tiles require a separate adapter.");
+                ushort a=tiles.Tiles[bgHalf+s.Bg[cell]].Tiles[part].ToBinary(),b=tiles.Tiles[fgHalf+s.Fg[cell]].Tiles[part].ToBinary();
+                int ac=Pixel(v,a,x%8,y%8),bc=Pixel(v,b,x%8,y%8);
+                s.Pixels[y*s.Width*16+x]=bc!=0?colors[((b>>10)&7)*16+bc]:ac!=0?colors[((a>>10)&7)*16+ac]:(ushort)0;
+            }
+        }else        {
+            // Native crystal helper animation173 starts with DB:FE78, 18
+            // 16x16 OBJ pieces around (192,192). Resource23 supplies IDs40-5F;
+            // palette7E normally occupies OBJ6, which Mantis also owns.
+            // Baking scenery into BG1 avoids that real OBJ/palette conflict.
+            Check(r[0x1BFE78]==18&&r[0x1BFE79]==0,"Native crystal frame changed.");
+            var raw=DecodeResource(r,0x23);int pal=0x20000+Word(r,0x10BB24+0x7E*2);
+            for(int n=0;n<18;n++){
+                int a=0x1BFE7A+4*n,x0=192+(sbyte)r[a],y0=192+(sbyte)r[a+1],tile=r[a+2];
+                Check(r[a+3]==12&&tile>=0x40&&tile<=0x44,"Unexpected crystal flip/palette/tile.");
+                for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+                    int c=Index(raw,(tile&31)+y/8*16+x/8,x%8,y%8);
+                    if(c!=0)s.Pixels[(y0+y)*s.Width*16+x0+x]=Word(r,pal+c*2);
+                }
+            }
+        }
+        s.Pack(r);return s;
+    }
+    public static byte[] DecodeNativeBackground(byte[] rom,int map)
+    {
+        int header=VanillaMapUtil.getObjectOffset(rom,map),index=rom[header]&63;
+        int begin=0xC0000+Word(rom,0xCE27E+index*2),end=0xC0000+Word(rom,0xCE280+index*2);
+        var output=new byte[65536];int dest=0;
+        for(int at=begin;at<end;at+=3){
+            Check(at+2<end,"Native graphics descriptor bounds changed.");
+            int token=Word(rom,at),kind=token>>13,count=rom[at+2]+1,id=token&8191;
+            int group=kind<4?0:kind<6?3:kind==6?6:9;
+            int baseAt=0xCE270+group,source=rom[baseAt]|rom[baseAt+1]<<8|rom[baseAt+2]<<16;
+            int bytes=group==0?16:group==3?24:group==6?32:64;
+            source+=id*bytes;
+            for(int tile=0;tile<count;tile++){
+                Check(source+bytes<=rom.Length&&dest+(group==9?64:32)<=output.Length,"Native graphics source/output bounds changed.");
+                if(group>=6){Array.Copy(rom,source,output,dest,bytes);dest+=bytes;}
+                else{
+                    Array.Copy(rom,source,output,dest,16);dest+=16;
+                    if(group==0){for(int y=0;y<8;y++){output[dest++]=(byte)((token&0x4000)!=0?255:0);output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
+                    else{for(int y=0;y<8;y++){output[dest++]=rom[source+16+y];output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
+                }
+                source+=bytes;
+            }
+        }
+        return output;
+    }
+    static byte[] DecodeResource(byte[] rom,int id)
+    {
+        // Native C224C3/C224F1: one MSB-first control byte per eight
+        // output bytes; unset bits repeat the byte two positions earlier.
+        int at=0x10BC52+id*8,src=(rom[at]<<16)|Word(rom,at+2),length=Word(rom,at+6);
+        src-=0xC00000;var data=new byte[length];int pos=0;
+        Check(src>=0&&src<rom.Length&&(length&7)==0,"Native crystal resource bounds changed.");
+        while(pos<length){int mask=rom[src++];for(int bit=7;bit>=0;bit--){
+            data[pos]=(mask&(1<<bit))!=0?rom[src++]:(pos<2?(byte)0:data[pos-2]);pos++;
+        }}return data;
+    }
+    public void ShareAtlas(byte[] original,NativeSlimeArenaScene other){Pack(original,other);}
+    void Pack(byte[] original,NativeSlimeArenaScene other=null)
+    {
+        var scenes=other==null?new[]{this}:new[]{this,other};
+        int width=Width*16;var sets=new Dictionary<string,HashSet<ushort>>();
+        foreach(var scene in scenes)
+        for(int y=0;y<Height*2;y++)for(int x=0;x<Width*2;x++){
+            var set=new HashSet<ushort>{0};for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)set.Add(scene.Pixels[(y*8+yy)*width+x*8+xx]);sets[Key(set)]=set;
+        }
+        var banks=new List<HashSet<ushort>>();
+        foreach(var item in sets.OrderByDescending(p=>p.Value.Count).ThenBy(p=>p.Key,StringComparer.Ordinal)){
+            if(banks.Any(b=>item.Value.IsSubsetOf(b)))continue;
+            var fit=banks.Select((b,i)=>new{Count=b.Union(item.Value).Count(),I=i}).Where(p=>p.Count<=16).OrderBy(p=>p.Count).ThenBy(p=>p.I).FirstOrDefault();
+            if(fit==null)banks.Add(new HashSet<ushort>(item.Value));else banks[fit.I].UnionWith(item.Value);
+        }
+        Check(banks.Count<=4,"Exact composition exceeds available BG palette banks2-5; no quantization allowed.");PaletteCount=banks.Count;
+        var colors=banks.Select(b=>new ushort[]{0}.Concat(b.Where(c=>c!=0).OrderBy(c=>c)).ToArray()).ToArray();Palettes=new byte[banks.Count*32];
+        for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
+        var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();
+        foreach(var scene in scenes){
+        ushort[] words=new ushort[Width*2*Height*2];
+        for(int y=0;y<Height*2;y++)for(int x=0;x<Width*2;x++){
+            var needed=new HashSet<ushort>();for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)needed.Add(scene.Pixels[(y*8+yy)*width+x*8+xx]);
+            int bank=banks.FindIndex(b=>needed.IsSubsetOf(b));var indices=new byte[64];
+            for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)indices[yy*8+xx]=(byte)Array.IndexOf(colors[bank],scene.Pixels[(y*8+yy)*width+x*8+xx]);
+            byte[] data=Encode(indices);string key=Convert.ToBase64String(data);int id;
+            if(!lookup.TryGetValue(key,out id)){id=glyphs.Count/32;lookup.Add(key,id);glyphs.AddRange(data);}
+            words[y*Width*2+x]=(ushort)(id|((bank+2)<<10)); // low BG1 priority leaves native high BG2 wall visible
+        }
+        scene.Definitions=new byte[1536];scene.Collisions=new byte[768];scene.Ids=new byte[128*Height];var tiles=new Dictionary<string,int>();
+        for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
+            ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
+            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+native];string key=collision+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
+            if(!tiles.TryGetValue(key,out id)){
+                id=tiles.Count;Check(id<192,"Composition exceeds native 192 BG tile IDs.");tiles.Add(key,id);
+                for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);
+            }
+            scene.Ids[y*128+x]=(byte)id;
+        }
+        scene.TileCount=tiles.Count;
+        scene.ForegroundCollisions=new byte[768];
+        int at=VanillaMapUtil.getObjectOffset(original,Map),first=(original[at+2]&63)*384+((original[at+2]&128)!=0?192:0);
+        for(int id=0;id<192;id++)Array.Copy(original,0xB0000+original[0xB0400+first+id]*4,scene.ForegroundCollisions,id*4,4);
+        }
+        foreach(var scene in scenes){scene.Graphics=glyphs.ToArray();scene.GlyphCount=glyphs.Count/32;scene.Palettes=(byte[])Palettes.Clone();scene.PaletteCount=banks.Count;Check(scene.GlyphCount<0x300,"Composition overlaps wall characters.");}
+    }
+    public void ValidatePixels(byte[] original)
+    {
+        for(int y=0;y<Height*16;y++)for(int x=0;x<Width*16;x++){
+            int id=Ids[y/16*128+x/16],part=y%16/8*2+x%16/8;ushort word=Word(Definitions,id*8+part*2);
+            int color=Index(Graphics,word&1023,x%8,y%8);ushort actual=color==0?(ushort)0:Word(Palettes,(((word>>10)&7)-2)*32+color*2);
+            Check(actual==Pixels[y*Width*16+x],"Static composition lost a native pixel/color.");
+        }
+        for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
+            int id=Ids[y*128+x],old=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+Bg[y*Width+x]];
+            for(int n=0;n<4;n++)Check(Collisions[id*4+n]==original[0xB0000+old*4+n],"Remapped cell changed native collision semantics.");
+        }
+    }
+}
+
+}
