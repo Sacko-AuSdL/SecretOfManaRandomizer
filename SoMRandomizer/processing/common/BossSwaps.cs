@@ -328,7 +328,8 @@ namespace SoMRandomizer.processing.common
                                 && !BossEncounterRegistry.AllowsManualPilot(context, swapMap1, boss))))
                         throw new InvalidOperationException("Doppelganger plando is incompatible with this slot.");
                     if (swapMap1 == VanillaBossMaps.TRIPLE_TONPOLE
-                        && !TripleTonpoleBossArenaRedirect.ICE_BOSSES.Contains(boss))
+                        && !TripleTonpoleBossArenaRedirect.ICE_BOSSES.Contains(boss)
+                        && !BossEncounterRegistry.AllowsManualPilot(context,swapMap1,boss))
                         throw new InvalidOperationException("Ice Palace plando boss is incompatible with its native arena.");
                     if (boss == TripleTonpoleBossArenaRedirect.BOSS_ID
                         && (randoMode != OpenWorldSettings.MODE_KEY
@@ -446,9 +447,9 @@ namespace SoMRandomizer.processing.common
                 }
                 if (bossNum == DoppelgangerBossArenaRedirect.BOSS_ID)
                 {
-                    if (randoMode != OpenWorldSettings.MODE_KEY || !DoppelgangerEncounterExpansion.SupportsShadows(testMap))
+                    if (randoMode != OpenWorldSettings.MODE_KEY || !DoppelgangerEncounterExpansion.SupportsShadows(testMap) && !NativeTrioPlacements.Prototype(context,testMap.originalMapNum,bossNum))
                         throw new InvalidOperationException("Unsafe Doppelganger redirect.");
-                    if (testMap != VanillaBossMaps.MECHRIDER1 && testMap != VanillaBossMaps.DOOMSWALL && context.doppelgangerExpansion == null) DoppelgangerBossArenaRedirect.createForeign(outRom, context);
+                    if (!NativeTrioPlacements.Has(context,testMap.originalMapNum,bossNum) && testMap != VanillaBossMaps.MECHRIDER1 && testMap != VanillaBossMaps.DOOMSWALL && context.doppelgangerExpansion == null) DoppelgangerBossArenaRedirect.createForeign(outRom, context);
                     Logging.log("Boss map " + testMap + " has boss Doppelgangers (129)", "spoiler");
                     continue;
                 }

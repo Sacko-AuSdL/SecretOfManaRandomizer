@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][string]$AssemblyPath,
  [string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc',
  [string]$FixtureRoot=(Join-Path $PSScriptRoot '../.codex-build'),
  [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/prototype-finish-20261124'),
- [ValidateSet('Undine')][string[]]$Cases=@('Undine'),[switch]$WriteDiagnostics)
+ [ValidateSet('Undine','Ice')][string[]]$Cases=@('Undine','Ice'),[switch]$WriteDiagnostics)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'support/BossArenaStage1.ps1')
 $refs=@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)+@($assembly.Location)

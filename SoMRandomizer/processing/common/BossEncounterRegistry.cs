@@ -100,7 +100,8 @@ namespace SoMRandomizer.processing.common
         {
             return context.frostJehkManualPilot && slot == VanillaBossMaps.DOPPELGANGERS
                 && boss == BOSSID_FROSTGIGAS || slot==VanillaBossMaps.DOOMSWALL && context.nativeDoomArenaManualBoss==boss
-                || NativeSlimeArenaRendering.IsManualPrototype(context,slot.originalMapNum,boss);
+                || NativeSlimeArenaRendering.IsManualPrototype(context,slot.originalMapNum,boss)
+                || NativeTrioPlacements.Prototype(context,slot.originalMapNum,boss);
         }
 
         internal static void Capture(RandoContext context, byte[] originalRom, IDictionary<Slot, byte> assignments)
