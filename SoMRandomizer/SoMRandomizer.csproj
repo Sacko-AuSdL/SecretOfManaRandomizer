@@ -40,6 +40,11 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
+  <!-- Offline affine renderer research has no production callers. Keep its
+       source/fixtures as evidence; opt in only when rebuilding those tests. -->
+  <ItemGroup Condition="'$(IncludeAffineSlimeResearch)' != 'true'">
+    <Compile Remove="processing\common\NativeAffineSlime*.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Update="forms\MainForm_DifficultyOptions.cs">
       <SubType>Form</SubType>
