@@ -80,6 +80,7 @@ namespace SoMRandomizer.processing.common
                 DreadSlimeBossArenaRedirect.reset(context);
                 ReusableSlimeArena.Reset(context);
                 ReusableSlimeArena.Configure(settings, context);
+                RepeatedDoppelgangerEncounters.Configure(context);
                 TripleTonpoleBossArenaRedirect.reset(context);
                 DoppelgangerBossArenaRedirect.reset(context);
             }
@@ -322,7 +323,7 @@ namespace SoMRandomizer.processing.common
                 {
                     if (boss == DoppelgangerBossArenaRedirect.BOSS_ID && plandoMaps.Any(m => newBossNums[m] == boss)
                         && !RepeatedDoppelgangerEncounters.CanPlan(context,swapMap1))
-                        throw new InvalidOperationException("Doppelgangers are unique: multiple planned encounters share one trial allocation.");
+                        throw new InvalidOperationException("Repeated shadows require retained native Jehk and the accepted Sandship/Ice destinations.");
                     if ((swapMap1 == VanillaBossMaps.DOPPELGANGERS || boss == DoppelgangerBossArenaRedirect.BOSS_ID)
                         && (randoMode != OpenWorldSettings.MODE_KEY
                             || (!BossEncounterRegistry.GetRandomPool(swapMap1).Contains(boss)
@@ -330,6 +331,7 @@ namespace SoMRandomizer.processing.common
                         throw new InvalidOperationException("Doppelganger plando is incompatible with this slot.");
                     if (swapMap1 == VanillaBossMaps.TRIPLE_TONPOLE
                         && !TripleTonpoleBossArenaRedirect.ICE_BOSSES.Contains(boss)
+                        && !(randoMode == OpenWorldSettings.MODE_KEY && BossEncounterRegistry.GetRandomPool(swapMap1).Contains(boss))
                         && !BossEncounterRegistry.AllowsManualPilot(context,swapMap1,boss))
                         throw new InvalidOperationException("Ice Palace plando boss is incompatible with its native arena.");
                     if (boss == TripleTonpoleBossArenaRedirect.BOSS_ID
@@ -381,8 +383,10 @@ namespace SoMRandomizer.processing.common
                         byte boss = supportedBosses[r.Next() % supportedBosses.Length];
                         // don't allow duplicates of ones with hardcoded positions
                         while (restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
-                            && !(randoMode == OpenWorldSettings.MODE_KEY && boss == BOSSID_LIMESLIME
-                                && ReusableSlimeArena.CanRepeatLime(context, swapMap1, assignedMaps, newBossNums)))
+                            && !(randoMode == OpenWorldSettings.MODE_KEY && (boss == BOSSID_LIMESLIME
+                                && ReusableSlimeArena.CanRepeatLime(context, swapMap1, assignedMaps, newBossNums)
+                                || boss == DoppelgangerBossArenaRedirect.BOSS_ID
+                                && RepeatedDoppelgangerEncounters.CanSelect(context, swapMap1, assignedMaps, newBossNums))))
                         {
                             boss = supportedBosses[r.Next() % supportedBosses.Length];
                         }
@@ -429,6 +433,8 @@ namespace SoMRandomizer.processing.common
             }
 
             if (randoMode == OpenWorldSettings.MODE_KEY)
+                RepeatedDoppelgangerEncounters.Prepare(context,newBossNums);
+            if (randoMode == OpenWorldSettings.MODE_KEY)
                 AcceptedDirectBossPlacements.Prepare(context,newBossNums);
             if (randoMode == OpenWorldSettings.MODE_KEY)
                 DoppelgangerEncounterExpansion.Configure(outRom, context, newBossNums);
@@ -448,7 +454,9 @@ namespace SoMRandomizer.processing.common
                 }
                 if (bossNum == DoppelgangerBossArenaRedirect.BOSS_ID)
                 {
-                    if (randoMode != OpenWorldSettings.MODE_KEY || !DoppelgangerEncounterExpansion.SupportsShadows(testMap) && !NativeTrioPlacements.Prototype(context,testMap.originalMapNum,bossNum))
+                    if (randoMode != OpenWorldSettings.MODE_KEY || !DoppelgangerEncounterExpansion.SupportsShadows(testMap)
+                        && !NativeTrioPlacements.Has(context,testMap.originalMapNum,bossNum)
+                        && !NativeTrioPlacements.Prototype(context,testMap.originalMapNum,bossNum))
                         throw new InvalidOperationException("Unsafe Doppelganger redirect.");
                     if (!NativeTrioPlacements.Has(context,testMap.originalMapNum,bossNum) && testMap != VanillaBossMaps.MECHRIDER1 && testMap != VanillaBossMaps.DOOMSWALL && context.doppelgangerExpansion == null) DoppelgangerBossArenaRedirect.createForeign(outRom, context);
                     Logging.log("Boss map " + testMap + " has boss Doppelgangers (129)", "spoiler");

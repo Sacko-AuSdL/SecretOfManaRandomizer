@@ -81,6 +81,8 @@ namespace SoMRandomizer.processing.common
                 return pool.Concat(new[]{BOSSID_DOOMSWALL}).Distinct().ToArray();
             if(slot==VanillaBossMaps.DREADSLIME)
                 return pool.Concat(new[]{BOSSID_WALLFACE}).Distinct().ToArray();
+            if(slot==VanillaBossMaps.TRIPLE_TONPOLE)
+                return pool.Concat(new[]{DoppelgangerBossArenaRedirect.BOSS_ID}).Distinct().ToArray();
             return pool;
         }
 

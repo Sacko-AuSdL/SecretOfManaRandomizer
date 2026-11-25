@@ -9,9 +9,9 @@ if(-not $entry.OK -or $entry.HeldAI -ne 0 -or $entry.HeldDamage -ne 0 -or $entry
 if(-not $load.Passed -or $load.Map -ne 360 -or $load.SavedDoor -ne 0x2C1 -or $load.GoldKey -ne 1 -or $load.IceClear -ne 3 -or $load.Timer -ne 0 -or $load.Control -lt 1){throw 'Native reset/autosave/reentry evidence failed.'}
 $a=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath));$registry=$a.GetType('SoMRandomizer.processing.common.BossEncounterRegistry')
 $slots=$registry.GetMethod('Destinations').Invoke($null,@())
-foreach($pair in @(@(277,0x59),@(361,0x81),@(226,0x75))){
+foreach($pair in @(@(277,0x59),@(226,0x75))){
  $slot=@($slots|Where-Object originalMapNum -eq $pair[0])[0]
  if($pair[1] -in $registry.GetMethod('GetRandomPool').Invoke($null,@($slot.PSObject.BaseObject))){throw 'Unaccepted prototype escaped public gate.'}
 }
 if($e.manualAcceptance -notmatch '^NOT PERFORMED'){throw 'Automated evidence mislabelled manual.'}
-'PASS retained ROM/replay hashes, automated native completion/reset/reload evidence, and all3 public gates; no manual acceptance inferred and no emulator rerun.'
+'PASS historical ROM/replay hashes and native completion/reset/reload evidence; remaining2 public gates retained. Ice acceptance is recorded separately; no new emulator run inferred.'

@@ -20,8 +20,28 @@ if(-not $g.generate($padded,$r,'Repeated-Native-Shadows-2026',$s)){throw ('Gener
 [RepeatedDoppelgangerChecks]::Run($padded,$r,$g)
 $again=[RepeatedShadowGenerator]::new();$rr=[byte[]]$padded.Clone()
 if(-not $again.generate($padded,$rr,'Repeated-Native-Shadows-2026',$s) -or -not (Same $r $rr)){throw 'Repeated shadow construction is nondeterministic.'}
-$public=[RepeatedShadowGenerator]::new();$public.Pilot=$false;$rejected=[byte[]]$padded.Clone()
-if($public.generate($padded,$rejected,'Repeated-Native-Shadows-2026',$s) -or $public.Error -notmatch 'unique|incompatible'){throw 'Public duplicate policy changed or failed for an unrelated reason.'}
+$public=[RepeatedShadowGenerator]::new();$public.Pilot=$false;$accepted=[byte[]]$padded.Clone()
+if(-not $public.generate($padded,$accepted,'Repeated-Native-Shadows-2026',$s) -or -not (Same $r $accepted)){throw ('Accepted public repetition differs from the verified pilot: '+$public.Error)}
+[RepeatedDoppelgangerChecks]::Run($padded,$accepted,$public)
+[RepeatedDoppelgangerChecks]::SelectionPolicy()
+$manual=[RepeatedShadowGenerator]::new();$manual.Manual=$true;$manual.Pilot=$false;$manualRom=[byte[]]$padded.Clone()
+if(-not $manual.generate($padded,$manualRom,'Repeated-Native-Shadows-2026',$s)){throw ('Accepted diagnostic comparison failed: '+$manual.Error)}
+[RepeatedDoppelgangerChecks]::ManualAccess($padded,$manualRom,$manual)
+$e=Get-Content (Join-Path $PSScriptRoot 'RepeatedShadowAcceptance.json') -Raw|ConvertFrom-Json
+$hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($manualRom))
+if($hash -ne $e.acceptedROMSHA256){throw 'Production changes differ from the manually accepted approach-Fix2 ROM.'}
+'PASS production public policy reproduces the accepted diagnostic byte-for-byte; native Sandship shuffled Axe Orb and independent Meria Gold Key remain unchanged.'
+foreach($bad in @($plan.Replace('P_doppelgangers:Doppelgangers;','P_doppelgangers:Mantis-Ant;'),$plan.Replace('P_mantisAnt:Mantis-Ant;','P_mantisAnt:Doppelgangers;'))){
+ $s.set('plandoSettings',$bad);$rejected=[byte[]]$padded.Clone();$negative=[RepeatedShadowGenerator]::new();$negative.Pilot=$false
+ if($negative.generate($padded,$rejected,'Repeated-Native-Shadows-2026',$s) -or $negative.Error -notmatch 'unique|incompatible|retained native Jehk|singleton'){throw ('Unsupported repetition escaped or failed unexpectedly: '+$negative.Error)}
+}
+$s.set('plandoSettings',$plan)
+$s.set('plandoSettings',$plan.Replace('P_doppelgangers:Doppelgangers;','P_doppelgangers:Mantis-Ant;').Replace('P_mechRider1:Doppelgangers;','P_mechRider1:Mech-Rider-1;'))
+$single=[RepeatedShadowGenerator]::new();$single.Pilot=$false;$singleRom=[byte[]]$padded.Clone()
+if(-not $single.generate($padded,$singleRom,'Single-Public-Ice-Shadows-2026',$s)){throw ('Single Ice encounter failed: '+$single.Error)}
+if([SoMRandomizer.processing.common.RepeatedDoppelgangerEncounters]::Enabled($single.LastContext) -or [SoMRandomizer.processing.common.NativeTrioPlacements]::Map($single.LastContext,0x81) -ne 361){throw 'Single Ice encounter incorrectly enabled repeated owners.'}
+'PASS single public Ice shadow trio with native Jehk replaced; no repeated dispatcher ownership.'
+$s.set('plandoSettings',$plan)
 $mixed=[RepeatedShadowGenerator]::new();$mixedRom=[byte[]]$padded.Clone()
 $mixedPlan=$plan.Replace('P_mantisAnt:Mantis-Ant;','P_mantisAnt:Lime-Slime;').Replace('P_tropicallo:Tropicallo;','P_tropicallo:Lime-Slime;').Replace('P_tonpole:Tonpole;','P_tonpole:Triple-Tonpole;')
 $s.set('plandoSettings',$mixedPlan)
@@ -39,4 +59,4 @@ if($WriteRom){
  $file=Join-Path $root $DiagnosticName;if(Test-Path -LiteralPath $file){throw 'Refusing diagnostic overwrite.'}
  [IO.File]::WriteAllBytes($file,$r);Get-FileHash -LiteralPath $file -Algorithm SHA256
 }
-'PASS bounded native repeat ownership and determinism; public singleton retained. Manual acceptance remains pending.'
+'PASS accepted native Jehk/Sandship/Ice repeat ownership and determinism; unrelated singleton protections retained.'

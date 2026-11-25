@@ -28,7 +28,7 @@ public static class NativeTrioPlacements {
  public static readonly int[] TripleMaps={100,143,166,237,238,260,277,290,364,495};
  public static int TripleEntryEvent(int map){return EntryEvents[map];}
  static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
- public static bool Supports(int map,int boss){return boss==0x81?Positions.ContainsKey(map)&&map!=277&&map!=361:boss==0x80&&TripleMaps.Contains(map);}
+ public static bool Supports(int map,int boss){return boss==0x81?(Positions.ContainsKey(map)&&map!=277||map==361):boss==0x80&&TripleMaps.Contains(map);}
  public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0);}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
  public static bool Has(RandoContext c,int map,int boss){return Map(c,boss)==map;}

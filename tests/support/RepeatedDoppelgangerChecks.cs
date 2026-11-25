@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using SoMRandomizer.config.settings;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.common.structure;
@@ -65,7 +66,7 @@ public static class RepeatedDoppelgangerChecks
             for(int i=0;i<3;i++)e.ActorStatus[i]=128;
             foreach(int map in reverse?new[]{361,340}:new[]{340,361}){
                 int ev=map==340?0x6D6:0x6A9;e.Map=map;for(int i=0;i<3;i++)e.ActorStatus[i]=128;int orbs=e.Orbs;e.Run(ev);
-                if(map==340){Check(e.Flags[0x28]==15&&e.Orbs==orbs+1&&e.Map==91,"Ship completion lost Spear Orb/crew return");e.Run(0x2A3);Check(e.Flags[0x37]==1,"Meria independent prize lost");}
+                if(map==340){Check(e.Flags[0x28]==15&&e.Orbs==orbs+1&&e.Map==91,"Ship completion lost its shuffled boss Orb/crew return");e.Run(0x2A3);Check(e.Flags[0x37]==1,"Meria independent prize lost");}
                 else Check(e.Flags[0x26]==3&&e.Flags[0x56]==5&&e.Flags[0x5C]==1&&e.Map==360&&e.Orbs==orbs,"Ice completion26="+e.Flags[0x26]+" progress56="+e.Flags[0x56]+" item5C="+e.Flags[0x5C]+" item29="+e.Flags[0x29]+" map="+e.Map);
                 int writes=e.PrizeWrites,items=e.Items.Count;e.Run(ev);Check(e.PrizeWrites==writes&&e.Items.Count==items&&e.Orbs==(map==340?orbs+1:orbs),"Repeated group rewarded twice");
                 e=e.Reload(map==340?0x8E:0x2C1);
@@ -78,8 +79,19 @@ public static class RepeatedDoppelgangerChecks
             Check(DoppelgangerAutosaveChecks.Probe(r,door,100)[0]==(door==0x193||door==0x2C2||door==0x1FF?0:1),"Repeated save door="+door.ToString("X3")+" result="+DoppelgangerAutosaveChecks.Probe(r,door,100)[0]);
             Check(DoppelgangerAutosaveChecks.Probe(r,door,0)[0]==0,"Repeated shadow wipe overwrote save");
         }
-        Check(!BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TRIPLE_TONPOLE).Contains((byte)0x81),"Diagnostic admission leaked");
-        return "PASS two foreign native shadow trios plus intact native Jehk;96 dispatcher cases, independent6D6/6A9 events, both completion orders, Spear Orb/Meria/Ice prizes, native SRAM returns/reentry, safe autosave and wipe; public singleton unchanged.";
+        Check(BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TRIPLE_TONPOLE).Count(b=>b==0x81)==1,"Accepted Ice admission missing or duplicated");
+        return "PASS two foreign native shadow trios plus intact native Jehk;96 dispatcher cases, independent6D6/6A9 events, both completion orders, shuffled Orb/Meria/Ice prizes, native SRAM returns/reentry, safe autosave and wipe; bounded acceptance policy.";
+    }
+    public static string SelectionPolicy()
+    {
+        var c=new RandoContext();var type=typeof(RepeatedDoppelgangerEncounters);var flags=BindingFlags.Static|BindingFlags.NonPublic;
+        type.GetMethod("Configure",flags).Invoke(null,new object[]{c});
+        var selected=new Dictionary<VanillaBossMaps.VanillaBossMap,byte>{{VanillaBossMaps.DOPPELGANGERS,0x81},{VanillaBossMaps.MECHRIDER1,0x81},{VanillaBossMaps.TRIPLE_TONPOLE,0x81},{VanillaBossMaps.MANTISANT,0x81}};
+        Func<VanillaBossMaps.VanillaBossMap,VanillaBossMaps.VanillaBossMap[],bool> allowed=(slot,assigned)=>(bool)type.GetMethod("CanSelect",flags).Invoke(null,new object[]{c,slot,assigned,selected});
+        var jehk=VanillaBossMaps.DOPPELGANGERS;var ship=VanillaBossMaps.MECHRIDER1;var ice=VanillaBossMaps.TRIPLE_TONPOLE;var mantis=VanillaBossMaps.MANTISANT;
+        Check(allowed(ship,new[]{jehk})&&allowed(ice,new[]{jehk,ship})&&allowed(ship,new[]{jehk,ice})&&allowed(jehk,new[]{ship}),"Accepted bounded selection depends on foreign encounter order");
+        Check(!allowed(ice,new[]{ship})&&!allowed(mantis,new[]{jehk})&&!allowed(jehk,new[]{mantis})&&!allowed(ice,new[]{jehk,mantis}),"Unreviewed foreign repetition allowed");
+        return "PASS bounded selector: retained native Jehk plus Sandship/Ice only; no forced boss, no duplicate weights, no unrelated singleton relaxation.";
     }
     public static string ManualAccess(byte[] o,byte[] r,RepeatedShadowGenerator g)
     {

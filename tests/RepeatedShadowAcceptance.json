@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-25",
+  "acceptedROM": ".codex-build/manual-findings-20261125/shadows/Two-Doppelgangers-Sandship-IcePalace-Approach-Fix2.sfc",
+  "acceptedROMSHA256": "405F2DB6196A24CEBF9D4636438368C458B607FFF0009C223755D40D3BA96156",
+  "manualAcceptance": "User accepts both repeated encounters and combat; corrected Ice automatic walk/switch works; no further gameplay issues reported. No new detailed Game Over or full Stage B observations inferred.",
+  "rewardClarification": {
+    "stockSandship504": "Whip Orb",
+    "diagnosticSandship504": "Axe Orb (Open World shuffled fixed boss Orb); flags BA and C2 each increment once",
+    "MesenCounters": {
+      "before": [
+        0,
+        1
+      ],
+      "after": [
+        1,
+        2
+      ],
+      "writes": [
+        1,
+        1
+      ],
+      "returnMap": 91,
+      "dialogueD0": 0
+    },
+    "captainMeria": "Independent Gold Key; flag37",
+    "Ice66A": "Midge Mallet; no fixed boss Orb in this encounter; later Frost/Santa owns its separate Orb"
+  },
+  "publicPolicy": "Native Jehk retained plus Sandship and/or Ice Palace only. Other foreign combinations retain singleton restriction. No weights, AI, rewards or event recipes changed.",
+  "repeatedDread": "Still gated; movement concern unresolved pending actual stock gameplay comparison."
+}
