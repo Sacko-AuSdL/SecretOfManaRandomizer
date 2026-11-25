@@ -53,10 +53,10 @@ foreach($slot in $slots){
   else{$redirect++}
  }
 }
-if($slots.Count -ne 38 -or ($ids|Sort-Object -Unique).Count -ne 38 -or $random -ne 1119 -or $identity -ne 38 -or $direct -ne 1063 -or $redirect -ne 18){throw 'Unexpected production admissions/execution changes.'}
+if($slots.Count -ne 38 -or ($ids|Sort-Object -Unique).Count -ne 38 -or $random -ne 1120 -or $identity -ne 38 -or $direct -ne 1064 -or $redirect -ne 18){throw 'Unexpected production admissions/execution changes.'}
 if($null -ne $registry.GetMethod('CanSwap')){throw 'Retired Open World Swap API reintroduced.'}
 $context=[Activator]::CreateInstance($a.GetType('SoMRandomizer.processing.common.RandoContext'))
-if($a.GetType('SoMRandomizer.processing.common.RepeatedDoppelgangerEncounters').GetMethod('Enabled').Invoke($null,@($context))){throw 'Repeated shadows enabled without diagnostic context.'}
+if($a.GetType('SoMRandomizer.processing.common.RepeatedDoppelgangerEncounters').GetMethod('Enabled').Invoke($null,@($context))){throw 'Repeated shadow runtime enabled without approved assignments.'}
 'PASS retained diagnostic/replay hashes; recorded automated Mesen Sandship completion only, no new manual acceptance.'
 'PASS five mutually incompatible glyph color groups in Sandship and both Thunder progression states; existing four-bank lossless adapter remains insufficient.'
-'PASS38 identities;1119 Random/325 blocked;1063 direct substitutions/18 crystal redirects; no duplicate weights or public repeat-policy change.'
+'PASS38 identities;1120 Random/324 blocked;1064 direct substitutions/18 crystal redirects; no duplicate weights; accepted bounded shadow policy is verified separately.'
