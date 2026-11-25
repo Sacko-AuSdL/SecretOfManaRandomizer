@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-25",
+  "reportedROM": ".codex-build/repeat-finish-20261124/dread/Two-DreadSlimes-CrystalArena-Independent.sfc",
+  "reportedROMSHA256": "48564C811E294258F29A54307CFA8B360EE9ED328D1A8F5044A994B7A6F91534",
+  "manualFinding": "Can retreat but cannot approach past a growth-dependent invisible boundary, independent of attack-button hold. Combat is playable; full repeated-Dread acceptance remains pending.",
+  "result": "No enlargement regression established: copied header, map pieces, spawn/layer, native HP-relative growth routine, native movement-contact routine and radius lookup match supplied vanilla ROM. No production collision, AI, hitbox, scaling or difficulty patch applied.",
+  "nativeContract": {
+    "growthRoutine": "C287C1-C28816 reads currentHP0182/maxHP0184; writes Mode7 target scale and contact tier001E",
+    "contactRoutine": "C2125B-C2133E; per-actor rectangular movement inhibition, not the eye damage-target rectangle",
+    "radiusTable": "D97F09 + tier*2; unchanged in diagnostic",
+    "tiers": [
+      {
+        "id": 15,
+        "halfWidth": 48,
+        "halfHeight": 32
+      },
+      {
+        "id": 14,
+        "halfWidth": 96,
+        "halfHeight": 48
+      },
+      {
+        "id": 13,
+        "halfWidth": 192,
+        "halfHeight": 96
+      },
+      {
+        "id": 12,
+        "halfWidth": 255,
+        "halfHeight": 255
+      }
+    ],
+    "playerStandingExtent": [
+      8,
+      3
+    ],
+    "meaning": "At low HP, the native solid-body rectangle can span most of the24x24-tile arena, including transparent corners. Toward movement is inhibited at its edge while retreat is allowed. No second Mode7 multiplication is applied to contact radii."
+  },
+  "verification": {
+    "nativeInstructionCases": 2880,
+    "nativeGrowthHealthPercentages": [
+      100,
+      75,
+      50,
+      25,
+      10,
+      1
+    ],
+    "nativeAndScaledMaxHP": [
+      5000,
+      1450
+    ],
+    "sourceROMScope": "Contact and growth executed directly from legally supplied vanilla ROM and generated diagnostic, not a reimplemented geometric approximation. Both logical contexts1/3 and physical maps488/502 compared.",
+    "mesenReusable": "Actual approach/retreat and native attacks; live tiers15/14/13 observed. No collision/controller/AI writes in contact trace.",
+    "mesenNativeArena": "Original native Dread map488 within Open World; live native tier15 and identical native growth writerC28816. Not an unmodified vanilla full-fight playthrough.",
+    "mesenConsecutive": "First context1 grew to13, died and returned with Gold Key; guide entered context3; second initialized at15 and grew to14. Debugger HP0 death boundary used after4000 combat frames. The second death/reset/reload did not complete in this new trace; previous event/native SRAM model coverage remains separate.",
+    "notClaimed": "Raw-vanilla full gameplay/visual baseline was not validated by the early-entry fixture. No full manual acceptance or universal visual-boundary proof is inferred."
+  },
+  "artifacts": {
+    "DreadContact.lua": "8F57237150180E96F332D7ED8D8894045CBA3E677FC14D1E673E1E4E323B4DAD",
+    "DreadContact-contact.log": "4FEBA7917A2F28CC1F12590173AB5BCB331FA4C7C0F9654F0F87CA25828333BB",
+    "DreadContact.csv": "E621A4F6A7AE19DB9880561A829A988A83DE1C83A759E8D0AFFFFC823FF44E8F",
+    "mesen-dread-contact.log": "CDE0FB9A19E9C67D24AFD7F614384E2F209B77D901E7E1D78448FBA6BA0FC87A",
+    "NativeDreadContact.lua": "4940922DD7D52143183920BC686063E413BDC1AA5CAA856C6EE740C3398D2FED",
+    "NativeDreadContact-contact.log": "199A428911075219B3BC1FB7CDCD498F71FE5011CA32748A94CB54D104D4209C",
+    "NativeDreadContact.csv": "90D7CEDD53C3CAE7B0A9C035B8D9230DC4E035CAB881453BFE80E2462B55E836",
+    "mesen-native-contact.log": "E4E88649CE067C2917DC7905B78130660D269EB8E76085F5D9E62F85B21A84E3",
+    "DreadBoth.lua": "DA7E034A64C3699217E5088CAEA54DD17E0E1968182036EDEE0EE33F8F9FBE9E",
+    "mesen-dread-both.log": "273F05EBA2286E57D332E6B385CB63E6A98808E0E74906143E53648C0945236B"
+  },
+  "disposition": "Keep repeated Dread gated. Preserve original ROM and accepted Lime fixture. No replacement Dread ROM is warranted without a demonstrated regression."
+}
