@@ -1,6 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$AssemblyPath,
  [string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc',
- [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/repeat-finish-20261124/shadows'),[switch]$WriteRom)
+ [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/repeat-finish-20261124/shadows'),
+ [string]$DiagnosticName='Two-Doppelgangers-Sandship-IcePalace-Independent.sfc',[switch]$WriteRom,[switch]$StartIce)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'support/BossArenaStage1.ps1')
 $refs=@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)+@($assembly.Location)
@@ -30,10 +31,12 @@ if(-not [SoMRandomizer.processing.common.ReusableSlimeArena]::Multiple($mixed.La
 'PASS repeated shadows coexist with two shared Lime instances and native Undine Triple; private event ranges and both native-prefix owners remain independent.'
 $s.set('plandoSettings',$plan)
 if($WriteRom){
- $g=[RepeatedShadowGenerator]::new();$g.Manual=$true;$r=[byte[]]$padded.Clone()
+ $g=[RepeatedShadowGenerator]::new();$g.Manual=$true;$g.StartIce=[bool]$StartIce;$r=[byte[]]$padded.Clone()
  if(-not $g.generate($padded,$r,'Repeated-Native-Shadows-2026',$s)){throw ('Manual access generation failed: '+$g.Error)}
+ [RepeatedDoppelgangerChecks]::ManualAccess($padded,$r,$g)
  $root=[IO.Path]::GetFullPath($OutputRoot);[void][IO.Directory]::CreateDirectory($root)
- $file=Join-Path $root 'Two-Doppelgangers-Sandship-IcePalace-Independent.sfc';if(Test-Path -LiteralPath $file){throw 'Refusing diagnostic overwrite.'}
+ if([IO.Path]::GetFileName($DiagnosticName) -ne $DiagnosticName -or [IO.Path]::GetExtension($DiagnosticName) -ne '.sfc'){throw 'DiagnosticName must be a plain .sfc filename.'}
+ $file=Join-Path $root $DiagnosticName;if(Test-Path -LiteralPath $file){throw 'Refusing diagnostic overwrite.'}
  [IO.File]::WriteAllBytes($file,$r);Get-FileHash -LiteralPath $file -Algorithm SHA256
 }
 'PASS bounded native repeat ownership and determinism; public singleton retained. Manual acceptance remains pending.'

@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-25",
+  "artifactRoot": ".codex-build/manual-findings-20261125",
+  "reportedROM": "E110E3AB84677A175AC3258978287B2EC3F4A384F04BABD855FE9309B7B4CE31",
+  "manualResults": {
+    "SandshipRepeatedShadowsCombat": "passed",
+    "IceRepeatedShadowsCombat": "passed",
+    "fullRepeatedIceProgression": "not accepted; reported skipped approach and uncertain Orb"
+  },
+  "rewardContract": "Open World66A owns one randomized check; this diagnostic pins Midge Mallet. No fixed Weapon Orb. Sandship2A1 Spear Orb and Meria2A3 Gold Key remain separate.",
+  "correction": "Diagnostic preparation6AD sets flag56=2, matching native667; old3 short-circuited native668 walking/switch sequence. Native668,669,66A, room geometry and production delay code remain unchanged.",
+  "hashes": {
+    "shadows/Two-Doppelgangers-Sandship-IcePalace-Approach-Fix2.sfc": "405F2DB6196A24CEBF9D4636438368C458B607FFF0009C223755D40D3BA96156",
+    "IceApproachRuntime.sfc": "C14CACFEB8150EBE669E41251C23B4BA475243A2E5CAA64753FC04DD2427E298",
+    "IceReload.lua": "2FDDC74B77C841E66699033D0A1E0FEED62D37139297D866CA50958061FD0ED5",
+    "IceReload-ice-shadows.json": "CD0856FF639A8900C2BA7ED332EBD5082E5873CF7AC1C55D655BD8625B65B57B",
+    "mesen-ice-reload.log": "37FB31078D133597ADACB934AD9F4318B3D6483435169ADF856D284D8F0A8437"
+  },
+  "automatedMesen": {
+    "Case": "ice-shadows",
+    "Label": "IceReload",
+    "OK": true,
+    "Control": 1644,
+    "Ready": 1645,
+    "Release": 1709,
+    "AI": 1711,
+    "Move": 1720,
+    "Pending": -1,
+    "Damage": -1,
+    "HeldAI": 0,
+    "HeldMovement": 0,
+    "HeldDamage": 0,
+    "AIUpdates": 106,
+    "FinalMap": 360,
+    "FinalD0": 0
+  },
+  "runtimeScope": "Test access changes only startup Jsr28A toJsr6AC compared with the delivered diagnostic. Native359->360->668 walk/switch->669 trap->361; native group combat and deaths; Midge dialogue;360 return;359 native autosave; real reset/reload and cleared360 reentry. Enemy HP set to1 after grace period to shorten combat; no direct event/clear/reward/control writes. Native60-active-update delay spans64 wall frames in this trace. Automated, not a manual StageB pass.",
+  "publicGate": "Multiple foreign shadows and Ice shadow admission remain gated."
+}
