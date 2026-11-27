@@ -5,16 +5,16 @@ using System.Linq;
 namespace SoMRandomizer.processing.common
 {
     // Existing Round8 combat recipe, now using the scoped Brambler reads.
-    // No public setting or candidate admission until manual combat acceptance.
+    // Manually accepted native Undine combat; destination events stay unchanged.
     internal static class UndineTropicalloPrototype
     {
         internal const string Pilot = "NativeUndineTropicalloPilot", Selected = "NativeUndineTropicalloSelected";
+        internal static bool Admits(int map,byte boss) { return map==277&&boss==0x59; }
         internal static bool Has(RandoContext c)
         { return c.workingData.hasSetting(Selected) && c.workingData.getBool(Selected); }
         internal static void Prepare(RandoContext c, IDictionary<VanillaBossMaps.VanillaBossMap, byte> assignments)
         {
-            bool selected = c.workingData.hasSetting(Pilot) && c.workingData.getBool(Pilot)
-                && assignments[VanillaBossMaps.TONPOLE] == 0x59;
+            bool selected = assignments[VanillaBossMaps.TONPOLE] == 0x59;
             if (selected && assignments.Values.Count(b => b == 0x59) != 1)
                 throw new InvalidOperationException("Undine Tropicallo requires the existing singleton body-table owner.");
             c.workingData.setBool(Selected, selected);

@@ -86,6 +86,7 @@ namespace SoMRandomizer.processing.common
             if (slot == VanillaBossMaps.DOPPELGANGERS) return (byte[])DoppelgangerEncounterExpansion.JehkBosses.Clone();
             byte[] existing = TripleTonpoleBossArenaRedirect.getOpenWorldRandomPool(slot);
             if(NativeReptilePlacements.Admits(slot.originalMapNum,0x5C)&&!existing.Contains((byte)0x5C))existing=existing.Concat(new byte[]{0x5C}).ToArray();
+            if(UndineTropicalloPrototype.Admits(slot.originalMapNum,0x59)&&!existing.Contains((byte)0x59))existing=existing.Concat(new byte[]{0x59}).ToArray();
             return DoppelgangerEncounterExpansion.SupportsShadows(slot) ? existing.Concat(new[] { BOSS_ID }).ToArray() : existing;
         }
 

@@ -46,7 +46,7 @@ public sealed class SpellShuffleMachine
         }
     }
     // Native JSLs also use the 00-3F upper-half ROM mirrors. Preserve their CPU addresses for stops.
-    private int Fetch() { int at=PC++; return Rom[(at<0x400000 && (at&65535)>=0x8000)?at:at-0xC00000]; }
+    private int Fetch() { int at=PC++; int bank=at>>16,low=at&65535; if(bank==0x7E||bank==0x7F||((bank<0x40||bank>=0x80&&bank<0xC0)&&low<0x2000))return Read(at,1); return Rom[(at<0x400000 && low>=0x8000)?at:at-0xC00000]; }
     private int O(int n) { int v=0; for(int i=0;i<n;i++) v|=Fetch()<<(8*i); return v; }
     private int Abs() { return DB*65536+O(2); }
     private void NZ(int v,int n)
@@ -123,6 +123,8 @@ public sealed class SpellShuffleMachine
             case 0x2B: DP=Pull(2); NZ(DP,2); break;
             case 0x5B: DP=A&65535; NZ(DP,2); break;
             case 0x3B: L(S); break;
+            case 0x7B: A=DP&65535; NZ(A,2); break;
+            case 0x1B: S=A&65535; break; // Native graphics LZ decoder changes its scratch stack.
             case 0xAB: DB=Pull(1); NZ(DB,1); break;
             case 0xA9: L(O(W)); break;
             case 0xAD: L(Read(Abs(),W)); break;
