@@ -43,7 +43,7 @@ public static class ExistingBossPrototypeChecks
     {
         var c=g.LastContext;var a=VanillaMapUtil.getObjects(r,277).Single();
         Check(a.getSpecies()==0x59&&a.getEvent()==0x233&&a.getEventVisFlag()==0xA0&&a.getXpos()==18&&a.getYpos()==10,"Undine location/actor changed");
-        Check(!BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TONPOLE).Contains((byte)0x59),"Unaccepted combat prototype admitted");
+        Check(BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TONPOLE).Contains((byte)0x59),"Accepted native Tropicallo missing from production");
         int start=VanillaMapUtil.getObjectOffset(r,277),old=VanillaMapUtil.getObjectOffset(original,277);
         Check(r.Skip(start).Take(8).SequenceEqual(original.Skip(old).Take(8)),"Undine native rendering header changed");
         foreach(int i in Enumerable.Range(0,12)){
@@ -62,7 +62,7 @@ public static class ExistingBossPrototypeChecks
         var m2=new SystematicBossStageBChecks.Machine(r);m2.Map=277;m2.Flags[0xA0]=0;m2.Run(0x233);
         Check(m2.Flags[0xA0]==1&&m2.Orbs==1,"Undine native boss completion/Orb lost");
         m2=m2.Reload(0x147);m2.Run(0x232);Check(m2.Map==277&&m2.Flags[0xA0]==1,"Undine cleared reload changed");
-        return "PASS gated Undine Tropicallo: native geometry/header/callback, existing12 body targets,48 scoped Brambler reads including Boreal fallback; fixed Orb and native clear/save return. Manual combat acceptance still required.";
+        return "PASS accepted production Undine Tropicallo: native geometry/header/callback, existing12 body targets,48 scoped Brambler reads including Boreal fallback; fixed Orb and native clear/save return.";
     }
     public static string Ice(byte[] original,byte[] r,ExistingBossPrototypeGenerator g)
     {

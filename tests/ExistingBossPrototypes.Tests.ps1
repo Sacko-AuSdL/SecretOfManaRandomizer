@@ -32,4 +32,4 @@ foreach($case in $Cases){
   [IO.File]::WriteAllBytes($file,$r);Get-FileHash -LiteralPath $file -Algorithm SHA256
  }
 }
-'PASS explicit diagnostic gates, deterministic native construction; no public compatibility or singleton change.'
+'PASS requested encounter recipes and deterministic native construction; accepted Undine admission and existing singleton policy retained.'
