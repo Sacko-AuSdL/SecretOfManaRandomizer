@@ -15,20 +15,25 @@ public static class AcceptedNativeAdmissionChecks
         foreach(var s in slots){var p=BossEncounterRegistry.GetRandomPool(s);Check(p.Length==p.Distinct().Count(),"Duplicate candidate weight");count+=p.Length;}
         foreach(int map in JabberMaps)Check(BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Count(b=>b==0x5C)==1,"Missing native Jabber admission");
         bool undine=BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TONPOLE).Contains((byte)0x59);
-        Check(count==1126+(undine?1:0),"Unexpected production admission delta");
+        int hydras=new[]{100,317,237,231}.Count(map=>BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Contains((byte)0x6D));
+        Check(count==1126+(undine?1:0)+hydras,"Unexpected production admission delta");
         foreach(var p in new[]{new[]{317,0x58},new[]{237,0x75},new[]{340,0x58},new[]{340,0x61},new[]{340,0x75},new[]{226,0x58},new[]{226,0x73},new[]{226,0x75}})
             Check(!BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==p[0])).Contains((byte)p[1]),"Authentic prototype publicly enabled");
         return "PASS production Random "+count+" allowed / "+(1444-count)+" blocked; accepted direct additions occur once; all eight authentic imports remain gated.";
     }
     public static string Jabber(byte[] original,byte[] rom,SpellShuffleTestGenerator g,byte[] control,int map,byte[] accepted)
+    { return Multipart(original,rom,g,control,map,accepted,0x5C); }
+    public static string Hydra(byte[] original,byte[] rom,SpellShuffleTestGenerator g,byte[] control,int map,byte[] accepted)
+    { return Multipart(original,rom,g,control,map,accepted,0x6D); }
+    static string Multipart(byte[] original,byte[] rom,SpellShuffleTestGenerator g,byte[] control,int map,byte[] accepted,byte boss)
     {
         var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int index=slot.originalObjNum;
         var binding=g.LastContext.bossEncounters.Bindings.Single(b=>b.DestinationMap==map);
-        Check(binding.SelectedEncounter==0x5C&&binding.Execution==BossExecutionKind.Direct&&binding.PhysicalMap==map&&!g.LastContext.generatedMaps.ContainsKey(map),"Not production native Jabber");
+        Check(binding.SelectedEncounter==boss&&binding.Execution==BossExecutionKind.Direct&&binding.PhysicalMap==map&&!g.LastContext.generatedMaps.ContainsKey(map),"Not production native multipart boss");
         var objects=VanillaMapUtil.getObjects(rom,map);var a=objects[index];var refActor=VanillaMapUtil.getObjects(accepted,map)[index];
         Check(a.ToString()==refActor.ToString(),"Accepted combat actor differs: "+map+" production="+a+" accepted="+refActor);
         int at=VanillaMapUtil.getObjectOffset(rom,map),prior=VanillaMapUtil.getObjectOffset(accepted,map);
-        Check(rom.Skip(at).Take(8).SequenceEqual(accepted.Skip(prior).Take(8)),"Accepted display/header differs");
+        Check(rom.Skip(at).Take(8).SequenceEqual(accepted.Skip(prior).Take(8)),"Accepted display/header differs: "+map+" production="+BitConverter.ToString(rom.Skip(at).Take(8).ToArray())+" accepted="+BitConverter.ToString(accepted.Skip(prior).Take(8).ToArray()));
         var old=VanillaMapUtil.getObjects(control,map);Check(objects.Count==old.Count,"Object count changed");
         for(int i=0;i<objects.Count;i++)if(i!=index)Check(objects[i].ToString()==old[i].ToString(),"Other destination NPC changed");
         foreach(int table in new[]{0x84000,0x85000})Check(rom.Skip(table+map*2).Take(4).SequenceEqual(control.Skip(table+map*2).Take(4)),"Native scenery/trigger boundary changed");
@@ -36,9 +41,9 @@ public static class AcceptedNativeAdmissionChecks
         var bg=cap.Vram.Take(0xC000).ToArray();var defs=cpu.Memory.Skip(0x7FB800).Take(0x1000).ToArray();
         cpu.P=0;cpu.DB=0x7E;cpu.DP=0x200;cpu.S=0x1FF;cpu.A=6;cap.Written.Clear();cpu.Run(0xC22614,true);
         Check(cap.Written.Count>0&&cap.Written.All(x=>x>=0xC000)&&bg.SequenceEqual(cap.Vram.Take(0xC000))&&defs.SequenceEqual(cpu.Memory.Skip(0x7FB800).Take(0x1000)),"Multipart OBJ loader changed native scene/collision");
-        Check(rom.Skip(0x20000).Take(0x10000).SequenceEqual(control.Skip(0x20000).Take(0x10000)),"Native Jabber AI/hitbox/resource code changed");
+        for(int p=0x20000;p<0x30000;p++)if(boss!=0x6D||!AcceptedSandshipHydraFrame.Hooks.Any(h=>p>=h&&p<h+5))Check(rom[p]==control[p],"Native AI/hitbox/resource code changed");
         Completion(rom,control,map);
-        return "PASS production Jabber map"+map+": accepted actor/header, native multipart CHR/AI, NPCs, completion/rewards/returns and saved clear state.";
+        return "PASS production multipart "+boss.ToString("X2")+" map"+map+": accepted actor/header, native multipart CHR/AI, NPCs, completion/rewards/returns and saved clear state.";
     }
     // Reuse the tracked serialized event and native SRAM/door fixture, including
     // older revisions where this helper is private; no experimental test API needed.
