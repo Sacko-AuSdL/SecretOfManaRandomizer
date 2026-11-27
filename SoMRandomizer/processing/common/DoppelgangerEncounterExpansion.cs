@@ -88,7 +88,7 @@ namespace SoMRandomizer.processing.common
         // Reuse the accepted lower-floor single-actor trial and completion shell.
         public static readonly byte[] OrdinaryJehkBosses = { 0x57,0x5A,0x60,0x62,0x63,0x64,0x65,0x66,0x72,0x78 };
         public static bool IsDirectJehk(byte boss)
-        { return OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
+        { return OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_DRAGONWORM || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
 
         // Imported single-actor native geometry uses the SAME importer already
         // used by the Doom/Shade adapters, not guessed Jehk collision compatibility.
@@ -100,7 +100,7 @@ namespace SoMRandomizer.processing.common
             BOSSID_METALMANTIS, BOSSID_GORGON, BOSSID_VAMPIRE,
             BOSSID_MECHRIDER1, BOSSID_MECHRIDER2, BOSSID_MECHRIDER3,
             BOSSID_KILROY, BOSSID_HEXAS, BOSSID_BUFFY,
-            BOSSID_SPIKEY, BOSSID_KETTLEKIN, BOSSID_TONPOLE, BOSSID_GREATVIPER, BOSSID_SPRINGBEAK, BOSSID_TROPICALLO
+            BOSSID_SPIKEY, BOSSID_KETTLEKIN, BOSSID_TONPOLE, BOSSID_GREATVIPER, BOSSID_SPRINGBEAK, BOSSID_TROPICALLO, BOSSID_DRAGONWORM
         };
 
         public static bool SupportsShadows(Slot slot)
@@ -221,10 +221,10 @@ namespace SoMRandomizer.processing.common
                 if (DirectJehk)
                 {
                     new DirectBossFloor(rom, MAPNUM_DOPPEL_ARENA).RequirePocket(14, 16, 1, 0x4A, 0);
-                    var actorSource = OrdinaryJehkBosses.Contains(JehkBoss) || JehkBoss == BOSSID_SNAPDRAGON || JehkBoss == BOSSID_SPIKEY || JehkBoss == BOSSID_KETTLEKIN || JehkBoss == BOSSID_TONPOLE || JehkBoss == BOSSID_GREATVIPER || JehkBoss == BOSSID_SPRINGBEAK || JehkBoss == BOSSID_TROPICALLO || JehkBoss == BOSSID_HEXAS || JehkBoss == BOSSID_JABBER
+                    var actorSource = OrdinaryJehkBosses.Contains(JehkBoss) || JehkBoss == BOSSID_SNAPDRAGON || JehkBoss == BOSSID_SPIKEY || JehkBoss == BOSSID_KETTLEKIN || JehkBoss == BOSSID_TONPOLE || JehkBoss == BOSSID_GREATVIPER || JehkBoss == BOSSID_DRAGONWORM || JehkBoss == BOSSID_SPRINGBEAK || JehkBoss == BOSSID_TROPICALLO || JehkBoss == BOSSID_HEXAS || JehkBoss == BOSSID_JABBER
                         ? VanillaBossMaps.BY_VANILLA_BOSS_ID[JehkBoss] : VanillaBossMaps.FROSTGIGAS;
                     var actor = VanillaMapUtil.getObjects(c.originalRom, actorSource.originalMapNum)[actorSource.originalObjNum];
-                    if(OrdinaryJehkBosses.Contains(JehkBoss) || JehkBoss == BOSSID_SPIKEY || JehkBoss == BOSSID_KETTLEKIN || JehkBoss == BOSSID_TONPOLE || JehkBoss == BOSSID_GREATVIPER || JehkBoss == BOSSID_SPRINGBEAK || JehkBoss == BOSSID_TROPICALLO || JehkBoss == BOSSID_HEXAS || JehkBoss == BOSSID_JABBER)
+                    if(OrdinaryJehkBosses.Contains(JehkBoss) || JehkBoss == BOSSID_SPIKEY || JehkBoss == BOSSID_KETTLEKIN || JehkBoss == BOSSID_TONPOLE || JehkBoss == BOSSID_GREATVIPER || JehkBoss == BOSSID_DRAGONWORM || JehkBoss == BOSSID_SPRINGBEAK || JehkBoss == BOSSID_TROPICALLO || JehkBoss == BOSSID_HEXAS || JehkBoss == BOSSID_JABBER)
                         actor.setLayer2Collision(VanillaMapUtil.getObjects(c.originalRom, VanillaBossMaps.FROSTGIGAS.originalMapNum)[VanillaBossMaps.FROSTGIGAS.originalObjNum].getLayer2Collision());
                     actor.setSpecies(JehkBoss); actor.setXpos(14); actor.setYpos(16);
                     actor.setEventVisFlag(0x3F); actor.setEventVisMinimum(0); actor.setEventVisMaximum(4); actor.setEvent(0x6BB);

@@ -35,8 +35,10 @@ public static class VampireArenaChecks
     static ArenaVramCapture Load(byte[] r,int map,int phase)
     {
         var c=new ArenaVramCapture(r);var m=c.Cpu;m.P=0x30;m.DB=0;m.EmulateMathHardware=true;m.Write(0x7E00DC,map,2);
-        var actor=VanillaMapUtil.getObjects(r,map)[0];m.Write(0x7ECF00+actor.getEventVisFlag(),actor.getEventVisMinimum(),1);
+        var slot=BossEncounterRegistry.Destinations().FirstOrDefault(s=>s.originalMapNum==map);
+        var actor=VanillaMapUtil.getObjects(r,map)[slot==null?0:Math.Max(0,slot.originalObjNum)];m.Write(0x7ECF00+actor.getEventVisFlag(),actor.getEventVisMinimum(),1);
         var refs=VanillaMapUtil.getMapPieceReference(r,map);foreach(var p in refs.bgPieces.Concat(refs.fgPieces))m.Write(0x7ECF00+p.eventVisibilityFlagId,p.eventVisibilityValueLow,1);
+        m.Write(0x7ECF00+actor.getEventVisFlag(),actor.getEventVisMinimum(),1);
         if(map==317)m.Write(0x7ECFA4,phase,1); // Native conditional platform states, including normal state0.
         m.Run(0xC0C481,true);Action<int,int> until=(a,b)=>{m.Stops.Add(b);m.Run(a,true);Check(m.PC==b,"Native map-loader boundary");m.Stops.Clear();m.S=0x1FF;};
         until(0xC0C9EA,0xC0C9F8);until(0xC0C9F8,0xC0CA06);m.P=0x20;m.DB=0;until(0xC0BC27,0x01E0D7);until(0xC0BC45,0xC0BC4A);m.Write(0x7E002A,0,1);m.DB=0;m.P=0x20;until(0xC0C0F0,0xC0C118);return c;
@@ -133,6 +135,7 @@ public static class VampireArenaChecks
             else if(op==0x30){int flag=b[pc++];Flags[flag]=b[pc++];}
             else if(op==0x1E)Items.Add(b[pc++]);else if(op==0x1C)Flights.Add(b[pc++]);
             else if(op==0x50)Opens++;else if(op==0x51)Closes++;
+            else if(op==0x39)pc+=3; // Native character attributes/spell grants are an execution boundary, as in the shared event fixture.
             else if(op==0x36||op==0x31||op==0x32)pc+=2;else if(op==0x40)pc+=4;
             else if(op==0x28||op==0x1F||op==0x08||op==0x2F)pc++;
             else if(op==0x06||op==0x03||op==0x09||op==0x0A||op==0x52||op>=0x7F){}

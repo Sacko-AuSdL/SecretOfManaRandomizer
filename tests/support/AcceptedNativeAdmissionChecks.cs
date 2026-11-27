@@ -15,8 +15,9 @@ public static class AcceptedNativeAdmissionChecks
         foreach(var s in slots){var p=BossEncounterRegistry.GetRandomPool(s);Check(p.Length==p.Distinct().Count(),"Duplicate candidate weight");count+=p.Length;}
         foreach(int map in JabberMaps)Check(BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Count(b=>b==0x5C)==1,"Missing native Jabber admission");
         bool undine=BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TONPOLE).Contains((byte)0x59);
-        int hydras=new[]{100,317,237,231}.Count(map=>BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Contains((byte)0x6D));
-        Check(count==1126+(undine?1:0)+hydras,"Unexpected production admission delta");
+        int hydras=new[]{100,317,237,231,166,232,246}.Count(map=>BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Contains((byte)0x6D));
+        int worm=BossEncounterRegistry.GetRandomPool(VanillaBossMaps.DOPPELGANGERS).Contains((byte)0x7B)?1:0;
+        Check(count==1126+(undine?1:0)+hydras+worm,"Unexpected production admission delta");
         foreach(var p in new[]{new[]{317,0x58},new[]{237,0x75},new[]{340,0x58},new[]{340,0x61},new[]{340,0x75},new[]{226,0x58},new[]{226,0x73},new[]{226,0x75}})
             Check(!BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==p[0])).Contains((byte)p[1]),"Authentic prototype publicly enabled");
         return "PASS production Random "+count+" allowed / "+(1444-count)+" blocked; accepted direct additions occur once; all eight authentic imports remain gated.";
@@ -41,7 +42,8 @@ public static class AcceptedNativeAdmissionChecks
         var bg=cap.Vram.Take(0xC000).ToArray();var defs=cpu.Memory.Skip(0x7FB800).Take(0x1000).ToArray();
         cpu.P=0;cpu.DB=0x7E;cpu.DP=0x200;cpu.S=0x1FF;cpu.A=6;cap.Written.Clear();cpu.Run(0xC22614,true);
         Check(cap.Written.Count>0&&cap.Written.All(x=>x>=0xC000)&&bg.SequenceEqual(cap.Vram.Take(0xC000))&&defs.SequenceEqual(cpu.Memory.Skip(0x7FB800).Take(0x1000)),"Multipart OBJ loader changed native scene/collision");
-        for(int p=0x20000;p<0x30000;p++)if(boss!=0x6D||!AcceptedSandshipHydraFrame.Hooks.Any(h=>p>=h&&p<h+5))Check(rom[p]==control[p],"Native AI/hitbox/resource code changed");
+        for(int p=0x20000;p<0x30000;p++)if((boss!=0x6D||!AcceptedSandshipHydraFrame.Hooks.Any(h=>p>=h&&p<h+5))
+            &&(!AcceptedJehkFix3.Has(g.LastContext)||!AcceptedJehkFix3.Hooks.Any(h=>p>=h&&p<h+5)))Check(rom[p]==control[p],"Native AI/hitbox/resource code changed: "+p.ToString("X6"));
         Completion(rom,control,map);
         return "PASS production multipart "+boss.ToString("X2")+" map"+map+": accepted actor/header, native multipart CHR/AI, NPCs, completion/rewards/returns and saved clear state.";
     }
@@ -63,20 +65,23 @@ public static class AcceptedNativeAdmissionChecks
     }
     static void Completion(byte[] rom,byte[] control,int map)
     {
-        int flag=map==317?0x1B:map==237?0x75:map==100?0x35:map==238?0x45:0x46;
-        int start=map==317?3:map==237||map==238?0:map==100?4:map==230?1:3;
-        int clear=map==317?5:map==237||map==238||map==230?2:map==100?8:4;
+        int flag=map==166?0x1A:map==246?0x4E:map==317?0x1B:map==237?0x75:map==100?0x35:map==238?0x45:0x46;
+        int start=map==166?7:map==246?6:map==232?5:map==317?3:map==237||map==238?0:map==100?4:map==230?1:3;
+        int clear=map==166||map==246?8:map==232?6:map==317?5:map==237||map==238||map==230?2:map==100?8:4;
         int entry=map==317?0x36B:map==237?0x4A3:map==100?0x52E:map==238?0x4B3:0;
-        int door=map==230?0x37F:0x395;
-        int death=map==317?0x36A:map==237?0x4A4:map==100?0x52F:map==238?0x4B4:map==230?0x5EF:0x5F3;
-        int back=map==317?0x1C3:map==237?0x3F7:map==100?0x09C:map==238?0x348:map==230?0x380:0x396;
+        int door=map==166?0x32:map==246?0x2F:map==232?0x3AD:map==230?0x37F:0x395;
+        int death=map==166?0x16E:map==246?0x42D:map==232?0x5F7:map==317?0x36A:map==237?0x4A4:map==100?0x52F:map==238?0x4B4:map==230?0x5EF:0x5F3;
+        int back=map==166?0x25:map==246?0x2F:map==232?0x3A7:map==317?0x1C3:map==237?0x3F7:map==100?0x09C:map==238?0x348:map==230?0x380:0x396;
         var a=new Replay(rom);var b=new Replay(control);
-        foreach(var m in new[]{a,b}){m.Flags[flag]=(byte)start;m.Flags[0x44]=5;foreach(byte f in EventFlags.lostContinentElementOrbFlags)m.Flags[f]=1;if(entry!=0)m.Run(entry);else m.Door(door);m.Run(death);if(map==230||map==231)m.Run(map==230?0x5E1:0x5E5);}
-        Check(a.Flags[flag]==clear&&a.Orbs==1&&a.State==b.State,"Location-owned reward/completion differs from native reference");
+        foreach(var m in new[]{a,b}){m.Flags[flag]=(byte)start;m.Flags[0x44]=5;foreach(byte f in EventFlags.lostContinentElementOrbFlags)m.Flags[f]=1;if(entry!=0)m.Run(entry);else m.Door(door);m.Run(death);if(map==230||map==231||map==232)m.Run(map==230?0x5E1:map==232?0x5E7:0x5E5);}
+        Check(a.Flags[flag]==clear&&a.Orbs==(map==246?0:1)&&a.State==b.State,"Location-owned reward/completion differs from native reference");
         a=a.Reload(back);b=b.Reload(back);Check(a.State==b.State&&a.Flags[flag]==clear,"Native SRAM continuation differs");
         int count=a.Orbs;if(map!=238){if(entry!=0)a.Run(entry);else a.Door(door);}
-        var actor=VanillaMapUtil.getObjects(rom,map)[0];bool visible=a.Flags[actor.getEventVisFlag()]>=actor.getEventVisMinimum()&&a.Flags[actor.getEventVisFlag()]<=actor.getEventVisMaximum();
-        Check((a.Map!=map||!visible)&&a.Orbs==count,"Cleared actor/reward reactivated");
+        var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);var actor=VanillaMapUtil.getObjects(rom,map)[Math.Max(0,slot.originalObjNum)];bool visible=a.Flags[actor.getEventVisFlag()]>=actor.getEventVisMinimum()&&a.Flags[actor.getEventVisFlag()]<=actor.getEventVisMaximum();
+        // Pandora's native room is gated by the vanished entry NPC, rather
+        // than an actor visibility flag. Do not invent a boss-clear rewrite.
+        if(map==166){var npcs=VanillaMapUtil.getObjects(rom,164).Where(n=>n.getEvent()==0x16D).ToArray();Check(npcs.Length>0&&npcs.All(n=>a.Flags[n.getEventVisFlag()]<n.getEventVisMinimum()||a.Flags[n.getEventVisFlag()]>n.getEventVisMaximum()),"Cleared Pandora entrance NPC remains");}
+        else Check((a.Map!=map||!visible)&&a.Orbs==count,"Cleared actor/reward reactivated");
     }
     public static string Undine(byte[] original,byte[] rom,SpellShuffleTestGenerator g,byte[] accepted)
     {

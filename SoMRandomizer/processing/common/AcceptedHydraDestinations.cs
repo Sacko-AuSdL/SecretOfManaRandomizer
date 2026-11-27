@@ -9,7 +9,7 @@ namespace SoMRandomizer.processing.common
     public static class AcceptedHydraDestinations
     {
         static string Key(int map){return "AcceptedDirectHydra"+map;}
-        static readonly int[] Maps={230,238,100,317,237,231};
+        static readonly int[] Maps={230,238,100,317,237,231,166,232,246};
         public static bool Supports(int map){return Maps.Contains(map);}
         public static bool Has(RandoContext c,int map){return Supports(map)&&c.workingData.hasSetting(Key(map))&&c.workingData.getBool(Key(map));}
         public static bool Any(RandoContext c){return Maps.Any(m=>Has(c,m))||AcceptedNativeDoomArena.Boss(c)==0x6D||new[]{488,489}.Any(m=>NativeSlimeArenaRendering.Has(c,m)&&NativeSlimeArenaRendering.Species(c,m)==0x6D);}
@@ -32,17 +32,18 @@ namespace SoMRandomizer.processing.common
                 var actor=VanillaMapUtil.getObjects(original,source.originalMapNum)[source.originalObjNum];
                 // Exact accepted prototype anchors, including Red's generated
                 // (18,10) anchor rather than the raw native actor's (12,16).
-                actor.setXpos((byte)(map==238?13:map==100||map==237?16:map==317?19:map==231?18:12));
-                actor.setYpos((byte)(map==238?11:map==100||map==237?20:map==317?22:map==231?10:16));
+                actor.setXpos((byte)(map==238?13:map==100||map==237||map==246?16:map==317?19:map==231?18:map==166?14:12));
+                actor.setYpos((byte)(map==238?11:map==100||map==237?20:map==317?22:map==231?10:map==166?13:map==246?19:16));
                 actor.setEvent(target.getEvent());actor.setEventVisFlag(target.getEventVisFlag());
                 actor.setEventVisMinimum(target.getEventVisMinimum());actor.setEventVisMaximum(target.getEventVisMaximum());
                 actor.setLayer2Collision(target.getLayer2Collision());VanillaMapUtil.putObject(rom,actor,map,slot.originalObjNum);
                 // The accepted post-generation Kilroy prototype retained its
                 // native scroll profile26. The late actor path skips that writer.
                 if(map==317)rom[at+4]=0x26;
-                if((map==230||map==238||map==231)&&!rom.Skip(0x80100+25*9).Take(9).SequenceEqual(new byte[]{0,0x15,0,0,0x15,0x10,0x7D,0,0}))
+                bool ordinaryDisplay=map==230||map==238||map==231||map==166||map==232||map==246;
+                if(ordinaryDisplay&&!rom.Skip(0x80100+25*9).Take(9).SequenceEqual(new byte[]{0,0x15,0,0,0x15,0x10,0x7D,0,0}))
                     throw new InvalidOperationException("Normal OBJ display profile25 changed.");
-                if(map==230||map==238||map==231)rom[at+5]=25;
+                if(ordinaryDisplay)rom[at+5]=25;
             }
             var maps=new List<int>();
             if(AcceptedDirectBossPlacements.SandshipOrdinary(c)==0x6D)maps.Add(340);
