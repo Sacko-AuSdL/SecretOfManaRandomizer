@@ -18,6 +18,9 @@ public static class DirectDiagnosticProfile
         var levels=new List<byte>();
         for(byte selector=1;selector<=3;selector++)for(byte attribute=0xC0;attribute<=0xC7;attribute++)
             levels.AddRange(new byte[]{0x39,selector,attribute,0x88});
+        // The legacy supplies omit Faerie Walnuts ($44). Include four for
+        // sustained level8 casting after the initial99MP is spent.
+        for(int i=0;i<4;i++)levels.AddRange(new byte[]{0x1E,0x44});
         ready.InsertRange(ready.Count-3,levels); // Keep the existing final access-door slot replaceable.
     }
 }
