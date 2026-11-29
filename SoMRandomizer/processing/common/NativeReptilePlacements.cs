@@ -3,7 +3,7 @@ namespace SoMRandomizer.processing.common {
 // Own-species accepted combat overlays; location events, flags and doors stay owned
 // by the destination. The three admissions are separate from donor conversions.
 public static class NativeReptilePlacements {
- static readonly int[] AcceptedAdditional={317,237,100,238,230,231};
+ static readonly int[] AcceptedAdditional={317,237,100,238,230,231,377};
  public static bool Admits(int map,byte boss){return boss==0x5C&&(map==166||map==232||map==246||AcceptedAdditional.Contains(map));}
  public static bool Has(RandoContext c,int map){return c!=null&&c.bossEncounters!=null&&c.bossEncounters.Bindings.Any(b=>b.DestinationMap==map&&b.SelectedEncounter==0x5C)&&Admits(map,0x5C);}
  internal static void Apply(byte[] original,byte[] r,RandoContext c){foreach(int map in new[]{166,232,246}.Concat(AcceptedAdditional).Where(m=>Has(c,m))){
@@ -14,7 +14,7 @@ public static class NativeReptilePlacements {
    OrdinaryDisplay(r,map);
    // Red's accepted normal-generation prototype used (18,10), rather than
    // the raw donor actor's (12,16). Preserve the tested combat anchor exactly.
-   CopyActor(original,r,map,index,actor,(byte)(map==100?16:map==231?18:native.getXpos()),(byte)(map==231?10:native.getYpos()));
+   CopyActor(original,r,map,index,actor,(byte)(map==100?16:map==231?18:map==377?15:native.getXpos()),(byte)(map==231?10:map==377?15:native.getYpos()));
   }else CopyActor(original,r,map,index,actor,(byte)(map==166?14:map==232?12:16),(byte)(map==166?13:map==232?16:19));
  }}
  // Explicit diagnostic call only; no admission or normal-generation caller.

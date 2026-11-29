@@ -342,7 +342,7 @@ namespace SoMRandomizer.processing.common
         labels.Add("unwind",b.Count);emit(new byte[]{0xFA});
         labels.Add("original",b.Count);emit(new byte[]{0x28,0xA5,0x8D,0x29,3,0,0x6B});
         foreach(var v in branches){int delta=labels[v.Item2]-v.Item1-1;if(delta<-128||delta>127)throw new Exception("Shadow selector branch exceeds native range.");b[v.Item1]=(byte)delta;}
-        if(maps.Length==0 || maps.Distinct().Count()!=maps.Length || maps.Any(m=>m!=340&&m!=230&&m!=238&&m!=407&&m!=488&&m!=489&&m!=100&&m!=317&&m!=237&&m!=231&&m!=166&&m!=232&&m!=246))
+        if(maps.Length==0 || maps.Distinct().Count()!=maps.Length || maps.Any(m=>m!=340&&m!=230&&m!=238&&m!=407&&m!=488&&m!=489&&m!=100&&m!=317&&m!=237&&m!=231&&m!=166&&m!=232&&m!=246&&m!=377&&m!=72))
             throw new InvalidOperationException("Invalid accepted Hydra map ownership.");
         LeafLength=b.Count;Start=c.workingOffset;
         foreach(int map in maps){
