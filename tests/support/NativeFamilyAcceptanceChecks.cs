@@ -36,6 +36,14 @@ public static class NativeFamilyAcceptanceChecks
             Check(a.Flags.SequenceEqual(b.Flags)&&a.Items.SequenceEqual(b.Items)&&a.Orbs==b.Orbs&&a.Map==b.Map,"Native rewards/flags/exit differ from accepted reference");int flag=map==277?0xA0:0x26;Check(a.Flags[flag]==(map==277?1:3)&&a.Orbs==(map==277?1:0),"Incorrect destination completion/reward");
             var saved=a.Reload(map==277?0x146:0x2C3);Check(saved.Flags.SequenceEqual(a.Flags),"Saved clear state lost");int orbs=saved.Orbs,items=saved.Items.Count;if(map==277){saved.Door(0x147);saved.Run(0x232);}else{saved.Door(0x2C0);saved.Run(0x668);saved.Run(0x669);}Check(saved.Orbs==orbs&&saved.Items.Count==items,"Cleared re-entry duplicates reward");
         }
+        // Only the two native coordinate banks and accepted scoped read sites
+        // may differ from the opposite-species reference. All shared AI,
+        // attacks, hitboxes and movement instructions remain byte-identical.
+        for(int i=0x20000;i<0x30000;i++){
+            bool owned=i>=0x249F3&&i<0x24A23||i>=0x24A33&&i<0x24A63||i>=0x24643&&i<0x24653||i>=0x24634&&i<0x24638||i>=0x2463A&&i<0x2463E;
+            if(!owned)Check(rom[i]==reference[i],"Unowned native AI/hitbox change "+i.ToString("X6"));
+        }
+        Check(rom.Skip(0x24643).Take(16).SequenceEqual(original.Skip(0x24643).Take(16)),"Shared native helper table modified");
         // A missing allocation claim must not be mistaken for a native room.
         var corrupt=(byte[])rom.Clone();corrupt[0x87000+277*2]^=8;bool rejected=false;
         try{typeof(NativeAdditionalBurrowPlacements).GetMethod("RequireScene",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{original,corrupt,c,277});}
