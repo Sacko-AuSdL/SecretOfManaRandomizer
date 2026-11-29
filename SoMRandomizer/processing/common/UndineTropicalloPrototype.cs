@@ -37,7 +37,7 @@ namespace SoMRandomizer.processing.common
             actor.setEventVisFlag(target.getEventVisFlag()); actor.setEventVisMinimum(target.getEventVisMinimum());
             actor.setEventVisMaximum(target.getEventVisMaximum()); actor.setLayer2Collision(target.getLayer2Collision());
             VanillaMapUtil.putObject(rom,actor,277,0);
-            NativeDreadTropicallo.Apply(rom,c,277,new[]{18,16,20},new[]{10,8,10},new[]{17*16,19*16},new[]{9*16,12*16});
+            // The shared coordinator installs one helper reader for all selected burrow owners.
         }
     }
 }

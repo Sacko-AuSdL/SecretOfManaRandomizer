@@ -69,6 +69,7 @@ namespace SoMRandomizer.processing.common
         public static byte[] GetRandomPool(Slot slot)
         {
             var pool = DoppelgangerBossArenaRedirect.getOpenWorldRandomPool(slot);
+            pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             // These native layer-1 rooms use the ordinary single-actor death
             // callback. Vampire/Buffy share controller 4 and resource 15; their
             // initialization preserves these rooms' active scenery/collision.

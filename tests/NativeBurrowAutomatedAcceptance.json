@@ -1,0 +1,43 @@
+{
+  "policy": "Risk-based automated acceptance, using previously manually accepted component and same-destination references. No new manual acceptance is claimed.",
+  "production": [
+    {
+      "boss": "Boreal Face",
+      "bossId": "68",
+      "map": 277,
+      "admission": "new Random/Plando direct admission",
+      "manualAcceptance": "not-performed",
+      "acceptedReferences": [
+        "Tropicallo/Undine native burrow geometry and scoped helpers",
+        "Boreal/Ice Palace native renderer, initialization and combat",
+        "Boreal/Jehk independent scoped helper readers",
+        "Spikey/Undine full destination lifecycle"
+      ],
+      "automatedAcceptance": "passed"
+    },
+    {
+      "boss": "Tropicallo",
+      "bossId": "59",
+      "map": 361,
+      "admission": "new Random/Plando direct admission",
+      "manualAcceptance": "not-performed",
+      "acceptedReferences": [
+        "Boreal/Ice Palace native body and helper floor pockets",
+        "Tropicallo/Undine and native Dread renderer and scoped readers",
+        "Blue Spike/Ice Palace destination lifecycle and native defeat"
+      ],
+      "automatedAcceptance": "passed"
+    }
+  ],
+  "verification": [
+    "NativeFamilyAcceptance.Tests.ps1: native header/pieces/triggers, registered object-prefix boundaries, native graphics resources 1D/1E/27, source AI/palette initialization, all twelve native burrow coordinates and connected approach pockets, real native two-helper spawn/parent/callback reads, native events/rewards/doors/save/reentry/defeat policy",
+    "Both new encounters coexist with two native multi-actor object allocations, accepted repeated Lime, foreign Dread and Worm",
+    "Previously accepted Undine Tropicallo, Dread Tropicallo and Jehk Boreal complete normal ROMs remain byte-identical to the previous production build",
+    "Headless Mesen: native AI and helper placement; natural player weapon damage before any debug enemy-HP changes; later native completion/return and actual reset/Continue. Final defeats were debug-assisted; no manual pass claimed."
+  ],
+  "preservedRules": [
+    "Existing singleton restrictions",
+    "Existing selection ordering and unique candidate weights",
+    "Blue Spike/Undine and Blue Spike/Jehk remain diagnostic-only"
+  ]
+}
