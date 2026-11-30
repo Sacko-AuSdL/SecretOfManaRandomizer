@@ -69,6 +69,7 @@ namespace SoMRandomizer.processing.common
         public static byte[] GetRandomPool(Slot slot)
         {
             var pool = DoppelgangerBossArenaRedirect.getOpenWorldRandomPool(slot);
+            pool = pool.Concat(NativeAdditionalLandingPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(AcceptedBlueSpikePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             // These native layer-1 rooms use the ordinary single-actor death
@@ -80,7 +81,7 @@ namespace SoMRandomizer.processing.common
                 || slot == VanillaBossMaps.KILROY)
                 return pool.Concat(new[] { BOSSID_VAMPIRE, BOSSID_BUFFY }).Distinct().ToArray();
             if(slot==VanillaBossMaps.METALMANTIS)
-                return pool.Concat(new[]{BOSSID_DOOMSWALL}).Distinct().ToArray();
+                return pool.Concat(new[]{BOSSID_DOOMSWALL,BOSSID_REDDRAGON,BOSSID_BLUEDRAGON}).Distinct().ToArray();
             if(slot==VanillaBossMaps.DREADSLIME)
                 return pool.Concat(new[]{BOSSID_WALLFACE}).Distinct().ToArray();
             if(slot==VanillaBossMaps.TRIPLE_TONPOLE)

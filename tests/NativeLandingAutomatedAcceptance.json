@@ -1,0 +1,133 @@
+{
+  "policy": "Risk-based component and destination equivalence, plus native emulator gameplay evidence. Debug-assisted final defeat alone is not the acceptance basis.",
+  "production": [
+    {
+      "map": 361,
+      "bossId": "5B",
+      "boss": "Spikey Tiger",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Blue Spike / Ice Palace: exact three native cat target/perch coordinates",
+      "runtimeEvidence": "Runtime0.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    },
+    {
+      "map": 361,
+      "bossId": "5D",
+      "boss": "Spring Beak",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Axe Beak / Ice Palace: exact eleven native target/return coordinates",
+      "runtimeEvidence": "Runtime1.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    },
+    {
+      "map": 277,
+      "bossId": "76",
+      "boss": "Axe Beak",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Spring Beak / Undine: accepted eleven target/return operands and attack approaches",
+      "runtimeEvidence": "Runtime0.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    },
+    {
+      "map": 72,
+      "bossId": "76",
+      "boss": "Axe Beak",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Spring Beak / Jehk Fix3: accepted eleven target/return operands including lower floor",
+      "runtimeEvidence": "Runtime1.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    },
+    {
+      "map": 377,
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Snow Dragon / Metal Mantis: identical native dragon controller/resources and accepted native scene compositor",
+      "runtimeEvidence": "Runtime2.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    },
+    {
+      "map": 377,
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "manualAcceptance": "not-performed",
+      "automatedAcceptance": "passed",
+      "basis": "Previously accepted implementation reused; automated acceptance",
+      "reference": "Snow Dragon / Metal Mantis: identical native dragon controller/resources and accepted native scene compositor",
+      "runtimeEvidence": "Runtime3.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted",
+      "gameOver": "unchanged accepted destination/species path; automated event and autosave-guard equivalence, no new manual claim"
+    }
+  ],
+  "checks": [
+    "NativeLandingAdmissions.Tests.ps1: normal production/Plando and ordinary deterministic Random; all native landing setters, native movement probes at every target and nine approach cells; native source init/CHR ownership; same-destination scene/cache/collision parity; unchanged C2 AI/hitboxes; complete native event/door equality; reward/clear/reload/reentry/no-respawn and autosave/death guards",
+    "All six encounters: real Mesen startup, level20/all-party/magic8/99MP profile, native AI updates, natural player weapon damage, native death/reward/return callbacks, independent saved clear flags and real soft-reset/Continue",
+    "Three distinct landing species coexist with native multi-actor prefixes and reusable crystal arenas"
+  ],
+  "preserved": [
+    "Native arenas, scenery and collision",
+    "Native AI, attack timing, hitboxes and damage",
+    "Singleton rules and unique candidate weights",
+    "Eight authentic-arena prototypes remain disabled"
+  ],
+  "diagnosticFinding": {
+    "arena": 361,
+    "returnMap": 360,
+    "scope": "Diagnostic-only return guide; no production progression defect",
+    "oldPosition": [
+      17,
+      12
+    ],
+    "nativeWalkable": false,
+    "nearbyWalkable": [
+      [
+        16,
+        12
+      ],
+      [
+        17,
+        13
+      ],
+      [
+        18,
+        13
+      ]
+    ],
+    "event": "6AE: return to diagnostic hub only; no reward ownership",
+    "production": "No such return guide; native reward/completion/doors unchanged",
+    "oldAcceptedRoms": "preserved byte-for-byte"
+  }
+}

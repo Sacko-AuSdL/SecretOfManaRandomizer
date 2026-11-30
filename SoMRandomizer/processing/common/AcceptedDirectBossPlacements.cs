@@ -27,7 +27,7 @@ namespace SoMRandomizer.processing.common
         public const string SPRING_UNDINE = "AcceptedDirectSpringUndine", SNOW_SANDSHIP = "AcceptedDirectSnowSandship";
         public static bool HasSpring(RandoContext c) { return c.workingData.hasSetting(SPRING_UNDINE) && c.workingData.getBool(SPRING_UNDINE); }
         public static bool HasSnow(RandoContext c) { return c.workingData.hasSetting(SNOW_SANDSHIP) && c.workingData.getBool(SNOW_SANDSHIP); }
-        public static bool UsesLateActor(RandoContext c,int map) { return AcceptedBlueSpikePlacements.Has(c,map) || NativeAdditionalBurrowPlacements.Has(c,map) || map==407 && AcceptedNativeDoomArena.Has(c) || AcceptedHydraDestinations.Has(c,map) || NativeSlimeArenaRendering.Has(c,map) || map==277 && (HasSpikey(c)||HasSpring(c)||UndineTropicalloPrototype.Has(c)) || map==340 && (HasSnow(c)||HasSandshipOrdinary(c)) || map==364 && HasBlueFrost(c) || map==361 && (HasBorealIce(c)||HasIceSingle(c)) || map==72 && AcceptedJehkFix3.Has(c); }
+        public static bool UsesLateActor(RandoContext c,int map) { return NativeAdditionalLandingPlacements.Has(c,map) || AcceptedBlueSpikePlacements.Has(c,map) || NativeAdditionalBurrowPlacements.Has(c,map) || map==407 && AcceptedNativeDoomArena.Has(c) || AcceptedHydraDestinations.Has(c,map) || NativeSlimeArenaRendering.Has(c,map) || map==277 && (HasSpikey(c)||HasSpring(c)||UndineTropicalloPrototype.Has(c)) || map==340 && (HasSnow(c)||HasSandshipOrdinary(c)) || map==364 && HasBlueFrost(c) || map==361 && (HasBorealIce(c)||HasIceSingle(c)) || map==72 && AcceptedJehkFix3.Has(c); }
         public static readonly int[] BeakX={0x1CE398,0x1CE3D0,0x1CE3D4,0x1CE3A0,0x1CE3A4,0x1CE3A8,0x1CE3AC,0x1CE3B0,0x1CE3B4,0x2E4F5,0x2E51E};
         public static readonly int[] BeakY={0x1CE39A,0x1CE3D2,0x1CE3D6,0x1CE3A2,0x1CE3A6,0x1CE3AA,0x1CE3AE,0x1CE3B2,0x1CE3B6,0x2E4FA,0x2E523};
         // Accepted Fix2: same eleven native operands, including lower-left (17,12).
@@ -43,6 +43,7 @@ namespace SoMRandomizer.processing.common
         { return c.workingData.hasSetting(SPIKEY_UNDINE) && c.workingData.getBool(SPIKEY_UNDINE); }
         internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments)
         {
+            NativeAdditionalLandingPlacements.Prepare(c,assignments);
             AcceptedBlueSpikePlacements.Prepare(c,assignments);
             NativeAdditionalBurrowPlacements.Prepare(c,assignments);
             UndineTropicalloPrototype.Prepare(c,assignments);
@@ -94,6 +95,7 @@ namespace SoMRandomizer.processing.common
             if(HasSandshipOrdinary(c)) ApplySandshipOrdinary(original,output,c);
             if(HasBlueFrost(c)) ApplyBlueFrost(original,output,c);
             if(TripleTonpoleBossArenaRedirect.isDirectSandship(c)) ApplySandship(original,output,c);
+            NativeAdditionalLandingPlacements.Apply(original,output,c);
             AcceptedBlueSpikePlacements.Apply(original,output,c);
             NativeAdditionalBurrowPlacements.Apply(original,output,c);
             NativeSlimeArenaRendering.Apply(original,output,c);
