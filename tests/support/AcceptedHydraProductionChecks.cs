@@ -26,8 +26,8 @@ public static class AcceptedHydraProductionChecks
     public static string Pools()
     {
         int n=0;var slots=BossEncounterRegistry.Destinations();foreach(var s in slots){var p=BossEncounterRegistry.GetRandomPool(s);Check(p.Length==p.Distinct().Count(),"Duplicate candidate weight");n+=p.Length;}
-        Check(n==1149,"Unexpected accepted production admissions");
+        Check(n==1158,"Unexpected accepted production admissions");
         foreach(int map in new[]{100,317,237,231})Check(BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Count(b=>b==0x6D)==1,"Hydra admission not unique");
-        return "PASS production Random/Plando 1149 allowed / 295 blocked; accepted direct candidates have no duplicate weights.";
+        return "PASS production Random/Plando 1158 allowed / 286 blocked; accepted direct candidates have no duplicate weights.";
     }
 }

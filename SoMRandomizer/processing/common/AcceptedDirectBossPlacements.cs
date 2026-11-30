@@ -17,6 +17,7 @@ namespace SoMRandomizer.processing.common
         public const string SHADOW_SHIP="AcceptedDirectSandshipShadows";
         public static bool HasSandshipShadows(RandoContext c){return c.workingData.hasSetting(SHADOW_SHIP)&&c.workingData.getBool(SHADOW_SHIP);}
         public const string BLUE_FROST = "AcceptedDirectBlueFrost";
+        public static byte FrostDragon(RandoContext c) { return c.workingData.hasSetting("AcceptedDirectFrostDragon") ? (byte)c.workingData.getInt("AcceptedDirectFrostDragon") : (byte)0x77; }
         public static bool HasBlueFrost(RandoContext c) { return c.workingData.hasSetting(BLUE_FROST) && c.workingData.getBool(BLUE_FROST); }
         public const string SPIKEY_UNDINE = "AcceptedDirectSpikeyUndine";
         const string ICE_SINGLE="EquivalentDirectIceSingle";
@@ -55,13 +56,15 @@ namespace SoMRandomizer.processing.common
             c.workingData.setBool(SHADOW_SHIP,ship==0x81);
             c.workingData.setInt(SANDSHIP_ORDINARY,SandshipOrdinaryBosses.Contains(ship)?ship:-1);
             byte ice=assignments[VanillaBossMaps.TRIPLE_TONPOLE];
-            c.workingData.setInt(ICE_SINGLE,ice==0x75||ice==0x76||ice==0x6B?ice:-1);
+            c.workingData.setInt(ICE_SINGLE,ice==0x73||ice==0x75||ice==0x77||ice==0x79||ice==0x6E||ice==0x76||ice==0x6B?ice:-1);
             if(ice==0x76 && assignments.Values.Count(b=>b==0x76)!=1)throw new InvalidOperationException("Direct Ice Axe Beak requires exclusive landing operands.");
             bool borealIce=assignments[VanillaBossMaps.TRIPLE_TONPOLE]==SomVanillaValues.BOSSID_BOREAL;
             if(borealIce && assignments.Values.Count(b=>b==SomVanillaValues.BOSSID_BOREAL)!=1)
                 throw new InvalidOperationException("Direct Ice Boreal requires exclusive global burrow coordinates.");
             c.workingData.setBool(BOREAL_ICE,borealIce);
-            c.workingData.setBool(BLUE_FROST,assignments[VanillaBossMaps.FROSTGIGAS]==SomVanillaValues.BOSSID_BLUEDRAGON);
+            byte frost=assignments[VanillaBossMaps.FROSTGIGAS];
+            c.workingData.setInt("AcceptedDirectFrostDragon",frost);
+            c.workingData.setBool(BLUE_FROST,frost==0x73||frost==0x75||frost==0x77);
             bool spikey=assignments[VanillaBossMaps.TONPOLE]==SomVanillaValues.BOSSID_SPIKEY;
             if(spikey && assignments.Values.Count(b=>b==SomVanillaValues.BOSSID_SPIKEY)!=1)
                 throw new InvalidOperationException("Direct Undine Spikey requires exclusive global landing coordinates.");
@@ -125,18 +128,18 @@ namespace SoMRandomizer.processing.common
     public static readonly int[] IceAxeY={0x1CE39E,0x1CE3DA,0x1CE3DE,0x1CE3BA,0x1CE3BE,0x1CE3C2,0x1CE3C6,0x1CE3CA,0x1CE3CE,0x2E558,0x2E57E};
  static readonly DirectBossSpawn[] IceAxe={new DirectBossSpawn(11,15),new DirectBossSpawn(8,15),new DirectBossSpawn(15,15),new DirectBossSpawn(8,14),new DirectBossSpawn(15,14),new DirectBossSpawn(9,16),new DirectBossSpawn(14,16),new DirectBossSpawn(10,18),new DirectBossSpawn(13,18),new DirectBossSpawn(8,15),new DirectBossSpawn(15,15)};
  static void ApplyIceSingle(byte[] original,byte[] r,RandoContext c){
-  byte boss=(byte)IceSingle(c);Require(boss==0x75||boss==0x76||boss==0x6B,"Unknown accepted Ice recipe.");
+  byte boss=(byte)IceSingle(c);bool dragon=boss==0x73||boss==0x75||boss==0x77;bool bg2=dragon||boss==0x79||boss==0x6E;Require(bg2||boss==0x76||boss==0x6B,"Unknown accepted Ice recipe.");
   BossArenaGeometry.RequireNativeBoundaries(c.originalRom,r,361,362,false);Require(!c.generatedMaps.ContainsKey(361)&&!c.replacementDoors.ContainsKey(0x2C2),"Ice arena redirected.");
   var objects=VanillaMapUtil.getObjects(r,361);var target=objects[0];Require(target.getSpecies()==0x71&&target.getEvent()==0x66A,"Native Ice control contract changed.");
   Require(objects.Skip(1).All(a=>a.getEventVisFlag()==0&&a.getEventVisMinimum()==15),"Extra Ice actors not hidden.");
   var floor=new DirectBossFloor(r,361,new Dictionary<byte,byte>(),4);
-  var points=boss==0x75?new[]{new DirectBossSpawn(11,14)}:boss==0x6B?NativeArenaLandings.Targets(361,boss):IceAxe;
-  foreach(var p in points)floor.RequirePocket(p.X,p.Y,boss==0x75?2:1,0,255);floor.RequireConnected(11,19,points,0,255);
+  var points=bg2?new[]{new DirectBossSpawn(11,14)}:boss==0x6B?NativeArenaLandings.Targets(361,boss):IceAxe;
+  foreach(var p in points)floor.RequirePocket(p.X,p.Y,bg2?2:1,0,255);floor.RequireConnected(11,19,points,0,255);
   if(boss==0x76){
    foreach(var from in points)foreach(var to in points)for(int i=0;i<=128;i++){double x=from.X+(to.X-from.X)*i/128.0,y=from.Y+(to.Y-from.Y)*i/128.0;foreach(int xx in new[]{(int)Math.Floor(x),(int)Math.Ceiling(x)})foreach(int yy in new[]{(int)Math.Floor(y),(int)Math.Ceiling(y)})floor.RequirePocket(xx,yy,0,0,255);}
    foreach(int at in IceAxeX.Concat(IceAxeY))Require(r.Skip(at).Take(2).SequenceEqual(c.originalRom.Skip(at).Take(2)),"Axe coordinate owner conflict.");
    for(int i=0;i<IceAxe.Length;i++){Word(r,IceAxeX[i],IceAxe[i].X*16);Word(r,IceAxeY[i],IceAxe[i].Y*16);}
-  }else if(boss==0x75){int at=VanillaMapUtil.getObjectOffset(r,361);r[at+4]=(byte)((r[at+4]&0xC0)|0x2E);r[at+5]=0;}
+  }else if(bg2){int at=VanillaMapUtil.getObjectOffset(r,361);r[at+4]=(byte)((r[at+4]&0xC0)|0x2E);r[at+5]=0;}
   var source=VanillaBossMaps.BY_VANILLA_BOSS_ID[boss];var actor=VanillaMapUtil.getObjects(c.originalRom,source.originalMapNum)[source.originalObjNum];
   Require(actor.getSpecies()==boss&&actor.getSpawnPriority(),"Native source actor mismatch.");actor.setXpos(points[0].X);actor.setYpos(points[0].Y);actor.setEvent(target.getEvent());actor.setEventVisFlag(target.getEventVisFlag());actor.setEventVisMinimum(target.getEventVisMinimum());actor.setEventVisMaximum(target.getEventVisMaximum());actor.setLayer2Collision(target.getLayer2Collision());VanillaMapUtil.putObject(r,actor,361,0);
  }
@@ -237,8 +240,9 @@ namespace SoMRandomizer.processing.common
             floor.RequirePocket(10,14,2,0,255);floor.RequireConnected(10,20,new[]{new DirectBossSpawn(10,14)},0,255);
             int at=VanillaMapUtil.getObjectOffset(output,map);
             Require((output[at+4]&63)==0x20 && output[at+5]==2,"Frost display profile is already owned.");
-            var actor=VanillaMapUtil.getObjects(original,232).Single();
-            Require(actor.getSpecies()==0x77,"Native Blue Dragon actor changed.");
+            byte boss=FrostDragon(c);var source=VanillaBossMaps.BY_VANILLA_BOSS_ID[boss];
+            var actor=VanillaMapUtil.getObjects(original,source.originalMapNum)[source.originalObjNum];
+            Require(actor.getSpecies()==boss,"Native dragon actor changed.");
             actor.setXpos(10);actor.setYpos(14);CopyDestination(actor,target);actor.setLayer2Collision(target.getLayer2Collision());
             // Exact manually accepted Round1 recipe. No shared AI operands,
             // sprite data, new arena allocation or RNG. Background caveat retained.

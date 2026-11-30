@@ -1,0 +1,136 @@
+{
+  "policy": "Risk-based same-destination and accepted component equivalence plus actual native gameplay evidence; no new manual Stage A/B pass claimed.",
+  "production": [
+    {
+      "map": 364,
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Blue Dragon/Frost actor, native render state and 25-cell combat floor",
+      "runtime": "Runtime0.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 364,
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Blue Dragon/Frost actor, native render state and 25-cell combat floor",
+      "runtime": "Runtime1.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 361,
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Red Dragon/Ice Palace actor, renderer and destination lifecycle",
+      "runtime": "Runtime1.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 361,
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Red Dragon/Ice Palace actor, renderer and destination lifecycle",
+      "runtime": "Runtime0.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 377,
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Metal Mantis scene compositor; accepted native Lich source resources/controller and scoped backdrop-fade correction",
+      "runtime": "Runtime1.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 377,
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Metal Mantis scene compositor; accepted Watermelon native controller/resources in native Doom/Lime/Dread",
+      "runtime": "Runtime0.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 364,
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Frost scene compositor and Blue Dragon combat pocket; accepted native Lich resources/controller/backdrop fade",
+      "runtime": "Runtime2.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 361,
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Ice BG2 profile and combat pocket; accepted native Lich resources/controller/backdrop fade",
+      "runtime": "Runtime3.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 361,
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Ice BG2 profile and combat pocket; accepted native Watermelon controller/resources",
+      "runtime": "Runtime2.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    }
+  ],
+  "verification": [
+    "NativeBg2Admissions.Tests.ps1: unchanged species init/C2 AI/hitboxes, native CHR and canvas ownership, exact composed pixels and collision records, 25 natural attack-approach cells per encounter, identical destination event and door bytes, reward/clear/reentry/reload/defeat and autosave guard equivalence",
+    "All nine: headless Mesen natural weapon contact, native AI, native completion/return/rewards, authentic Ice-to-Frost shared progression order and real reset/Continue",
+    "Native Lich palettes: exact original 54-tick progression with more than 15 intermediate values, scoped color-math/backdrop correction and restored render state; actual Mesen fade sampled for Metal, Frost and Ice",
+    "Four simultaneous Lich destinations use one scoped dispatcher; mixed dragons/Lich/Watermelon, native trios, segmented boss, tiger and repeated crystal contexts construct deterministically"
+  ],
+  "preserved": [
+    "Original destination geometry and event ownership",
+    "Native damage, attacks and AI",
+    "Existing singleton rules and unique candidate weights",
+    "Accepted Jehk perch",
+    "All eight authentic-arena prototypes remain disabled"
+  ],
+  "manualBossRecordsChanged": false
+}

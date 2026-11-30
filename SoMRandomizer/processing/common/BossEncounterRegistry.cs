@@ -81,11 +81,13 @@ namespace SoMRandomizer.processing.common
                 || slot == VanillaBossMaps.KILROY)
                 return pool.Concat(new[] { BOSSID_VAMPIRE, BOSSID_BUFFY }).Distinct().ToArray();
             if(slot==VanillaBossMaps.METALMANTIS)
-                return pool.Concat(new[]{BOSSID_DOOMSWALL,BOSSID_REDDRAGON,BOSSID_BLUEDRAGON}).Distinct().ToArray();
+                return pool.Concat(new[]{BOSSID_DOOMSWALL,BOSSID_REDDRAGON,BOSSID_BLUEDRAGON,BOSSID_DARKLICH,BOSSID_WATERMELON}).Distinct().ToArray();
+            if(slot==VanillaBossMaps.FROSTGIGAS)
+                return pool.Concat(new byte[]{0x73,0x75,0x79}).Distinct().ToArray();
             if(slot==VanillaBossMaps.DREADSLIME)
                 return pool.Concat(new[]{BOSSID_WALLFACE}).Distinct().ToArray();
             if(slot==VanillaBossMaps.TRIPLE_TONPOLE)
-                return pool.Concat(new[]{DoppelgangerBossArenaRedirect.BOSS_ID}).Distinct().ToArray();
+                return pool.Concat(new[]{DoppelgangerBossArenaRedirect.BOSS_ID,(byte)0x73,(byte)0x77,(byte)0x79,(byte)0x6E}).Distinct().ToArray();
             return pool;
         }
 
