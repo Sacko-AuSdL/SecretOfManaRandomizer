@@ -69,6 +69,7 @@ namespace SoMRandomizer.processing.common
         public static byte[] GetRandomPool(Slot slot)
         {
             var pool = DoppelgangerBossArenaRedirect.getOpenWorldRandomPool(slot);
+            pool = pool.Concat(AcceptedBlueSpikePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             // These native layer-1 rooms use the ordinary single-actor death
             // callback. Vampire/Buffy share controller 4 and resource 15; their
@@ -112,7 +113,8 @@ namespace SoMRandomizer.processing.common
             context.bossEncounters = new BossEncounterRegistry(Destinations().Select(slot =>
                 Describe(originalRom, slot, assignments == null ? slot.getOriginalBossId(originalRom) : assignments[slot], context)));
             BossEntryDelay.Prepare(context,context.bossEncounters.Bindings.Where(b=>b.SelectedEncounter==0x81
-                || b.DestinationMap==361&&b.SelectedEncounter!=0x80).Select(b=>b.PhysicalMap));
+                || b.DestinationMap==361&&b.SelectedEncounter!=0x80
+                || AcceptedBlueSpikePlacements.Supports(b.DestinationMap,b.SelectedEncounter)).Select(b=>b.PhysicalMap));
         }
 
         private static BossEncounterBinding Describe(byte[] originalRom, Slot slot, byte boss, RandoContext context = null)

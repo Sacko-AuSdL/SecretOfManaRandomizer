@@ -17,7 +17,7 @@ public static class AcceptedNativeAdmissionChecks
         bool undine=BossEncounterRegistry.GetRandomPool(VanillaBossMaps.TONPOLE).Contains((byte)0x59);
         int hydras=new[]{100,317,237,231,166,232,246,377}.Count(map=>BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==map)).Contains((byte)0x6D));
         int worm=BossEncounterRegistry.GetRandomPool(VanillaBossMaps.DOPPELGANGERS).Contains((byte)0x7B)?1:0;
-        Check(count==1126+(undine?1:0)+hydras+worm+(NativeReptilePlacements.Admits(377,0x5C)?1:0)+(DoppelgangerEncounterExpansion.JehkBosses.Contains((byte)0x6D)?1:0)+(DoppelgangerEncounterExpansion.JehkBosses.Contains((byte)0x68)?1:0)+NativeAdditionalBurrowPlacements.Candidates(277).Length+NativeAdditionalBurrowPlacements.Candidates(361).Length,"Unexpected production admission delta");
+        Check(count==1126+(undine?1:0)+hydras+worm+(NativeReptilePlacements.Admits(377,0x5C)?1:0)+(DoppelgangerEncounterExpansion.JehkBosses.Contains((byte)0x6D)?1:0)+(DoppelgangerEncounterExpansion.JehkBosses.Contains((byte)0x68)?1:0)+NativeAdditionalBurrowPlacements.Candidates(277).Length+NativeAdditionalBurrowPlacements.Candidates(361).Length+2,"Unexpected production admission delta");
         foreach(var p in new[]{new[]{317,0x58},new[]{237,0x75},new[]{340,0x58},new[]{340,0x61},new[]{340,0x75},new[]{226,0x58},new[]{226,0x73},new[]{226,0x75}})
             Check(!BossEncounterRegistry.GetRandomPool(slots.Single(s=>s.originalMapNum==p[0])).Contains((byte)p[1]),"Authentic prototype publicly enabled");
         return "PASS production Random "+count+" allowed / "+(1444-count)+" blocked; accepted direct additions occur once; all eight authentic imports remain gated.";
