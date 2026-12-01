@@ -54,7 +54,7 @@ namespace SoMRandomizer.processing.common
                 VanillaMapUtil.putObject(rom, actor, map, 0);
             }
         }
-        static void RequireScene(byte[] original, byte[] rom, RandoContext c, int map)
+        internal static void RequireScene(byte[] original, byte[] rom, RandoContext c, int map)
         {
             // Registered native trio allocations shift the object prefix. They
             // do not replace this room or change its piece/trigger ownership.

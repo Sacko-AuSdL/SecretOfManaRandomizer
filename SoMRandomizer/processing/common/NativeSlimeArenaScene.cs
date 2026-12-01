@@ -15,11 +15,12 @@ public sealed class NativeSlimeArenaScene
     public int Map,Width,Height,GlyphCount,TileCount,PaletteCount,Hook,Start,End;
     public byte[] Bg,Fg,Ids,Definitions,Collisions,ForegroundCollisions,Graphics,Palettes;
     public ushort[] Pixels;
+    public ushort Backdrop;
     static void Check(bool b,string why){if(!b)throw new Exception(why);}
     static ushort Word(byte[] r,int at){return (ushort)(r[at]|r[at+1]<<8);}
     static void Put(byte[] r,int at,int v){r[at]=(byte)v;r[at+1]=(byte)(v>>8);}
-    static int WidthFor(byte[] r,int map){return map==364?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
-    static int HeightFor(byte[] r,int map){return map==364?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
+    static int WidthFor(byte[] r,int map){return (map==364||map==100)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
+    static int HeightFor(byte[] r,int map){return (map==364||map==100)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
     public static byte[] Layer(byte[] r,int map,bool foreground,int flag34){
         int w=WidthFor(r,map),h=HeightFor(r,map);var result=new byte[w*h];
         var refs=VanillaMapUtil.getMapPieceReference(r,map);
@@ -35,11 +36,12 @@ public sealed class NativeSlimeArenaScene
     static byte[] Encode(byte[] indices){var b=new byte[32];for(int y=0;y<8;y++)for(int x=0;x<8;x++)for(int bit=0;bit<4;bit++)b[y*2+bit/2*16+bit%2]|=(byte)(((indices[y*8+x]>>bit)&1)<<(7-x));return b;}
     public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3)
     {
-        Check(map==377||map==488||map==489||map==364,"Unknown native scene.");
+        Check(map==377||map==488||map==489||map==364||map==100,"Unknown native scene.");
         var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map)};
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];
-        if(map==377||map==364){
+        if(map==377||map==364||map==100){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
+            if(map==100)s.Backdrop=Word(r,0x80107+r[header+5]*9); // Native C2AA88 display-record backdrop.
             int bgHalf=(r[header+2]&0x40)!=0?192:0,fgHalf=(r[header+2]&0x80)!=0?192:0;
             byte[] v=DecodeNativeBackground(r,map);
             var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(r,tileset));
@@ -50,7 +52,11 @@ public sealed class NativeSlimeArenaScene
                 Check(s.Bg[cell]<192&&s.Fg[cell]<192,"Event-coded tiles require a separate adapter.");
                 ushort a=tiles.Tiles[bgHalf+s.Bg[cell]].Tiles[part].ToBinary(),b=tiles.Tiles[fgHalf+s.Fg[cell]].Tiles[part].ToBinary();
                 int ac=Pixel(v,a,x%8,y%8),bc=Pixel(v,b,x%8,y%8);
-                s.Pixels[y*s.Width*16+x]=bc!=0?colors[((b>>10)&7)*16+bc]:ac!=0?colors[((a>>10)&7)*16+ac]:(ushort)0;
+                // Mode1 orders BG1 above BG2 at equal priority. The roof's
+                // distant landscape is low BG2 behind its opaque low BG1 floor;
+                // treating every nonzero BG2 pixel as foreground replaces the roof.
+                bool foreground=bc!=0&&(map!=100||ac==0||((b&0x2000)!=0&&(a&0x2000)==0));
+                s.Pixels[y*s.Width*16+x]=foreground?colors[((b>>10)&7)*16+bc]:ac!=0?colors[((a>>10)&7)*16+ac]:s.Backdrop;
             }
         }else        {
             // Native crystal helper animation173 starts with DB:FE78, 18
@@ -110,10 +116,10 @@ public sealed class NativeSlimeArenaScene
     void Pack(byte[] original,NativeSlimeArenaScene other=null)
     {
         var scenes=other==null?new[]{this}:new[]{this,other};
-        int width=Width*16;var sets=new Dictionary<string,HashSet<ushort>>();
+        int width=Width*16;ushort transparent=Map==100?Backdrop:(ushort)0;var sets=new Dictionary<string,HashSet<ushort>>();
         foreach(var scene in scenes)
         for(int y=0;y<Height*2;y++)for(int x=0;x<Width*2;x++){
-            var set=new HashSet<ushort>{0};for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)set.Add(scene.Pixels[(y*8+yy)*width+x*8+xx]);sets[Key(set)]=set;
+            var set=new HashSet<ushort>{transparent};for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)set.Add(scene.Pixels[(y*8+yy)*width+x*8+xx]);sets[Key(set)]=set;
         }
         var banks=new List<HashSet<ushort>>();
         foreach(var item in sets.OrderByDescending(p=>p.Value.Count).ThenBy(p=>p.Key,StringComparer.Ordinal)){
@@ -121,8 +127,11 @@ public sealed class NativeSlimeArenaScene
             var fit=banks.Select((b,i)=>new{Count=b.Union(item.Value).Count(),I=i}).Where(p=>p.Count<=16).OrderBy(p=>p.Count).ThenBy(p=>p.I).FirstOrDefault();
             if(fit==null)banks.Add(new HashSet<ushort>(item.Value));else banks[fit.I].UnionWith(item.Value);
         }
-        Check(banks.Count<=4,"Exact composition exceeds available BG palette banks2-5; no quantization allowed.");PaletteCount=banks.Count;
-        var colors=banks.Select(b=>new ushort[]{0}.Concat(b.Where(c=>c!=0).OrderBy(c=>c)).ToArray()).ToArray();Palettes=new byte[banks.Count*32];
+        // Roof dragons use BG7, unlike the wall renderer's BG6 ownership.
+        // Their gated roof scene may therefore use BG2-6; all accepted wall/
+        // crystal scenes retain their existing four-bank allocation.
+        Check(banks.Count<=(Map==100?5:4),"Exact composition exceeds owned BG palette banks; no quantization allowed.");PaletteCount=banks.Count;
+        var colors=banks.Select(b=>new ushort[]{transparent}.Concat(b.Where(c=>c!=transparent).OrderBy(c=>c)).ToArray()).ToArray();Palettes=new byte[banks.Count*32];
         for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
         var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();
         foreach(var scene in scenes){
@@ -156,7 +165,7 @@ public sealed class NativeSlimeArenaScene
     {
         for(int y=0;y<Height*16;y++)for(int x=0;x<Width*16;x++){
             int id=Ids[y/16*128+x/16],part=y%16/8*2+x%16/8;ushort word=Word(Definitions,id*8+part*2);
-            int color=Index(Graphics,word&1023,x%8,y%8);ushort actual=color==0?(ushort)0:Word(Palettes,(((word>>10)&7)-2)*32+color*2);
+            int color=Index(Graphics,word&1023,x%8,y%8);ushort actual=color==0?Backdrop:Word(Palettes,(((word>>10)&7)-2)*32+color*2);
             Check(actual==Pixels[y*Width*16+x],"Static composition lost a native pixel/color.");
         }
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){

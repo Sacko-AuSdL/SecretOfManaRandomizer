@@ -117,6 +117,45 @@
       "runtime": "Runtime2.json",
       "naturalWeaponDamage": true,
       "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 100,
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "manual representative acceptance",
+      "manualAcceptance": "passed",
+      "reference": "Snow Dragon/Mech Rider II Fix2 SHA256 6ADCAEB1051E58B578489635FFDF4D180A64D622E84C6EA182C03B893EDAD49B; shared native Mode1 atlas, backdrop/opaque-black handling, anchor12,19, CHR/canvas/native event ownership",
+      "runtime": "roof-compositor-fix2-20261201/SnowNative.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 100,
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Snow Dragon/Mech Rider II Fix2 SHA256 6ADCAEB1051E58B578489635FFDF4D180A64D622E84C6EA182C03B893EDAD49B; shared native Mode1 atlas, backdrop/opaque-black handling, anchor12,19, CHR/canvas/native event ownership",
+      "runtime": "roof-compositor-fix2-20261201/Red.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 100,
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Snow Dragon/Mech Rider II Fix2 SHA256 6ADCAEB1051E58B578489635FFDF4D180A64D622E84C6EA182C03B893EDAD49B; shared native Mode1 atlas, backdrop/opaque-black handling, anchor12,19, CHR/canvas/native event ownership",
+      "runtime": "roof-compositor-fix2-20261201/Blue.json",
+      "naturalWeaponDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
     }
   ],
   "verification": [
