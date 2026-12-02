@@ -170,6 +170,20 @@
       "naturalWeaponDamage": true,
       "naturalIncomingDamage": true,
       "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 364,
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Blue Dragon/Dark Lich native Frost BG2/display policy and anchor10,14; accepted Watermelon resources10/9. Reconstructs native initial common CHR upload; recorded Mesen Mode1 source-pixel reference matches after replaying recorded initial DMA. Static fog image retained; unused native fog tile DMA retired only for this boss to protect BG2 body. Original Frost and accepted other placements unchanged.",
+      "runtime": "native-bg2-expansion-20261201/PlayableFrost.json",
+      "naturalWeaponDamage": true,
+      "naturalIncomingDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
     }
   ],
   "verification": [

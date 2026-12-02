@@ -14,7 +14,7 @@ public static class NativeSlimeArenaRendering
 
     const string Plan="NativeSlimeArenaManualMask";
     public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(Plan)&&(c.workingData.getInt(Plan)&(map==489?1:map==488?2:map==377?4:map==364?8:map==100?16:0))!=0;}
-    public static bool Supports(int map,byte boss){return map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E):map==489?new byte[]{0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
+    public static bool Supports(int map,byte boss){return map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E):map==489?new byte[]{0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79||boss==0x6E:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
     public static bool IsManualPrototype(RandoContext c,int map,byte boss){return !Supports(map,boss)&&c!=null&&(map==488||map==489)&&(boss==0x5E||boss==0x74||boss==0x7D||boss==0x81||boss==0x79)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
     public static byte Species(RandoContext c,int map){return (byte)c.workingData.getInt("NativeSlimeSpecies"+map);}
     static IEnumerable<int> Maps(RandoContext c){return new[]{100,364,377,488,489}.Where(m=>Has(c,m));}
@@ -55,7 +55,7 @@ public static class NativeSlimeArenaRendering
             }
             var source=VanillaBossMaps.BY_VANILLA_BOSS_ID[Species(c,map)];
             var actor=VanillaMapUtil.getObjects(original,source.originalMapNum)[source.originalObjNum];
-            actor.setXpos((byte)(map==100?12:map==364?10:map==377?15:12));actor.setYpos((byte)(map==100?19:map==364?(Species(c,map)==0x79?14:12):map==377?(IsWall(c,map)?13:15):IsWall(c,map)?8:12));actor.setEvent(target.getEvent());
+            actor.setXpos((byte)(map==100?12:map==364?10:map==377?15:12));actor.setYpos((byte)(map==100?19:map==364?((Species(c,map)==0x79||Species(c,map)==0x6E)?14:12):map==377?(IsWall(c,map)?13:15):IsWall(c,map)?8:12));actor.setEvent(target.getEvent());
             if(NativeArenaLandings.Supports(map,Species(c,map))){var p=NativeArenaLandings.Targets(map,Species(c,map))[0];actor.setXpos(p.X);actor.setYpos(p.Y);}
             actor.setEventVisFlag(target.getEventVisFlag());actor.setEventVisMinimum(target.getEventVisMinimum());actor.setEventVisMaximum(target.getEventVisMaximum());actor.setLayer2Collision(target.getLayer2Collision());
             VanillaMapUtil.putObject(output,actor,map,0);int at=VanillaMapUtil.getObjectOffset(output,map);output[at+3]&=7;output[at+5]=0;if(map==377||IsWall(c,map)||IsBg2Boss(Species(c,map)))output[at+4]=(byte)((output[at+4]&0xC0)|0x2E);
@@ -63,6 +63,9 @@ public static class NativeSlimeArenaRendering
             // existing singleton owns this operand; Doom's moving AI is separate.
             if(map==488&&Species(c,map)==0x58){output[0x27DF5]=0x70;output[0x27DF6]=1;}
         }
+        // The accepted BG2 display replaces native fog; retire its unused
+        // tile DMA only for Watermelon so it cannot overwrite the body CHR.
+        if(Has(c,364)&&Species(c,364)==0x6E)output[VanillaMapUtil.getObjectOffset(output,364)]&=0x7F;
         var scenes=InstallSlimes(output,c);
         AcceptedWallVisuals.Install(output,c,scenes);
         if(Has(c,377)&&Species(c,377)==0x61)MetalMantisWall.Install(output,c);
@@ -158,7 +161,7 @@ public static class NativeSlimeArenaRendering
     // Selection pools remain unchanged; this replaces the former donor binding.
     static Dictionary<int,NativeSlimeArenaScene> InstallSlimes(byte[] r,RandoContext context){
         Start=context.workingOffset;var scenes=new Dictionary<int,NativeSlimeArenaScene>();
-        foreach(int map in Maps(context)){var s=NativeSlimeArenaScene.Create(context.originalRom,map);s.ValidatePixels(context.originalRom);scenes.Add(map,s);}
+        foreach(int map in Maps(context)){var s=NativeSlimeArenaScene.Create(context.originalRom,map,3,map==364&&Species(context,map)==0x6E);s.ValidatePixels(context.originalRom);scenes.Add(map,s);}
         NativeSlimeArenaScene open=null;if(scenes.ContainsKey(377)){open=NativeSlimeArenaScene.Create(context.originalRom,377,4);scenes[377].ShareAtlas(context.originalRom,open);scenes[377].ValidatePixels(context.originalRom);open.ValidatePixels(context.originalRom);}
         var c=new Code();Save(c);
         foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);if(p.Key==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0x90,"metalOpen");}
@@ -171,7 +174,7 @@ public static class NativeSlimeArenaRendering
         c.Mark("done");Restore(c);c.L(0x22,0x01E0D7);c.E(0x6B);
         UploadHook=InstallHook(r,context,0xBC27,new byte[]{0x22,0xD7,0xE0,1},c.Finish());
         c=new Code();Save(c);
-        foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(map==100){c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==364&&Species(context,map)==0x79){c.L(0xAF,0x7ECF26);c.E(0x29,15,0,0xC9,4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
+        foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(map==100){c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==364&&IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF26);c.E(0x29,15,0,0xC9,4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
         c.Mark("done");Restore(c);c.E(0x9C,4,0x1D,0xE2,0x30,0x6B);
         byte[] displaced={0x9C,4,0x1D,0xE2,0x30};
         if(r[0xBC45]==0x22 && context.workingData.hasSetting("Mode7NeutralRewardStageCreated") && context.workingData.getBool("Mode7NeutralRewardStageCreated")){

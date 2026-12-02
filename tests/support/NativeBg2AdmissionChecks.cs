@@ -19,7 +19,7 @@ public static class NativeBg2AdmissionChecks
   var cap=Load(r,map);var m=cap.Cpu;var rc=Load(control,map);var bg=cap.Vram.Take(0x4000).ToArray();var ids=m.Memory.Skip(0x7F0000).Take(0x1000).ToArray();var collisions=m.Memory.Skip(0x7FB800).Take(0x1000).ToArray();
   int header=VanillaMapUtil.getObjectOffset(r,map);Check((r[header+4]&63)==0x2E&&r[header+5]==0,"Accepted native BG2 scroll/display missing");
   bool composed=NativeSlimeArenaRendering.Has(c,map);
-  if(composed){var scene=NativeSlimeArenaScene.Create(o,map);scene.ValidatePixels(o);Check(scene.PaletteCount<=4&&scene.Graphics.Length<=0x4000,"BG2 scene capacity exceeded");}
+  if(composed){var scene=NativeSlimeArenaScene.Create(o,map,3,map==364&&boss==0x6E);scene.ValidatePixels(o);if(map==364&&boss==0x6E)Check(cap.Vram.Take(scene.Graphics.Length).SequenceEqual(scene.Graphics),"Native packed atlas upload differs");Check(scene.PaletteCount<=4&&scene.Graphics.Length<=0x4000,"BG2 scene capacity exceeded");}
   else Check(cap.Vram.SequenceEqual(rc.Vram),"Accepted same-destination native scenery differs");
   for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)Check(Walk(m,a.getXpos()+x,a.getYpos()+y)&&Walk(rc.Cpu,a.getXpos()+x,a.getYpos()+y),"Native 25-cell combat approach inaccessible");
   int init=0x10000+(o[0x20046+boss*2]|o[0x20047+boss*2]<<8);Check(r.Skip(init).Take(16).SequenceEqual(o.Skip(init).Take(16)),"Native species initializer changed");

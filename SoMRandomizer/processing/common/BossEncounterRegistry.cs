@@ -85,7 +85,7 @@ namespace SoMRandomizer.processing.common
             if(slot==VanillaBossMaps.METALMANTIS)
                 return pool.Concat(new[]{BOSSID_DOOMSWALL,BOSSID_REDDRAGON,BOSSID_BLUEDRAGON,BOSSID_DARKLICH,BOSSID_WATERMELON}).Distinct().ToArray();
             if(slot==VanillaBossMaps.FROSTGIGAS)
-                return pool.Concat(new byte[]{0x73,0x75,0x79}).Distinct().ToArray();
+                return pool.Concat(new byte[]{0x73,0x75,0x79,0x6E}).Distinct().ToArray();
             if(slot==VanillaBossMaps.DREADSLIME)
                 return pool.Concat(new[]{BOSSID_WALLFACE}).Distinct().ToArray();
             if(slot==VanillaBossMaps.TRIPLE_TONPOLE)
