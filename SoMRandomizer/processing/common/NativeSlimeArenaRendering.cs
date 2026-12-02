@@ -13,17 +13,19 @@ public static class NativeSlimeArenaRendering
     public static int OwnerFlag,CompletedValue;
 
     const string Plan="NativeSlimeArenaManualMask";
-    public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(Plan)&&(c.workingData.getInt(Plan)&(map==489?1:map==488?2:map==377?4:map==364?8:map==100?16:0))!=0;}
-    public static bool Supports(int map,byte boss){return map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E):map==489?new byte[]{0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79||boss==0x6E:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
-    public static bool IsManualPrototype(RandoContext c,int map,byte boss){return !Supports(map,boss)&&c!=null&&(map==488||map==489)&&(boss==0x5E||boss==0x74||boss==0x7D||boss==0x81||boss==0x79)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
+    public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(Plan)&&(c.workingData.getInt(Plan)&(map==489?1:map==488?2:map==377?4:map==364?8:map==100?16:map==237?32:map==244?64:0))!=0;}
+    public static bool Supports(int map,byte boss){return (map==237||map==244)?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E):map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E):map==489?new byte[]{0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79||boss==0x6E:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
+    public static bool IsManualPrototype(RandoContext c,int map,byte boss){return !Supports(map,boss)&&c!=null&&((map==237||map==244)&&(boss==0x73||boss==0x75||boss==0x77||boss==0x6E)&&(c.nativeSlimeArenaManualMask&(map==237?32:64))!=0 || map==100&&boss==0x6E&&(c.nativeSlimeArenaManualMask&16)!=0 || map==364&&boss==0x6E&&(c.nativeSlimeArenaManualMask&8)!=0) || !Supports(map,boss)&&c!=null&&(map==488||map==489)&&(boss==0x5E||boss==0x74||boss==0x7D||boss==0x81||boss==0x79)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
     public static byte Species(RandoContext c,int map){return (byte)c.workingData.getInt("NativeSlimeSpecies"+map);}
-    static IEnumerable<int> Maps(RandoContext c){return new[]{100,364,377,488,489}.Where(m=>Has(c,m));}
+    static IEnumerable<int> Maps(RandoContext c){return new[]{100,237,244,364,377,488,489}.Where(m=>Has(c,m));}
     internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
         int mask=((Supports(489,assignments[VanillaBossMaps.LIMESLIME])||IsManualPrototype(c,489,assignments[VanillaBossMaps.LIMESLIME]))?1:0)
             |((Supports(488,assignments[VanillaBossMaps.DREADSLIME])||IsManualPrototype(c,488,assignments[VanillaBossMaps.DREADSLIME]))?2:0)
             |(Supports(377,assignments[VanillaBossMaps.METALMANTIS])?4:0)
-            |(Supports(364,assignments[VanillaBossMaps.FROSTGIGAS])?8:0)
-            |(Supports(100,assignments[VanillaBossMaps.MECHRIDER2])?16:0);
+            |((Supports(364,assignments[VanillaBossMaps.FROSTGIGAS])||IsManualPrototype(c,364,assignments[VanillaBossMaps.FROSTGIGAS]))?8:0)
+            |((Supports(100,assignments[VanillaBossMaps.MECHRIDER2])||IsManualPrototype(c,100,assignments[VanillaBossMaps.MECHRIDER2]))?16:0)
+            |((Supports(237,assignments[VanillaBossMaps.MECHRIDER3])||IsManualPrototype(c,237,assignments[VanillaBossMaps.MECHRIDER3]))?32:0)
+            |((Supports(244,assignments[VanillaBossMaps.BUFFY])||IsManualPrototype(c,244,assignments[VanillaBossMaps.BUFFY]))?64:0);
         foreach(byte burrow in new byte[]{0x59,0x68})if((assignments[VanillaBossMaps.DREADSLIME]==burrow||assignments[VanillaBossMaps.LIMESLIME]==burrow)&&assignments.Values.Count(b=>b==burrow)!=1)throw new InvalidOperationException("Native burrow operands require the existing singleton owner.");
         if(assignments[VanillaBossMaps.DREADSLIME]==0x58&&assignments.Values.Count(b=>b==0x58)!=1)throw new InvalidOperationException("Native Dread Wall Face requires the existing singleton threshold owner.");
         if((c.nativeSlimeArenaManualMask&~mask)!=0)throw new InvalidOperationException("Native slime diagnostic mask does not match accepted assignments.");
@@ -31,7 +33,7 @@ public static class NativeSlimeArenaRendering
         NativeArenaLandings.RequireExclusive(assignments);
         c.workingData.setInt(Plan,mask);
         foreach(int map in Maps(c)){
-            var slot=map==100?VanillaBossMaps.MECHRIDER2:map==364?VanillaBossMaps.FROSTGIGAS:map==377?VanillaBossMaps.METALMANTIS:map==489?VanillaBossMaps.LIMESLIME:VanillaBossMaps.DREADSLIME;
+            var slot=map==237?VanillaBossMaps.MECHRIDER3:map==244?VanillaBossMaps.BUFFY:map==100?VanillaBossMaps.MECHRIDER2:map==364?VanillaBossMaps.FROSTGIGAS:map==377?VanillaBossMaps.METALMANTIS:map==489?VanillaBossMaps.LIMESLIME:VanillaBossMaps.DREADSLIME;
             c.workingData.setInt("NativeSlimeSpecies"+map,assignments[slot]);
         }
         if(Has(c,489))c.workingData.setInt(LimeSlimeBossArenaRedirect.PROPERTY_FOREIGN_IN_SHADE_SLOT,1);
@@ -40,14 +42,14 @@ public static class NativeSlimeArenaRendering
     internal static void Apply(byte[] original,byte[] output,RandoContext c){
         if(!Maps(c).Any()){NativeSlimeBurrowPlacements.Apply(output,c);NativeArenaLandings.Apply(output,c);if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});return;}
         foreach(int map in Maps(c)){
-            if(map==100)NativeAdditionalBurrowPlacements.RequireScene(original,output,c,map);else BossArenaGeometry.RequireNativeBoundaries(original,output,map,map+1,false);
+            if(map==100||map==237||map==244)NativeAdditionalBurrowPlacements.RequireScene(original,output,c,map);else BossArenaGeometry.RequireNativeBoundaries(original,output,map,map+1,false);
             if(c.generatedMaps.ContainsKey(map))throw new InvalidOperationException("Native slime map already owned.");
-            int door=map==100?0x35D:map==364?0x2CA:map==377?0x345:map==489?0x3A:0x152;
+            int door=map==237?0x3F6:map==244?0x153:map==100?0x35D:map==364?0x2CA:map==377?0x345:map==489?0x3A:0x152;
             if(c.replacementDoors.ContainsKey(door))throw new InvalidOperationException("Native slime entry already redirected.");
             var objects=VanillaMapUtil.getObjects(output,map);
             if(objects.Count!=(map==100?2:1))throw new InvalidOperationException("Native scene object count changed.");
             var target=objects[0];
-            if(target.getSpecies()!=(map==100?0x64:map==364?0x5E:map==377?0x63:map==489?0x6A:0x7C)||target.getEvent()!=(map==100?0x52F:map==364?0x66D:map==377?0x527:map==489?0x544:0x425))throw new InvalidOperationException("Native slime callback contract changed.");
+            if(target.getSpecies()!=(map==237?0x72:map==244?0x78:map==100?0x64:map==364?0x5E:map==377?0x63:map==489?0x6A:0x7C)||target.getEvent()!=(map==237?0x4A4:map==244?0x422:map==100?0x52F:map==364?0x66D:map==377?0x527:map==489?0x544:0x425))throw new InvalidOperationException("Native slime callback contract changed.");
             if(Species(c,map)==0x81 && NativeTrioPlacements.Has(c,map,0x81)){
                 // The accepted scene compositor owns header/cache/VRAM only;
                 // the common trio writer installs the native shadow records afterwards.
@@ -55,7 +57,7 @@ public static class NativeSlimeArenaRendering
             }
             var source=VanillaBossMaps.BY_VANILLA_BOSS_ID[Species(c,map)];
             var actor=VanillaMapUtil.getObjects(original,source.originalMapNum)[source.originalObjNum];
-            actor.setXpos((byte)(map==100?12:map==364?10:map==377?15:12));actor.setYpos((byte)(map==100?19:map==364?((Species(c,map)==0x79||Species(c,map)==0x6E)?14:12):map==377?(IsWall(c,map)?13:15):IsWall(c,map)?8:12));actor.setEvent(target.getEvent());
+            actor.setXpos((byte)(map==237?16:map==244?17:map==100?12:map==364?10:map==377?15:12));actor.setYpos((byte)(map==237?20:map==244?46:map==100?19:map==364?((Species(c,map)==0x79||Species(c,map)==0x6E)?14:12):map==377?(IsWall(c,map)?13:15):IsWall(c,map)?8:12));actor.setEvent(target.getEvent());
             if(NativeArenaLandings.Supports(map,Species(c,map))){var p=NativeArenaLandings.Targets(map,Species(c,map))[0];actor.setXpos(p.X);actor.setYpos(p.Y);}
             actor.setEventVisFlag(target.getEventVisFlag());actor.setEventVisMinimum(target.getEventVisMinimum());actor.setEventVisMaximum(target.getEventVisMaximum());actor.setLayer2Collision(target.getLayer2Collision());
             VanillaMapUtil.putObject(output,actor,map,0);int at=VanillaMapUtil.getObjectOffset(output,map);output[at+3]&=7;output[at+5]=0;if(map==377||IsWall(c,map)||IsBg2Boss(Species(c,map)))output[at+4]=(byte)((output[at+4]&0xC0)|0x2E);
@@ -63,8 +65,8 @@ public static class NativeSlimeArenaRendering
             // existing singleton owns this operand; Doom's moving AI is separate.
             if(map==488&&Species(c,map)==0x58){output[0x27DF5]=0x70;output[0x27DF6]=1;}
         }
-        // The accepted BG2 display replaces native fog; retire its unused
-        // tile DMA only for Watermelon so it cannot overwrite the body CHR.
+        // The Frost Watermelon prototype owns $6C00-$6FFF for its body.
+        // Retire that arena's unrelated fog DMA; keep accepted placements unchanged.
         if(Has(c,364)&&Species(c,364)==0x6E)output[VanillaMapUtil.getObjectOffset(output,364)]&=0x7F;
         var scenes=InstallSlimes(output,c);
         AcceptedWallVisuals.Install(output,c,scenes);
@@ -141,6 +143,17 @@ public static class NativeSlimeArenaRendering
     // Dragon command Display0 owns its native layer setup but must retain the
     // roof's location-owned sky backdrop. Replay the native lookup everywhere
     // else; the following native stores own $27/$0600/$7EDE00 and fade backups.
+    // Native background palette rotation must not rotate the BG7 boss palette.
+    // Background groups are retained in the compiler's five owned banks.
+    static void InstallPaletteCycleOwnership(byte[] r,RandoContext context,bool protect237,bool protect244){
+        var c=new Code();Save(c);c.L(0xAF,0x7E00DC);
+        if(protect237&&protect244){c.E(0xC9,237,0);c.If(0xD0,"check");c.E(0xC9,244,0);c.If(0xF0,"native");}
+        else{c.E(0xC9,protect237?237:244,0);c.If(0xF0,"native");}
+        c.Mark("check");c.L(0xBF,0x7ED204);c.E(0xC9,0xE0,0);c.If(0xF0,"native");
+        Restore(c);c.E(0xC9,1,0xA9,0,0x6B);
+        c.Mark("native");Restore(c);c.E(0xC9,1,0xBD,12,0xD2,0x6B);
+        int at=InstallHook(r,context,0x2BC30,new byte[]{0xC9,1,0xBD,12,0xD2},c.Finish());context.workingData.setInt("NativeScenePaletteCycleHook",at);
+    }
     static void InstallRoofBackdrop(byte[] r,RandoContext context,ushort color){
         int source=Blob(r,context,new byte[]{(byte)color,(byte)(color>>8)});
         var c=new Code();Save(c);c.L(0xAF,0x7E00DC);c.E(0xC9,100,0);c.If(0xF0,"native");c.E(0xE0,0,0);c.If(0xF0,"native");
@@ -154,7 +167,8 @@ public static class NativeSlimeArenaRendering
         if(!r.Skip(0xCB1A).Take(12).SequenceEqual(tail))throw new InvalidOperationException("Native roof refresh-tail conflict.");
         var c=new Code();foreach(byte b in tail)c.E(b);Save(c);c.L(0xAF,0x7E00DC);
         if(Has(context,377)){c.E(0xC9,0x79,1);c.If(0xF0,"roof");c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");c.Mark("roof");}
-        c.E(0xC9,100,0);c.If(0xF0,"done");c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);
+
+        if(Has(context,100)){c.E(0xC9,100,0);c.If(0xF0,"done");c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);}
         c.Mark("done");Restore(c);c.E(0x6B);RefreshHook=Blob(r,context,c.Finish());
         r[0xCB1A]=0x5C;r[0xCB1B]=(byte)RefreshHook;r[0xCB1C]=(byte)(RefreshHook>>8);r[0xCB1D]=(byte)(RefreshHook>>16);
     }
@@ -165,7 +179,9 @@ public static class NativeSlimeArenaRendering
         NativeSlimeArenaScene open=null;if(scenes.ContainsKey(377)){open=NativeSlimeArenaScene.Create(context.originalRom,377,4);scenes[377].ShareAtlas(context.originalRom,open);scenes[377].ValidatePixels(context.originalRom);open.ValidatePixels(context.originalRom);}
         var c=new Code();Save(c);
         foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);if(p.Key==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0x90,"metalOpen");}
+
             Scene(c,r,context,p.Value,false);c.Jump("done");
+
             if(p.Key==377){c.Mark("metalOpen");Scene(c,r,context,open,false);Copy(c,Blob(r,context,open.ForegroundCollisions),0x7FBC00,open.ForegroundCollisions.Length);c.Jump("done");}c.Mark("next"+p.Key);}
         c.Mark("done");Restore(c);c.E(0xA5,0x9C,0x85,0x12,0xA5,0x9D,0x6B);
         CacheHook=InstallHook(r,context,0xD03E,new byte[]{0xA5,0x9C,0x85,0x12,0xA5,0x9D},c.Finish());
@@ -174,7 +190,7 @@ public static class NativeSlimeArenaRendering
         c.Mark("done");Restore(c);c.L(0x22,0x01E0D7);c.E(0x6B);
         UploadHook=InstallHook(r,context,0xBC27,new byte[]{0x22,0xD7,0xE0,1},c.Finish());
         c=new Code();Save(c);
-        foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(map==100){c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==364&&IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF26);c.E(0x29,15,0,0xC9,4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
+        foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(map==100){c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==237||map==244){c.L(0xAF,0x7ECF00+(map==237?0x75:0x4E));c.E(0x29,15,0,0xC9,2,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==364&&IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF26);c.E(0x29,15,0,0xC9,4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
         c.Mark("done");Restore(c);c.E(0x9C,4,0x1D,0xE2,0x30,0x6B);
         byte[] displaced={0x9C,4,0x1D,0xE2,0x30};
         if(r[0xBC45]==0x22 && context.workingData.hasSetting("Mode7NeutralRewardStageCreated") && context.workingData.getBool("Mode7NeutralRewardStageCreated")){
@@ -184,6 +200,7 @@ public static class NativeSlimeArenaRendering
             c.B.RemoveRange(c.B.Count-6,6);c.L(0x22,prior);c.E(0x6B);
         }
         FinishHook=InstallHook(r,context,0xBC45,displaced,c.Finish());if(scenes.ContainsKey(100)){InstallRoofRefresh(r,context);InstallRoofBackdrop(r,context,scenes[100].Backdrop);}else if(scenes.ContainsKey(377))InstallMetalRefresh(r,context);
+        if(scenes.ContainsKey(237)||scenes.ContainsKey(244))InstallPaletteCycleOwnership(r,context,scenes.ContainsKey(237),scenes.ContainsKey(244));
         int[] lichMaps=scenes.Keys.Where(m=>Species(context,m)==0x79).Concat(AcceptedDirectBossPlacements.IceSingle(context)==0x79?new[]{361}:new int[0]).ToArray();
         if(lichMaps.Length!=0)InstallSlimeLichFade(r,context,lichMaps);
         End=context.workingOffset;return scenes;
