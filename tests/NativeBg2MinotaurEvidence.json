@@ -1,0 +1,72 @@
+{
+  "productionCounts": {
+    "allowed": 1175,
+    "blocked": 269
+  },
+  "accepted": [
+    {
+      "map": 347,
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted technical implementations reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted native dragon/Watermelon resources and Mech Rider III spacing16,20. Existing two-state compositor reused. Actual defect was inverted conditional branch, not tile identity loss: original and generated B9 collision records agree. Native flags0/1/2/3, all collision cells, scenery and doors preserved.",
+      "runtime": "native-bg2-accepted-20261202/MinotaurSnowNativeEntry.json",
+      "naturalWeaponDamage": true,
+      "nativeProgressionDoor": "Physically walked through original north door to map349 after native defeat; entry63E and death2CA unchanged. Separate Salamando reward retained.",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 347,
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted technical implementations reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted native dragon/Watermelon resources and Mech Rider III spacing16,20. Existing two-state compositor reused. Actual defect was inverted conditional branch, not tile identity loss: original and generated B9 collision records agree. Native flags0/1/2/3, all collision cells, scenery and doors preserved.",
+      "runtime": "native-bg2-accepted-20261202/MinotaurSnowNativeEntry.json",
+      "naturalWeaponDamage": true,
+      "nativeProgressionDoor": "Physically walked through original north door to map349 after native defeat; entry63E and death2CA unchanged. Separate Salamando reward retained.",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 347,
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted technical implementations reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted native dragon/Watermelon resources and Mech Rider III spacing16,20. Existing two-state compositor reused. Actual defect was inverted conditional branch, not tile identity loss: original and generated B9 collision records agree. Native flags0/1/2/3, all collision cells, scenery and doors preserved.",
+      "runtime": "native-bg2-accepted-20261202/MinotaurSnowNativeEntry.json",
+      "naturalWeaponDamage": true,
+      "nativeProgressionDoor": "Physically walked through original north door to map349 after native defeat; entry63E and death2CA unchanged. Separate Salamando reward retained.",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 347,
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted technical implementations reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted native dragon/Watermelon resources and Mech Rider III spacing16,20. Existing two-state compositor reused. Actual defect was inverted conditional branch, not tile identity loss: original and generated B9 collision records agree. Native flags0/1/2/3, all collision cells, scenery and doors preserved.",
+      "runtime": "native-bg2-accepted-20261202/MinotaurWatermelonNativeEntry.json",
+      "naturalWeaponDamage": true,
+      "nativeProgressionDoor": "Physically walked through original north door to map349 after native defeat; entry63E and death2CA unchanged. Separate Salamando reward retained.",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    }
+  ],
+  "rootCause": "The conditional-scene branch was inverted: open state loaded combat layout and vice versa. Stock and generated collision records agree; keeping original tile identities was unnecessary. Both native states and door events are retained.",
+  "position": "16,20 reuses accepted Mech Rider III entry spacing; native FirePalaceDoorFix and normal Minotaur placement remain unchanged.",
+  "verification": [
+    "Normal production/plando generation without prototype context. All native collision cells and graphics retained in states0/1/2/3.",
+    "Entry63E selects combat2; defeat2CA awards one native Orb and clear3. Separate Salamando reward unchanged.",
+    "Headless Mesen natural hits; native northern-door traversal to349; actual autosave reset/Continue. Native control/script/progression ownership unchanged."
+  ],
+  "manualAcceptance": "not-performed; automated acceptance only"
+}

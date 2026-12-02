@@ -19,8 +19,8 @@ foreach($case in $cases){$p=Native-Pins;$p[$case[3]]='Mantis-Ant';$p[$case[6]]='
  [NativeBg2AdmissionChecks]::Run($padded,$a.Rom,$a.Generator,$control.Rom,$control.Generator,$case[0],$case[1])
  $b=Generate $p;if(-not(Same $a.Rom $b.Rom)){throw 'Nondeterministic native BG2 placement.'}
 }
-$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1171){throw "Count $count"}
-'PASS ten production native BG2 candidates; 1171 allowed / 273 blocked; deterministic planned construction.'
+$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1175){throw "Count $count"}
+'PASS ten production native BG2 candidates; 1175 allowed / 269 blocked; deterministic planned construction.'
 $p=Native-Pins;foreach($key in @('snowDragon','redDragon','blueDragon','darkLich','watermelon')){$p[$key]='Mantis-Ant'};$p.frostGigas='Dark-Lich';$p.tripleTonpole='Watermelon';$p.metalMantis='Red-Dragon';$p.mechRider1='Triple-Tonpole';$p.doomsWall='Doppelgangers';$p.doppelgangers='Dragon-Worm';$p.dragonWorm='Mantis-Ant';$p.mantisAnt='Lime-Slime';$p.tropicallo='Lime-Slime';$p.limeSlime='Mantis-Ant';$p.tonpole='Blue-Spike';$p.blueSpike='Mantis-Ant';$mixed=Generate $p
 foreach($map in @(364,361,377)){if([SoMRandomizer.processing.common.VanillaMapUtil]::getObjects($mixed.Rom,$map)[0].getSpecies() -ne $(if($map -eq 364){0x79}elseif($map -eq 361){0x6E}else{0x75})){throw 'Coexisting BG2 actor lost.'}}
 'PASS mixed BG2 scenery/CHR owners, two native trio allocations, segmented actor, accepted tiger and repeated crystal encounters.'
