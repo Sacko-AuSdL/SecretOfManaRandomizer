@@ -78,7 +78,7 @@ namespace SoMRandomizer.processing.common
             // Keep this admission Open World-only: Vanilla Rando's historical
             // roster-preserving compatibility arrays are intentionally unchanged.
             if(slot==VanillaBossMaps.MECHRIDER2)
-                return pool.Concat(new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77}).Distinct().ToArray();
+                return pool.Concat(new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77,0x6E}).Distinct().ToArray();
             if (slot == VanillaBossMaps.MECHRIDER2 || slot == VanillaBossMaps.MECHRIDER3
                 || slot == VanillaBossMaps.KILROY)
                 return pool.Concat(new[] { BOSSID_VAMPIRE, BOSSID_BUFFY }).Distinct().ToArray();

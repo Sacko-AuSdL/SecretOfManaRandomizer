@@ -204,6 +204,7 @@ public sealed class SpellShuffleMachine
             case 0x5D: L(A^Read(Abs()+X,W)); break;
             case 0x05: L(A|Read(DP+O(1),W)); break;
             case 0x25: L(A&Read(DP+O(1),W)); break;
+            case 0x31: L(A&Read(DB*65536+Read(DP+O(1),2)+Y,W)); break; // AND (dp),Y: native palette fade
             case 0x3D: L(A&Read(Abs()+X,W)); break;
             case 0x18: P&=~1; break;
             case 0x38: P|=1; break;
@@ -215,12 +216,14 @@ public sealed class SpellShuffleMachine
             case 0x7F: Math(Read(O(3)+X,W),false);break;
             case 0x79: Math(Read(Abs()+Y,W),false); break;
             case 0x65: Math(Read(DP+O(1),W),false); break;
+            case 0x71: Math(Read(DB*65536+Read(DP+O(1),2)+Y,W),false); break; // ADC (dp),Y: native palette fade
             case 0xE9: Math(O(W),true); break;
             case 0xED: Math(Read(Abs(),W),true); break;
             case 0xEF: Math(Read(O(3),W),true); break;
             case 0xF9: Math(Read(Abs()+Y,W),true); break;
             case 0xFD: Math(Read(Abs()+X,W),true); break;
             case 0xE5: Math(Read(DP+O(1),W),true); break;
+            case 0xF1: Math(Read(DB*65536+Read(DP+O(1),2)+Y,W),true); break; // SBC (dp),Y: native palette fade
             case 0xFF: Math(Read(O(3)+X,W),true); break;
             case 0xC9: C(O(W),A,W); break;
             case 0xC3: C(Read(S+O(1),W),A,W); break;

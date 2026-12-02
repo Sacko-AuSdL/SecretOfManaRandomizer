@@ -156,6 +156,20 @@
       "runtime": "roof-compositor-fix2-20261201/Blue.json",
       "naturalWeaponDamage": true,
       "finalDefeat": "debug-assisted; not sole acceptance evidence"
+    },
+    {
+      "map": 100,
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "accepted implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "reference": "Accepted Snow Dragon roof Fix2 scene/backdrop/anchor; accepted native Watermelon BG2/OBJ resources 10/9 from Metal and Ice; no AI/hitbox/controller changes",
+      "runtime": "native-bg2-expansion-20261201/WatermelonRoofFirst.json",
+      "naturalWeaponDamage": true,
+      "naturalIncomingDamage": true,
+      "finalDefeat": "debug-assisted; not sole acceptance evidence"
     }
   ],
   "verification": [

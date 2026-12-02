@@ -104,7 +104,7 @@ public sealed class NativeRoofDragonGenerator : SpellShuffleTestGenerator
   for(int x=12;x<=entry.getXpos();x++)if(!Walk(cap.Cpu,x,20,entryPlane)||!Walk(prior.Cpu,x,20,entryPlane))throw new Exception("Native roof entry corridor disconnected");
   foreach(int table in new[]{0x84000,0x85000,0x87000})if(!r.Skip(table+200).Take(4).SequenceEqual(control.Skip(table+200).Take(4)))throw new Exception("Adjacent roof pointer changed");
   if(!r.Skip(0x83000).Take(0x1000).SequenceEqual(control.Skip(0x83000).Take(0x1000)))throw new Exception("Roof entry/return door changed");
-  var m=cap.Cpu;var bg=cap.Vram.Take(0x4000).ToArray();foreach(int resource in new[]{1,2}){m.P=0;m.DB=0x7E;m.DP=0x200;m.S=0x1FF;m.A=resource;cap.Written.Clear();m.Run(0xC22614,true);if(cap.Written.Count==0||!cap.Written.All(p=>resource==1?p>=0x4000&&p<0x7000:p>=0xC000))throw new Exception("Roof dragon resource conflict");}if(!bg.SequenceEqual(cap.Vram.Take(0x4000)))throw new Exception("Dragon overwrites roof");
+  var m=cap.Cpu;var bg=cap.Vram.Take(0x4000).ToArray();foreach(int resource in boss==0x6E?new[]{9,10}:new[]{1,2}){m.P=0;m.DB=0x7E;m.DP=0x200;m.S=0x1FF;m.A=resource;cap.Written.Clear();m.Run(0xC22614,true);if(cap.Written.Count==0||!cap.Written.All(p=>(resource==1||resource==10)?p>=0x4000&&p<0x7000:p>=0xC000))throw new Exception("Roof dragon resource conflict");}if(!bg.SequenceEqual(cap.Vram.Take(0x4000)))throw new Exception("Dragon overwrites roof");
   // Normal generation relocates shared fix trampolines before this stage.
   // Compare against this encounter's own completed native initialization,
   // proving that the renderer adds no AI, attack, hitbox or coordinate patch.
