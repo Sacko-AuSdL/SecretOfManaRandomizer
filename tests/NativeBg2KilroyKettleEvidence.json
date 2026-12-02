@@ -1,0 +1,263 @@
+{
+  "productionCounts": {
+    "allowed": 1185,
+    "blocked": 259
+  },
+  "newAdmissions": [
+    {
+      "map": 317,
+      "arena": "Kilroy",
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "All four native A4 platform states share an exact atlas and native collision semantics",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 317,
+      "arena": "Kilroy",
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "All four native A4 platform states share an exact atlas and native collision semantics",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 317,
+      "arena": "Kilroy",
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "All four native A4 platform states share an exact atlas and native collision semantics",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 317,
+      "arena": "Kilroy",
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalWatermelon.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "All four native A4 platform states share an exact atlas and native collision semantics",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 317,
+      "arena": "Kilroy",
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalLich.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "All four native A4 platform states share an exact atlas and native collision semantics",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence",
+      "fadeEvidence": "Existing scoped color-math dispatcher, original 54-tick fade/reappearance in both banks6/7; restoration/register/isolation checks. Short runtime combat samples did not observe a natural fade trigger."
+    },
+    {
+      "map": 46,
+      "arena": "Kettle Kin",
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "Original BG palette banks1,2 and every native source index preserved, including animated slots6/14; original non-boss NPC records retained",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 46,
+      "arena": "Kettle Kin",
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "Original BG palette banks1,2 and every native source index preserved, including animated slots6/14; original non-boss NPC records retained",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 46,
+      "arena": "Kettle Kin",
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalSnow.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "Original BG palette banks1,2 and every native source index preserved, including animated slots6/14; original non-boss NPC records retained",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 46,
+      "arena": "Kettle Kin",
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalWatermelon.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "Original BG palette banks1,2 and every native source index preserved, including animated slots6/14; original non-boss NPC records retained",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence"
+    },
+    {
+      "map": 46,
+      "arena": "Kettle Kin",
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "execution": "production native direct",
+      "admission": "new Random/Plando admission",
+      "acceptance": "previously accepted native rendering/AI implementation reused; automated acceptance passed",
+      "manualAcceptance": "not-performed",
+      "basis": [
+        "Exact unquantized native scenery and both collision planes",
+        "Native resources, controllers, actor count, hitboxes, destination event and door bytes retained",
+        "25-cell naturally walkable melee pocket and headless Mesen natural weapon damage before final debug assistance",
+        "Unchanged native rewards, cleared save/re-entry, autosave guards and party-defeat dispatch",
+        "Production diagnostic ROMs byte-for-byte identical to Mesen-tested prototypes; deterministic and mixed-scene/coexistence tests"
+      ],
+      "runtime": "native-bg2-accepted-20261202/FinalLich.json",
+      "representative": "No new individual manual pass inferred. Red/Blue reuse accepted native three-dragon implementation.",
+      "specificEvidence": "Original BG palette banks1,2 and every native source index preserved, including animated slots6/14; original non-boss NPC records retained",
+      "finalDefeat": "debug-assisted automated completion only; not sole acceptance evidence",
+      "fadeEvidence": "Existing scoped color-math dispatcher, original 54-tick fade/reappearance in both banks6/7; restoration/register/isolation checks. Short runtime combat samples did not observe a natural fade trigger."
+    }
+  ],
+  "manualRecordsAdded": 0,
+  "rendering": {
+    "kilroy": "Shared atlas:3 palettes/97 glyphs; all A4 states0,1,2,3 and native FG collision",
+    "kettleKin": "Two original palette banks1,2; every native source index preserved. Native palette animation observed in Mesen; boss BG6/7 protected; OBJ6/7 unaffected",
+    "coordinates": {
+      "Kilroy": [
+        18,
+        24
+      ],
+      "Kettle Kin": [
+        11,
+        12
+      ]
+    }
+  },
+  "checks": [
+    "next-ten-production-tests2.log",
+    "next-ten-production-parity2.log",
+    "FinalSnow.json",
+    "FinalWatermelon.json",
+    "FinalLich.json"
+  ],
+  "remainingGated": {
+    "Undine": "Native display0D half-color-math waterfall belongs to BG2, also required by these bosses. Opaque BG1 flattening is not equivalent to native transparency; no safe bounded correction established.",
+    "Gorgon Bull and Thunder Gigas": "Exact composed tiles/palettes exceed current owned 4bpp palette budget; prior probe findings retained."
+  },
+  "diagnostics": [
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-accepted-20261202\\next-ten-final-candidates\\Snow-Kilroy-Kettle-FinalRuntime.sfc",
+      "sha256": "4D96549C92304ECB62DDB083B343435B3EC077F21ED2DF515E9E4163F146D016",
+      "purpose": "Preserved internal automated fixture; no new manual acceptance required under risk-based policy"
+    },
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-accepted-20261202\\next-ten-final-candidates\\Watermelon-Kilroy-Kettle-FinalRuntime.sfc",
+      "sha256": "4BA0DCA48D22B2D13F85EBF283B5EF6AFE7E9E09BC78202E5FE287B234399D20",
+      "purpose": "Preserved internal automated fixture; no new manual acceptance required under risk-based policy"
+    },
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-accepted-20261202\\next-ten-final-candidates\\Lich-Kilroy-Kettle-FinalRuntime.sfc",
+      "sha256": "3C1DC2D4492BB802AB58321575649BC73A64761335D7CE0B965D97C4BAF501A8",
+      "purpose": "Preserved internal automated fixture; no new manual acceptance required under risk-based policy"
+    }
+  ]
+}
