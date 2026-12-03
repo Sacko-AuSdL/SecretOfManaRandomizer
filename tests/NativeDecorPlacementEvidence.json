@@ -1,0 +1,136 @@
+{
+  "productionCounts": {
+    "allowed": 1207,
+    "blocked": 237
+  },
+  "admissions": [
+    {
+      "map": 277,
+      "arena": "Undine",
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 277,
+      "arena": "Undine",
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 277,
+      "arena": "Undine",
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 277,
+      "arena": "Undine",
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 260,
+      "arena": "Mantis Ant",
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 260,
+      "arena": "Mantis Ant",
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 260,
+      "arena": "Mantis Ant",
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 260,
+      "arena": "Mantis Ant",
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 260,
+      "arena": "Mantis Ant",
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 79,
+      "arena": "Boreal Face",
+      "bossId": "73",
+      "boss": "Snow Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 79,
+      "arena": "Boreal Face",
+      "bossId": "75",
+      "boss": "Red Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 79,
+      "arena": "Boreal Face",
+      "bossId": "77",
+      "boss": "Blue Dragon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 79,
+      "arena": "Boreal Face",
+      "bossId": "6E",
+      "boss": "Watermelon",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    },
+    {
+      "map": 79,
+      "arena": "Boreal Face",
+      "bossId": "79",
+      "boss": "Dark Lich",
+      "acceptance": "automated acceptance using previously accepted native rendering/resources/controllers and same-destination event recipes"
+    }
+  ],
+  "changes": [
+    "Static opaque decorative BG2 flattened into existing BG1 compositor; native boss BG2 retained.",
+    "Only selected rooms disable ambient animation/colour math; native boss AI, palettes, combat and fade preserved.",
+    "Undine reuses the established Tonpole process floor edits via private source copy; no global Ice/Tonpole actor edits.",
+    "Palette ownership rejects scenes overlapping boss BG6/7.",
+    "Mantis anchor15,15; Boreal anchor20,21; Undine anchor16,14; all use verified natural 5x5 floor."
+  ],
+  "manualRecordsAdded": 0,
+  "tests": [
+    "NativeDecorPlacements.Tests.ps1: all fourteen production cases; closed/cleared Undine and both collision planes; unchanged events/rewards/doors; clear reload; autosave and Game Over.",
+    "Three representative Mesen sequences: natural combat and AI, native completion/return, independent flags, actual reset/Continue. End deaths debug-assisted, not sole acceptance evidence.",
+    "Production diagnostics byte-identical to tested prototypes; deterministic and mixed owner generation."
+  ],
+  "diagnostics": [
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\decor-runtime-roms\\SnowDragon-Undine-Mantis-StaticDecor-Level20.sfc",
+      "sha256": "332D04961A538265D4BC03434A65FC92C52A12CC5BA8CF7077C4723212CAE5C4",
+      "scope": "Preserved internal automated fixture; no repetitive manual acceptance requested."
+    },
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\decor-runtime-roms\\Watermelon-Undine-Boreal-StaticDecor-Level20.sfc",
+      "sha256": "233A416C3DE7430FD4FBEBF7DCB06D9F83305914CBCDD0172BE010424647EE24",
+      "scope": "Preserved internal automated fixture; no repetitive manual acceptance requested."
+    },
+    {
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\decor-runtime-roms\\DarkLich-Mantis-Boreal-StaticDecor-Level20.sfc",
+      "sha256": "CC01DE6A1EEA990663AAC9AF340A5A4028715B5B4562C413BBDD3244594B0DA9",
+      "scope": "Preserved internal automated fixture; no repetitive manual acceptance requested."
+    }
+  ]
+}

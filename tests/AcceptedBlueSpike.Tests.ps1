@@ -22,8 +22,8 @@ foreach($map in @(277,72)){
  $p.tripleTonpole='Mantis-Ant';$p.mechRider1='Triple-Tonpole';$p.doomsWall='Doppelgangers';if($map -eq 277){$p.doppelgangers='Dragon-Worm';$p.dragonWorm='Mantis-Ant'};$p.spikeyTiger='Spikey-Tiger';$p.limeSlime='Mantis-Ant';$p.mantisAnt='Lime-Slime';$mixed=Generate $p
  if([SoMRandomizer.processing.common.VanillaMapUtil]::getObjects($mixed.Rom,$map)[0].getSpecies() -ne 0x6B){throw 'Mixed allocation lost Blue Spike.'}
 }
-$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1193){throw "Count $count"}
-'PASS 1193 allowed / 251 blocked; planned deterministic production, two object-prefix owners, native Spikey and repeated-slime coexistence.'
+$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1207){throw "Count $count"}
+'PASS 1207 allowed / 237 blocked; planned deterministic production, two object-prefix owners, native Spikey and repeated-slime coexistence.'
 $s.set('plandoSettings','');$g=[SpellShuffleTestGenerator]::new();$rom=[byte[]]$padded.Clone();if(-not $g.generate($padded,$rom,'BlueSpike-Unplanned-20261130',$s)){throw 'Ordinary Random failed.'};'PASS ordinary unplanned Random.'
 
 

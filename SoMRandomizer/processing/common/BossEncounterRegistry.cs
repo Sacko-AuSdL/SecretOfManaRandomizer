@@ -80,6 +80,10 @@ namespace SoMRandomizer.processing.common
             // roster-preserving compatibility arrays are intentionally unchanged.
             if(slot==VanillaBossMaps.MECHRIDER2)
                 return pool.Concat(new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77,0x6E}).Distinct().ToArray();
+            if(slot==VanillaBossMaps.MANTISANT||slot==VanillaBossMaps.BOREAL)
+                return pool.Concat(new byte[]{0x73,0x75,0x77,0x6E,0x79}).Distinct().ToArray();
+            if(slot==VanillaBossMaps.TONPOLE)
+                return pool.Concat(new byte[]{0x73,0x75,0x77,0x6E}).Distinct().ToArray();
             if(slot==VanillaBossMaps.KILROY||slot==VanillaBossMaps.KETTLEKIN)
                 return pool.Concat(slot==VanillaBossMaps.KILROY?new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77,0x6E,0x79}:new byte[]{0x73,0x75,0x77,0x6E,0x79}).Distinct().ToArray();
             if(slot==VanillaBossMaps.MINOTAUR)
