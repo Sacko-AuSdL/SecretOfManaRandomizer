@@ -2,6 +2,9 @@ using System;using System.Linq;using System.Collections.Generic;using SoMRandomi
 namespace SoMRandomizer.processing.common {
 // Native single-object destination expansion. Existing singleton selection bounds capacity to two owners.
 public static class NativeTrioPlacements {
+ public const string AdditionalTriplePilot="NativeAdditionalTriplePilot";
+ public static readonly int[] AdditionalTripleMaps={204,213,226,230,231,232,488,489};
+ public static bool TripleWalkon(int map){return map==204||map==213||map==226;}
  public const string IceShadowsPilot="NativeIceShadowsPilot";
  public static readonly int[] IceShadowPositions={8,14,14,14,12,17};
  public const string ShadowKey="NativeTrioShadowMap",TripleKey="NativeTrioTripleMap";
@@ -25,11 +28,11 @@ public static class NativeTrioPlacements {
    { 488, new[]{12,12,12,8,10,10} },
    { 489, new[]{12,12,12,8,10,10} }
  };
- public static readonly int[] TripleMaps={100,143,166,237,238,260,277,290,364,495};
+ public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).ToArray();
  public static int TripleEntryEvent(int map){return EntryEvents[map];}
- static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
+ static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{204,0x5EC},{213,0x5F0},{226,0x5F4},{230,0x5EE},{231,0x5F2},{232,0x5F6},{488,0x424},{489,0x543},{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
  public static bool Supports(int map,int boss){return boss==0x81?(Positions.ContainsKey(map)&&map!=277||map==361):boss==0x80&&TripleMaps.Contains(map);}
- public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0);}
+ public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&(boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
  public static bool Has(RandoContext c,int map,int boss){return Map(c,boss)==map;}
  public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return map==361?new DoppelgangerEncounterExpansion.ShadowDestination(361,0x26,3,0x66A,0x2C3,0x704,0x669,0x2C2):map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map);}
@@ -62,6 +65,11 @@ public static class NativeTrioPlacements {
  static void Triple(byte[] original,byte[] r,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){
   BossArenaGeometry.RequireUnusedEvents(original,c,0x6D2);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);e.Logic(0xE3,3,15,EventScript.GetJumpCmd(0));e.IncrFlag(0xE3);e.Logic(0xE3,0,2,EventScript.GetJumpCmd(0));e.Jump(d.Death);e.End();c.replacementEvents[0x6D2]=e;
   if(d.Map==277){var walk=c.replacementEvents[0x232];Check(walk.SequenceEqual(new byte[]{0x42,0xA0,0,0x17,4,0}),"Undine native music/clear guard changed");var native=new EventScript();native.Logic(0xA0,1,15,EventScript.GetJumpCmd(0));native.SetFlag(0xE3,0);native.Jump(0x704);native.End();c.replacementEvents[0x232]=native;return;}
+  if(TripleWalkon(d.Map)){
+   int id=EntryEvents[d.Map],phase=d.Completed-1;var walkScript=c.replacementEvents.ContainsKey(id)?c.replacementEvents[id]:VanillaEventUtil.getVanillaEvent(original,id).ToList();
+   Check(walkScript.Count==6&&walkScript[0]==0x42&&walkScript[1]==d.Flag&&walkScript[2]==phase&&walkScript[3]>=0x20&&walkScript[3]<=0x27&&walkScript[5]==0,"Pure Lands native guarded music entry changed map="+d.Map+" bytes="+BitConverter.ToString(walkScript.ToArray()));
+   var native=new EventScript();native.Logic((byte)d.Flag,(byte)(phase+1),15,EventScript.GetJumpCmd(0));native.SetFlag(0xE3,0);native.Add(walkScript[3]);native.Add(walkScript[4]);native.End();c.replacementEvents[id]=native;return;
+  }
   int entry=EntryEvents[d.Map],door=d.Doors[0];var script=c.replacementEvents.ContainsKey(entry)?c.replacementEvents[entry]:VanillaEventUtil.getVanillaEvent(original,entry).ToList();byte[] cmd={(byte)(0x18+(door>>8)),(byte)door};var hits=Enumerable.Range(0,script.Count-1).Where(i=>script.Skip(i).Take(2).SequenceEqual(cmd)).ToArray();Check(hits.Length==1,"Native trio entry door is not uniquely owned");script.InsertRange(hits[0],new byte[]{0x30,0xE3,0});c.replacementEvents[entry]=script;
  }
  static void Shadows(byte[] original,byte[] r,RandoSettings settings,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){

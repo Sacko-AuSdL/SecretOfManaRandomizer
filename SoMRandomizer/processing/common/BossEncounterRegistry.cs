@@ -72,6 +72,7 @@ namespace SoMRandomizer.processing.common
             pool = pool.Concat(NativeAdditionalLandingPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(AcceptedBlueSpikePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
+            if(NativeTrioPlacements.Supports(slot.originalMapNum,0x80))pool=pool.Concat(new byte[]{0x80}).Distinct().ToArray();
             // These native layer-1 rooms use the ordinary single-actor death
             // callback. Vampire/Buffy share controller 4 and resource 15; their
             // initialization preserves these rooms' active scenery/collision.

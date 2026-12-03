@@ -336,7 +336,7 @@ namespace SoMRandomizer.processing.common
                         throw new InvalidOperationException("Ice Palace plando boss is incompatible with its native arena.");
                     if (boss == TripleTonpoleBossArenaRedirect.BOSS_ID
                         && (randoMode != OpenWorldSettings.MODE_KEY
-                            || !TripleTonpoleBossArenaRedirect.getOpenWorldRandomPool(swapMap1).Contains(boss)
+                            || (!BossEncounterRegistry.GetRandomPool(swapMap1).Contains(boss) && !BossEncounterRegistry.AllowsManualPilot(context,swapMap1,boss))
                             || plandoMaps.Any(m => newBossNums[m] == boss)))
                         throw new InvalidOperationException("Triple Tonpole plando is incompatible or duplicated.");
                     restrictedPositionBossesRemaining.Remove(boss);

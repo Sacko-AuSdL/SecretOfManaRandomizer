@@ -1,0 +1,95 @@
+{
+  "productionCounts": {
+    "allowed": 1193,
+    "blocked": 251
+  },
+  "newAdmissions": [
+    {
+      "map": 204,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 213,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 226,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 230,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 231,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 232,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 488,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    },
+    {
+      "map": 489,
+      "bossId": "80",
+      "boss": "Triple Tonpole",
+      "execution": "native direct",
+      "acceptance": "automated acceptance using previously accepted implementations",
+      "manualAcceptance": "not-performed"
+    }
+  ],
+  "manualAcceptance": "No new individual manual pass inferred. Risk-based accepted native trio/transform/crystal renderer and location completion implementations reused.",
+  "evidence": [
+    "Eight production cases: native actor/collision/door ownership; all partial death masks; native exact-once rewards; transformation callback; guarded entry reset; cleared SRAM continuation and autosave equivalence.",
+    "Mesen TrioPure.json and TrioDread.json: natural damage and all three native transformations, independent final deaths, native rewards/controls, actual reset/Continue; final HP assistance explicitly recorded.",
+    "Triple in map204 or489 coexists with native Jehk plus accepted ship/Ice shadows using two bounded prefix owners; shadow completion scripts unchanged; deterministic output."
+  ],
+  "limitations": [
+    "Multiple Triple Tonpole owners remain rejected by the existing singleton guard; global E3/6D2 ownership is not proven independent and was not relaxed."
+  ],
+  "diagnostics": [
+    {
+      "map": 204,
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\trio-runtime-final\\TripleTonpole-DragonWorm-Native-Level20.sfc",
+      "sha256": "BD1C22057E7C985542DD7EAC2E96BC90DD8DD9971E6826BEB7AE25B30915A9DC",
+      "scope": "Preserved internal runtime fixture; no repetitive manual acceptance requested."
+    },
+    {
+      "map": 488,
+      "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\trio-runtime-final\\TripleTonpole-Dread-Native-Level20.sfc",
+      "sha256": "B050C8F380F4599C24607899E5B147B542ACE8BAFE0570A8A96E46DADD9DA7AE",
+      "scope": "Preserved internal runtime fixture; no repetitive manual acceptance requested."
+    }
+  ]
+}
