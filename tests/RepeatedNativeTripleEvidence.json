@@ -1,0 +1,55 @@
+{
+  "status": "production-enabled: bounded accepted Dragon Worm/Lime pair; all other repeated Triple configurations gated",
+  "productionCounts": {
+    "allowed": 1207,
+    "blocked": 237
+  },
+  "ownerMaps": [
+    204,
+    489
+  ],
+  "completionEvents": [
+    "6D2",
+    "6D3"
+  ],
+  "counter": "No E3 state. Three native terminal-death bits; valid final species71 or7A. Living transformations do not count.",
+  "capacity": "Maximum two Triple encounters: maps204 and489 only. At most two existing native object-prefix expansions. Shadows restricted to native Jehk72 and native Ice361 in this repeated configuration.",
+  "automated": [
+    "768 mixed-form/partial-death/controller/wipe/location dispatcher cases",
+    "both reward orders; exactly-once source rewards; cleared SRAM reload",
+    "two Triple owners plus native Jehk and accepted Ice Palace Doppelgangers",
+    "deterministic generation; ordinary production ROM byte-identical with pilot off",
+    "single-Triple and accepted repeated-shadow final regressions",
+    "isolated Debug build: 0 errors, 26 existing warnings"
+  ],
+  "mesen": {
+    "RepeatedTripleOwnedForward": {
+      "Passed": true,
+      "Map": 92,
+      "NaturalDamage": true,
+      "Transforms": 2,
+      "Completed": 2,
+      "DebugAssistedFinalDeaths": true
+    },
+    "RepeatedTripleOwnedReverse": {
+      "Passed": true,
+      "Map": 92,
+      "NaturalDamage": true,
+      "Transforms": 3,
+      "Completed": 2,
+      "DebugAssistedFinalDeaths": true
+    }
+  },
+  "manualAcceptance": "passed: user confirmed both fights, no premature completion, correct rewards/returns, cleared re-entry and reset/Continue; Game Over not separately reported",
+  "debugAssistance": "Native entry events invoked by diagnostic; first-form HP lowered only while alive; final-form HP assistance. Natural weapon damage and native transformations observed. Actual reset/Continue exercised.",
+  "romPath": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-bg2-next-20261202\\repeated-triple-checks\\TripleTonpole-TwoNativeOwners-Level20-Fix3.sfc",
+  "sha256": "E37E75FC53F4A621383CA1EE34B78BE96BE6800119137EA9C0148D6BF20B5BCF",
+  "profile": "Girl20; all three party members; magic8;99MP;4 Faerie Walnuts; rank6 weapons and armor",
+  "travel": "After Sword pickup, hub map92. North NPC (21,38): native Dragon Worm clearing. East NPC (23,40): native Lime arena. Post-clear return guides: south clearing exit map199 (18,15), north exit map205 (17,38), Lime leave Shade room to map255 guide (21,11).",
+  "manualChecks": [],
+  "remaining": [
+    "Other repeated Triple configurations remain protected; no unlimited encounter-capacity claim.",
+    "Jehk BG2 integration continues separately."
+  ],
+  "preservation": "953 baseline files audited; no missing or unrelated modified files. Regular playthrough unchanged. Prototype left uncommitted; index empty."
+}

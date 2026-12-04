@@ -153,7 +153,7 @@ namespace SoMRandomizer.processing.common
 
             if (NativeTrioPlacements.Supports(physical,boss)||NativeTrioPlacements.Prototype(context,physical,boss))
             {
-                adapter="NativeTrioPlacements";kind=BossExecutionKind.Direct;encounterEvent=boss==0x80?0x6D2:RepeatedDoppelgangerEncounters.Completion(context,physical);
+                adapter="NativeTrioPlacements";kind=BossExecutionKind.Direct;encounterEvent=boss==0x80?NativeTrioPlacements.Completion(context,physical):RepeatedDoppelgangerEncounters.Completion(context,physical);
                 condition=boss==0x80?"Three final transformed deaths; entry resets E3 before native door":"Native all-three shadow status gate; controlled living event owner";
                 resources.Add("Three native actors; Jabber reuses three alternate-state records, Tropicallo expands to five preserving two NPCs, other maps add16 bytes; prefix capacity bounded to two singleton owners; native scenery/doors and original destination completion");
             }

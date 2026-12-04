@@ -2,6 +2,29 @@ using System;using System.Linq;using System.Collections.Generic;using SoMRandomi
 namespace SoMRandomizer.processing.common {
 // Native single-object destination expansion. Existing singleton selection bounds capacity to two owners.
 public static class NativeTrioPlacements {
+ // Accepted bounded two-owner policy. Other Triple configurations remain singleton-protected.
+ public const string RepeatedTriplePilot="NativeRepeatedTriplePilot";
+ const string Policy="NativeRepeatedTriplePolicy",Runtime="NativeRepeatedTripleRuntime";
+ static bool Flag(RandoContext c,string key){return c!=null&&c.workingData.hasSetting(key)&&c.workingData.getBool(key);}
+ internal static void Configure(RandoContext c){c.workingData.setBool(Policy,true);c.workingData.setBool(Runtime,false);}
+ static bool ReviewedPair(IEnumerable<int> maps){return maps.OrderBy(m=>m).SequenceEqual(new[]{204,489});}
+ // This is a joint owner budget, not an unlimited per-species duplication switch.
+ static bool SafeOwners(IEnumerable<KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>> owners){
+  var all=owners.ToArray();return ReviewedPair(all.Where(p=>p.Value==0x80).Select(p=>p.Key.originalMapNum))&&all.Where(p=>p.Value==0x81).All(p=>p.Key.originalMapNum==72||p.Key.originalMapNum==361);
+ }
+ internal static bool CanAllocate(RandoContext c,VanillaBossMaps.VanillaBossMap slot,byte boss,IEnumerable<VanillaBossMaps.VanillaBossMap> assigned,IDictionary<VanillaBossMaps.VanillaBossMap,byte> values){
+  var owners=assigned.Where(m=>m!=slot).Select(m=>new KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>(m,values[m])).Concat(new[]{new KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>(slot,boss)}).ToArray();
+  return owners.Count(p=>p.Value==0x80)<2||SafeOwners(owners);
+ }
+ internal static bool CanRepeat(RandoContext c,VanillaBossMaps.VanillaBossMap slot,IEnumerable<VanillaBossMaps.VanillaBossMap> assigned,IDictionary<VanillaBossMaps.VanillaBossMap,byte> values){
+  return (Flag(c,Policy)||Flag(c,RepeatedTriplePilot))&&assigned.Count(m=>values[m]==0x80)==1&&CanAllocate(c,slot,0x80,assigned,values);
+ }
+ const string TripleMapsKey="NativeRepeatedTripleMaps",LastTripleOwner="NativeRepeatedTripleIdleOwner";
+ public static bool RepeatedTriple(RandoContext c){return Flag(c,RepeatedTriplePilot)||Flag(c,Runtime);}
+ public static int[] Maps(RandoContext c,int boss){if(boss==0x80&&RepeatedTriple(c)&&c.workingData.hasSetting(TripleMapsKey))return c.workingData.get(TripleMapsKey).Split(',').Where(s=>s.Length>0).Select(int.Parse).ToArray();int map=Map(c,boss);return map<0?new int[0]:new[]{map};}
+ public static int Completion(RandoContext c,int map){if(!RepeatedTriple(c))return 0x6D2;int index=Array.IndexOf(Maps(c,0x80),map);if(index<0)throw new InvalidOperationException("Unowned repeated Triple completion");return 0x6D2+index;}
+ internal static bool CanChain(RandoContext c,int previous){return RepeatedTriple(c)&&c.workingData.hasSetting(LastTripleOwner)&&c.workingData.getInt(LastTripleOwner)==previous;}
+ internal static void Claim(RandoContext c,int cpu){if(RepeatedTriple(c))c.workingData.setInt(LastTripleOwner,cpu);}
  public const string AdditionalTriplePilot="NativeAdditionalTriplePilot";
  public static readonly int[] AdditionalTripleMaps={204,213,226,230,231,232,488,489};
  public static bool TripleWalkon(int map){return map==204||map==213||map==226;}
@@ -34,15 +57,24 @@ public static class NativeTrioPlacements {
  public static bool Supports(int map,int boss){return boss==0x81?(Positions.ContainsKey(map)&&map!=277||map==361):boss==0x80&&TripleMaps.Contains(map);}
  public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&(boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
- public static bool Has(RandoContext c,int map,int boss){return Map(c,boss)==map;}
+ public static bool Has(RandoContext c,int map,int boss){return Maps(c,boss).Contains(map);}
  public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return map==361?new DoppelgangerEncounterExpansion.ShadowDestination(361,0x26,3,0x66A,0x2C3,0x704,0x669,0x2C2):map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map);}
  internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
-  foreach(int boss in new[]{0x80,0x81}){var slots=assignments.Where(p=>p.Value==boss&&(Supports(p.Key.originalMapNum,boss)||Prototype(c,p.Key.originalMapNum,boss))).ToArray();if(slots.Length>1)throw new InvalidOperationException("Native trio singleton violated");int map=slots.Length==0?-1:slots[0].Key.originalMapNum;c.workingData.setInt(boss==0x81?ShadowKey:TripleKey,map);}
+  int count=assignments.Count(p=>p.Value==0x80);bool independent=count==2&&SafeOwners(assignments);
+  if(count>1&&!independent)throw new InvalidOperationException("Repeated Triple requires the accepted Dragon Worm/Lime pair and only native Jehk/Ice shadow owners.");
+  c.workingData.setBool(Runtime,Flag(c,Policy)&&independent);
+  if(Flag(c,RepeatedTriplePilot)&&!independent)throw new InvalidOperationException("Repeated Triple proof requires its two reviewed native owners");
+  foreach(int boss in new[]{0x80,0x81}){
+   var slots=assignments.Where(p=>p.Value==boss&&(Supports(p.Key.originalMapNum,boss)||Prototype(c,p.Key.originalMapNum,boss))).ToArray();
+   if(slots.Length>1&&!(boss==0x80&&RepeatedTriple(c)&&independent))throw new InvalidOperationException("Native trio singleton violated");
+   if(boss==0x80&&RepeatedTriple(c))c.workingData.set(TripleMapsKey,string.Join(",",slots.Select(p=>p.Key.originalMapNum).OrderBy(m=>m)));
+   c.workingData.setInt(boss==0x81?ShadowKey:TripleKey,slots.Length==0?-1:slots[0].Key.originalMapNum);
+  }
  }
  static void Check(bool b,string s){if(!b)throw new InvalidOperationException(s);}
  static void ActiveGuard(EventScript e,int map){if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
  internal static void Apply(byte[] original,byte[] r,RandoSettings settings,RandoContext c){
-  foreach(int boss in new[]{0x80,0x81}){int map=Map(c,boss);if(map<0)continue;var d=Destination(map);var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
+  foreach(int boss in new[]{0x80,0x81})foreach(int map in Maps(c,boss)){var d=Destination(map);var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
    Check(!c.generatedMaps.ContainsKey(map)&&d.Doors.All(id=>!c.replacementDoors.ContainsKey(id)),"Native trio destination redirected");
    if(map==290)slot.process(r,(byte)boss); // Preserve the existing upstream interior-floor recipe used by ordinary replacements.
    var targets=VanillaMapUtil.getObjects(r,map);Check(targets.Count==(map==100?2:map==143||map==290||map==361?3:1)&&targets[0].getSpecies()==(map==361?0x71:slot.getOriginalBossId(original))&&targets[0].getEvent()==d.Death,"Native trio destination actor/callback already owned");
@@ -57,12 +89,18 @@ public static class NativeTrioPlacements {
    // Same normal OBJ display used by ordinary replacements in native BG2 boss rooms. Retain all pieces, scroll and collision.
    if(map!=488&&map!=489&&(original[VanillaMapUtil.getObjectOffset(original,map)+3]&0xF0)==0xF0)r[at+5]=25;
    var actors=VanillaMapUtil.getObjects(original,boss==0x80?361:72);Check(actors.Count==3,"Native trio source count changed");var pos=map==361?IceShadowPositions:Positions[map];
-   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:d.Completed-1));a.setEvent((ushort)(boss==0x80?0x6D2:0));VanillaMapUtil.putObject(r,a,map,i);}
+   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:d.Completed-1));a.setEvent((ushort)(boss==0x80&&!RepeatedTriple(c)?0x6D2:0));VanillaMapUtil.putObject(r,a,map,i);}
    if(map==143||map==290){var entry=c.replacementEvents[d.EntryEvent];entry.InsertRange(0,new byte[]{0x42,(byte)d.Flag,(byte)((d.Completed<<4)|15),0x10,0});}
    if(boss==0x80)Triple(original,r,c,d);else Shadows(original,r,settings,c,d);
   }
  }
  static void Triple(byte[] original,byte[] r,RandoContext c,DoppelgangerEncounterExpansion.ShadowDestination d){
+  if(RepeatedTriple(c)){
+   int completion=Completion(c,d.Map);BossArenaGeometry.RequireUnusedEvents(original,c,completion);
+   var owned=new EventScript();owned.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(owned,d.Map);owned.Jump(d.Death);owned.End();c.replacementEvents[completion]=owned;
+   AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Completed,false,d.Map==143?0x50:-1,completion,true);
+   return; // No shared E3 reads, writes or entry resets in the independent proof.
+  }
   BossArenaGeometry.RequireUnusedEvents(original,c,0x6D2);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);e.Logic(0xE3,3,15,EventScript.GetJumpCmd(0));e.IncrFlag(0xE3);e.Logic(0xE3,0,2,EventScript.GetJumpCmd(0));e.Jump(d.Death);e.End();c.replacementEvents[0x6D2]=e;
   if(d.Map==277){var walk=c.replacementEvents[0x232];Check(walk.SequenceEqual(new byte[]{0x42,0xA0,0,0x17,4,0}),"Undine native music/clear guard changed");var native=new EventScript();native.Logic(0xA0,1,15,EventScript.GetJumpCmd(0));native.SetFlag(0xE3,0);native.Jump(0x704);native.End();c.replacementEvents[0x232]=native;return;}
   if(TripleWalkon(d.Map)){

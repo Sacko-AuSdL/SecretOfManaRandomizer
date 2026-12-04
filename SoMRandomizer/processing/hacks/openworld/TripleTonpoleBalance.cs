@@ -28,8 +28,9 @@ namespace SoMRandomizer.processing.hacks.openworld
             // Status recalculation does not reload HP, avoiding repeated nerfs.
             List<byte> code = new List<byte> { 0x08, 0xC2, 0x20, 0x48, 0xAF, 0xDC, 0, 0x7E };
             List<int> mapBranches = new List<int>();
-            foreach (int map in new[] { native ? SomVanillaValues.MAPNUM_TRIPLETONPOLE_ARENA : -1,
-                foreign ? TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) : -1 }.Where(m => m >= 0))
+            var nativeMaps=new[] { native ? SomVanillaValues.MAPNUM_TRIPLETONPOLE_ARENA : -1 };
+            var foreignMaps=NativeTrioPlacements.RepeatedTriple(context)?NativeTrioPlacements.Maps(context,0x80):new[]{foreign ? TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) : -1};
+            foreach (int map in nativeMaps.Concat(foreignMaps).Where(m => m >= 0))
             {
                 code.AddRange(new byte[] { 0xC9, (byte)map, (byte)(map >> 8), 0xF0, 0 });
                 mapBranches.Add(code.Count - 1);

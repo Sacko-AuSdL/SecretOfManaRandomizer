@@ -291,7 +291,7 @@ namespace SoMRandomizer.processing.hacks.openworld
                 minLevels[DreadSlimeBossArenaRedirect.FORTRESS_MAP_ID] = minLevels[MAPNUM_DREADSLIME_ARENA];
             }
 
-            if (TripleTonpoleBossArenaRedirect.hasForeignTriple(context))
+            if (TripleTonpoleBossArenaRedirect.hasForeignTriple(context) && !NativeTrioPlacements.RepeatedTriple(context))
                 minLevels[TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context)] = minLevels[
                     context.workingData.getInt(TripleTonpoleBossArenaRedirect.PROPERTY_SLOT_MAP)];
 

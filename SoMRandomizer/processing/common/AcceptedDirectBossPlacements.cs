@@ -416,11 +416,11 @@ namespace SoMRandomizer.processing.common
   public void E(params byte[] b){B.AddRange(b);}public void W(byte op,int v){E(op,(byte)v,(byte)(v>>8));}public void Long(byte op,int v){E(op,(byte)v,(byte)(v>>8),(byte)(v>>16));}public void Label(string s){L.Add(s,B.Count);}public void Go(string s){E(0x82,0,0);F.Add(Tuple.Create(B.Count-2,s));}public void If(byte op,string s){E((byte)(op^0x20),3);Go(s);}public byte[] Bytes(){foreach(var f in F){int d=L[f.Item2]-f.Item1-2;B[f.Item1]=(byte)d;B[f.Item1+1]=(byte)(d>>8);}return B.ToArray();}
  }
  static void InstallDispatcher(byte[] r,RandoContext c) { InstallDispatcherFor(r,c,340,0x28,14,true); }
- internal static void InstallDispatcherFor(byte[] r,RandoContext c,int map,int flag,int value,bool exact,int activeFlag=-1,int completionEvent=0x6D6)
+ internal static void InstallDispatcherFor(byte[] r,RandoContext c,int map,int flag,int value,bool exact,int activeFlag=-1,int completionEvent=0x6D6,bool triple=false)
  {
   byte[] previous=r.Skip(0xB6A4).Take(4).ToArray();PreviousDispatcher=-1;
   if(!previous.SequenceEqual(new byte[]{0xA5,0xFF,0x05,0x52})){
-   Require(previous[0]==0x22&&(c.workingData.hasSetting("crystalOrbWeaponBreakingDeferredRoutineOffsetHirom")&&Long(r,0xB6A5)==c.workingData.getInt("crystalOrbWeaponBreakingDeferredRoutineOffsetHirom")||RepeatedDoppelgangerEncounters.CanChain(c,Long(r,0xB6A5))),"Unrecognized idle-hook owner.");PreviousDispatcher=Long(r,0xB6A5);
+   Require(previous[0]==0x22&&(c.workingData.hasSetting("crystalOrbWeaponBreakingDeferredRoutineOffsetHirom")&&Long(r,0xB6A5)==c.workingData.getInt("crystalOrbWeaponBreakingDeferredRoutineOffsetHirom")||RepeatedDoppelgangerEncounters.CanChain(c,Long(r,0xB6A5))||NativeTrioPlacements.CanChain(c,Long(r,0xB6A5))),"Unrecognized idle-hook owner.");PreviousDispatcher=Long(r,0xB6A5);
   }
   var a=new Code();a.E(8,0xC2,0x20,0x48,0xDA,0x5A,0x8B,0x0B,0xC2,0x30);
   a.Long(0xAF,0x7E00DC);a.W(0xC9,map);a.If(0xD0,"done");
@@ -429,7 +429,7 @@ namespace SoMRandomizer.processing.common
   a.Long(0xAF,0x7ECF00+flag);a.W(0x29,255);a.W(0xC9,value);a.If(exact?(byte)0xD0:(byte)0xB0,"done");
   if(activeFlag>=0){a.Long(0xAF,0x7ECF00+activeFlag);a.W(0x29,255);a.W(0xC9,1);a.If(0xD0,"done");}
   for(int i=0;i<3;i++){
-   a.Long(0xAF,0x7EE7E7+i*512);a.W(0x29,255);a.W(0xC9,DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]);a.If(0xD0,"done");
+   a.Long(0xAF,0x7EE7E7+i*512);a.W(0x29,255);if(triple){a.W(0xC9,0x71);a.If(0xF0,"tripleSpecies"+i);a.W(0xC9,0x7A);a.If(0xD0,"done");a.Label("tripleSpecies"+i);}else{a.W(0xC9,DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]);a.If(0xD0,"done");}
    a.Long(0xAF,0x7EE791+i*512);a.W(0x29,128);a.If(0xF0,"done");
    a.Long(0xAF,0x7EE000+i*512);a.W(0x29,255);a.If(0xF0,"quiet"+i);a.W(0xC9,128);a.If(0xB0,"quiet"+i);
    foreach(int at in new[]{0x7EE060+i*512,0x7EE01C+i*512}){a.Long(0xAF,at);a.W(0x29,255);a.If(0xD0,"done");}a.Label("quiet"+i);
@@ -444,7 +444,7 @@ namespace SoMRandomizer.processing.common
   }
   a.Label("done");a.E(0x2B,0xAB,0xE2,0x10,0x7A,0xFA,0xC2,0x20,0x68,0x28);a.E(previous);a.E(0x6B);
   byte[] b=a.Bytes();CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Length);int start=c.workingOffset;Array.Copy(b,0,r,start,b.Length);c.workingOffset+=b.Length;
-  RepeatedDoppelgangerEncounters.Claim(c,map,start+0xC00000,completionEvent);
+  if(triple)NativeTrioPlacements.Claim(c,start+0xC00000);else RepeatedDoppelgangerEncounters.Claim(c,map,start+0xC00000,completionEvent);
   Start=start;End=c.workingOffset;r[0xB6A4]=0x22;Word(r,0xB6A5,start);r[0xB6A7]=(byte)((start>>16)+0xC0);
  }
     }

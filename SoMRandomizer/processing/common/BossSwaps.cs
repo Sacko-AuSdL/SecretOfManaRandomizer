@@ -81,6 +81,7 @@ namespace SoMRandomizer.processing.common
                 ReusableSlimeArena.Reset(context);
                 ReusableSlimeArena.Configure(settings, context);
                 RepeatedDoppelgangerEncounters.Configure(context);
+                NativeTrioPlacements.Configure(context);
                 TripleTonpoleBossArenaRedirect.reset(context);
                 DoppelgangerBossArenaRedirect.reset(context);
             }
@@ -337,8 +338,9 @@ namespace SoMRandomizer.processing.common
                     if (boss == TripleTonpoleBossArenaRedirect.BOSS_ID
                         && (randoMode != OpenWorldSettings.MODE_KEY
                             || (!BossEncounterRegistry.GetRandomPool(swapMap1).Contains(boss) && !BossEncounterRegistry.AllowsManualPilot(context,swapMap1,boss))
-                            || plandoMaps.Any(m => newBossNums[m] == boss)))
+                            || plandoMaps.Any(m => newBossNums[m] == boss) && !NativeTrioPlacements.CanRepeat(context,swapMap1,plandoMaps,newBossNums)))
                         throw new InvalidOperationException("Triple Tonpole plando is incompatible or duplicated.");
+                    if(randoMode==OpenWorldSettings.MODE_KEY&&!NativeTrioPlacements.CanAllocate(context,swapMap1,boss,plandoMaps,newBossNums))throw new InvalidOperationException("Plando exceeds accepted native multi-actor owner capacity.");
                     restrictedPositionBossesRemaining.Remove(boss);
                     newBossNums[swapMap1] = boss;
                     plandoMaps.Add(swapMap1);
@@ -382,11 +384,13 @@ namespace SoMRandomizer.processing.common
                             : swapMap1.allSupportedBosses;
                         byte boss = supportedBosses[r.Next() % supportedBosses.Length];
                         // don't allow duplicates of ones with hardcoded positions
-                        while (restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
+                        while ((randoMode==OpenWorldSettings.MODE_KEY&&!NativeTrioPlacements.CanAllocate(context,swapMap1,boss,assignedMaps,newBossNums)) || restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
                             && !(randoMode == OpenWorldSettings.MODE_KEY && (boss == BOSSID_LIMESLIME
                                 && ReusableSlimeArena.CanRepeatLime(context, swapMap1, assignedMaps, newBossNums)
                                 || boss == DoppelgangerBossArenaRedirect.BOSS_ID
-                                && RepeatedDoppelgangerEncounters.CanSelect(context, swapMap1, assignedMaps, newBossNums))))
+                                && RepeatedDoppelgangerEncounters.CanSelect(context, swapMap1, assignedMaps, newBossNums)
+                                || boss==TripleTonpoleBossArenaRedirect.BOSS_ID
+                                && NativeTrioPlacements.CanRepeat(context,swapMap1,assignedMaps,newBossNums))))
                         {
                             boss = supportedBosses[r.Next() % supportedBosses.Length];
                         }
@@ -911,7 +915,8 @@ namespace SoMRandomizer.processing.common
 
             outRom[context.workingOffset++] = 0xD0;
             bool foreignTriple = TripleTonpoleBossArenaRedirect.hasForeignTriple(context);
-            outRom[context.workingOffset++] = (byte)(0x12 + 9 + (foreignTriple ? 5 : 0));
+            int[] tripleDeathMaps=NativeTrioPlacements.RepeatedTriple(context)?NativeTrioPlacements.Maps(context,0x80):foreignTriple?new[]{TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context)}:new int[0];
+            outRom[context.workingOffset++] = (byte)(0x12 + 9 + tripleDeathMaps.Length*5);
 
             // new code here
             // AF DC 00 7E         LDA 7E00DC
@@ -925,16 +930,16 @@ namespace SoMRandomizer.processing.common
             outRom[context.workingOffset++] = 0x01;
             // F0 07               BEQ over
             outRom[context.workingOffset++] = 0xF0;
-            outRom[context.workingOffset++] = (byte)(0x07 + (foreignTriple ? 5 : 0));
-            if (foreignTriple)
+            outRom[context.workingOffset++] = (byte)(0x07 + tripleDeathMaps.Length*5);
+            for(int tripleIndex=0;tripleIndex<tripleDeathMaps.Length;tripleIndex++)
             {
                 // Extend the existing native multi-actor $7F8 suppression
                 // to the private native-equivalent Triple arena.
                 outRom[context.workingOffset++] = 0xC9;
-                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) & 0xFF);
-                outRom[context.workingOffset++] = (byte)(TripleTonpoleBossArenaRedirect.foreignPhysicalMap(context) >> 8);
+                outRom[context.workingOffset++] = (byte)(tripleDeathMaps[tripleIndex] & 0xFF);
+                outRom[context.workingOffset++] = (byte)(tripleDeathMaps[tripleIndex] >> 8);
                 outRom[context.workingOffset++] = 0xF0;
-                outRom[context.workingOffset++] = 0x07;
+                outRom[context.workingOffset++] = (byte)(7+(tripleDeathMaps.Length-tripleIndex-1)*5);
             }
             // LDA #07F8
             outRom[context.workingOffset++] = 0xA9;
