@@ -23,8 +23,8 @@ public sealed class NativeSlimeArenaScene
     static void Check(bool b,string why){if(!b)throw new Exception(why);}
     static ushort Word(byte[] r,int at){return (ushort)(r[at]|r[at+1]<<8);}
     static void Put(byte[] r,int at,int v){r[at]=(byte)v;r[at+1]=(byte)(v>>8);}
-    static int WidthFor(byte[] r,int map){return (map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
-    static int HeightFor(byte[] r,int map){return (map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
+    static int WidthFor(byte[] r,int map){return (map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
+    static int HeightFor(byte[] r,int map){return (map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
     public static byte[] Layer(byte[] r,int map,bool foreground,int flag34){
         int w=WidthFor(r,map),h=HeightFor(r,map);var result=new byte[w*h];
         var refs=VanillaMapUtil.getMapPieceReference(r,map);
@@ -44,14 +44,14 @@ public sealed class NativeSlimeArenaScene
         // process. Apply that recipe to a private source copy, never to another
         // production encounter or its objects.
         if(map==277){r=(byte[])r.Clone();VanillaBossMaps.TONPOLE.process(r,0x71);}
-        Check(map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
+        Check(map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
         var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map)};
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];if(map==237||map==244||map==46)s.ColorSources=new ushort[s.Pixels.Length];
-        if(map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
+        if(map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
             if(map==100||map==237||map==244)s.Backdrop=Word(r,0x80107+r[header+5]*9); // Native C2AA88 display-record backdrop.
             int bgHalf=(r[header+2]&0x40)!=0?192:0,fgHalf=(r[header+2]&0x80)!=0?192:0;
-            byte[] v=DecodeNativeBackground(r,map,map==260||map==79||nativeInitialTiles||map==347||map==46||map==277||map==317);
+            byte[] v=DecodeNativeBackground(r,map,map==72||map==260||map==79||nativeInitialTiles||map==347||map==46||map==277||map==317);
             var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(r,tileset));
             var pal=VanillaPaletteUtil.getMapPaletteSet(r,VanillaMapUtil.getHeader(r,map).getPaletteSet());ushort[] colors=new ushort[128];
             for(int p=1;p<8;p++)for(int c=1;c<16;c++)colors[p*16+c]=(ushort)(pal.getColor(p-1,c-1).getRed()/8|pal.getColor(p-1,c-1).getGreen()/8<<5|pal.getColor(p-1,c-1).getBlue()/8<<10);
@@ -63,7 +63,7 @@ public sealed class NativeSlimeArenaScene
                 // Mode1 orders BG1 above BG2 at equal priority. The roof's
                 // distant landscape is low BG2 behind its opaque low BG1 floor;
                 // treating every nonzero BG2 pixel as foreground replaces the roof.
-                bool foreground=bc!=0&&((map!=260&&map!=79&&map!=100&&map!=237&&map!=244&&map!=347&&map!=277&&map!=317&&map!=46)||ac==0||((b&0x2000)!=0&&(a&0x2000)==0));
+                bool foreground=bc!=0&&((map!=72&&map!=260&&map!=79&&map!=100&&map!=237&&map!=244&&map!=347&&map!=277&&map!=317&&map!=46)||ac==0||((b&0x2000)!=0&&(a&0x2000)==0));
                 s.Pixels[y*s.Width*16+x]=foreground?colors[((b>>10)&7)*16+bc]:ac!=0?colors[((a>>10)&7)*16+ac]:s.Backdrop;
                 if(s.ColorSources!=null)s.ColorSources[y*s.Width*16+x]=(ushort)(foreground?((b>>10)&7)*16+bc:ac!=0?((a>>10)&7)*16+ac:0);
             }
@@ -151,7 +151,7 @@ public sealed class NativeSlimeArenaScene
             }
             colors=banks.Select(b=>new ushort[]{transparent}.Concat(b.Where(c=>c!=transparent).OrderBy(c=>c)).ToArray()).ToArray();
         }
-        Check(banks.Count<=((Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4),"Exact composition exceeds owned BG palette banks; no quantization allowed.");PaletteCount=banks.Count;
+        Check(banks.Count<=((Map==72||Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4),"Exact composition exceeds owned BG palette banks; no quantization allowed.");PaletteCount=banks.Count;
         Palettes=new byte[banks.Count*32];
         for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
         var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();

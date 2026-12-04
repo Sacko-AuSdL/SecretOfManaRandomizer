@@ -1,0 +1,55 @@
+{
+  "status": "production enabled by automated acceptance; no individual manual pass claimed",
+  "productionCounts": {
+    "allowed": 1212,
+    "blocked": 232
+  },
+  "map": 72,
+  "newAdmissions": [
+    "Snow Dragon",
+    "Red Dragon",
+    "Blue Dragon",
+    "Watermelon",
+    "Dark Lich"
+  ],
+  "acceptanceBasis": "Previously accepted native BG2 renderers, scoped scenery compositor and ordinary Jehk completion; exact stock Mode1 pixel reference and both native collision planes; natural combat and rendering/resource assertions in representative Mesen runs.",
+  "resources": {
+    "backgroundBanks": 3,
+    "backgroundGlyphs": 95,
+    "tileDefinitions": 40,
+    "actorRecords": 3,
+    "activeBossRecords": 1,
+    "newObjectPrefixOwners": 0,
+    "newDonorArenas": 0
+  },
+  "events": "Unchanged native304 entrance and6BB/4E5 owned completion; cleared flag3F6, native038 return, HP/MP recovery, exact-once diagnostic Gold Key, cleared SRAM reload and autosave equivalence.",
+  "runtime": {
+    "JehkSnow": {
+      "Passed": true,
+      "Phase": "reload",
+      "Map": 92,
+      "Completed": 1,
+      "SavedDoor": 404,
+      "DebugAssisted": true
+    },
+    "JehkWatermelon": {
+      "Passed": true,
+      "Phase": "reload",
+      "Map": 92,
+      "Completed": 1,
+      "SavedDoor": 404,
+      "DebugAssisted": true
+    },
+    "JehkLich": {
+      "Passed": true,
+      "Phase": "reload",
+      "Map": 92,
+      "Completed": 1,
+      "SavedDoor": 404,
+      "DebugAssisted": true
+    }
+  },
+  "caveat": "Mesen entry and final HP are debug-assisted; natural weapon damage observed before assistance. Snow Dragon received weapon hits but did not damage the party during its bounded sample; unchanged native attacks/AI and attackable floor were separately checked.",
+  "manualAcceptance": "not performed; not required for this equivalent implementation under the current policy",
+  "manualTestROMsRequired": []
+}

@@ -55,7 +55,7 @@ public sealed class NativeRoofDragonGenerator : SpellShuffleTestGenerator
    if(ai!=0&&bi!=0&&(a&0x2000)==(b&0x2000))floor++;if(ai==0&&bi!=0)sky++;
   }
   if(s.Map==100&&(floor<10000||sky<10000))throw new Exception("Roof floor/landscape priority reference not exercised");
-  if(s.Graphics.Length>=0x4000||s.Palettes.Length!=(s.Map==100?160:128))throw new Exception("Roof atlas ownership exceeds BG2-6 / native CHR bounds");
+  if(s.Graphics.Length>=0x4000||s.Palettes.Length!=(s.Map==100?160:s.Map==72?96:128))throw new Exception("Roof atlas ownership exceeds BG2-6 / native CHR bounds");
  }
  static void Backdrop(byte[] o,byte[] r,int color){
   int native=0x80107+o[VanillaMapUtil.getObjectOffset(o,100)+5]*9;
