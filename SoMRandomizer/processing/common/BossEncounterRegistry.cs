@@ -73,6 +73,7 @@ namespace SoMRandomizer.processing.common
             pool = pool.Concat(AcceptedBlueSpikePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             if(NativeTrioPlacements.Supports(slot.originalMapNum,0x80))pool=pool.Concat(new byte[]{0x80}).Distinct().ToArray();
+            if(NativeTrioPlacements.PocketMaps.Contains(slot.originalMapNum)&&NativeTrioPlacements.Supports(slot.originalMapNum,0x81))pool=pool.Concat(new byte[]{0x81}).Distinct().ToArray();
             // These native layer-1 rooms use the ordinary single-actor death
             // callback. Vampire/Buffy share controller 4 and resource 15; their
             // initialization preserves these rooms' active scenery/collision.
@@ -154,7 +155,7 @@ namespace SoMRandomizer.processing.common
             if (NativeTrioPlacements.Supports(physical,boss)||NativeTrioPlacements.Prototype(context,physical,boss))
             {
                 adapter="NativeTrioPlacements";kind=BossExecutionKind.Direct;encounterEvent=boss==0x80?NativeTrioPlacements.Completion(context,physical):RepeatedDoppelgangerEncounters.Completion(context,physical);
-                condition=boss==0x80?"Three final transformed deaths; entry resets E3 before native door":"Native all-three shadow status gate; controlled living event owner";
+                condition=boss==0x80?(NativeTrioPlacements.RepeatedTriple(context)?"Three native terminal-death statuses; independent location completion; controlled living owner":"Three native terminal deaths; E3 reset before native door"):"Native all-three shadow status gate; controlled living event owner";
                 resources.Add("Three native actors; Jabber reuses three alternate-state records, Tropicallo expands to five preserving two NPCs, other maps add16 bytes; prefix capacity bounded to two singleton owners; native scenery/doors and original destination completion");
             }
             else if (slot == VanillaBossMaps.DOOMSWALL && (boss == 0x80 || boss == 0x81))

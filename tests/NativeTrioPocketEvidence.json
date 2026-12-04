@@ -1,0 +1,117 @@
+{
+  "status": "production enabled by automated acceptance; manual acceptance not claimed",
+  "productionCounts": {
+    "allowed": 1218,
+    "blocked": 226
+  },
+  "admissions": [
+    {
+      "map": 79,
+      "boss": "Triple Tonpole",
+      "execution": "native direct"
+    },
+    {
+      "map": 79,
+      "boss": "Doppelgangers",
+      "execution": "native direct"
+    },
+    {
+      "map": 317,
+      "boss": "Triple Tonpole",
+      "execution": "native direct"
+    },
+    {
+      "map": 317,
+      "boss": "Doppelgangers",
+      "execution": "native direct"
+    },
+    {
+      "map": 244,
+      "boss": "Triple Tonpole",
+      "execution": "native direct"
+    },
+    {
+      "map": 244,
+      "boss": "Doppelgangers",
+      "execution": "native direct"
+    }
+  ],
+  "basis": "Accepted native trio/shadow templates, existing two-prefix allocator and controlled-owner completion; no new renderer or AI. New destination-owned contracts and scoped coordinates only.",
+  "geometry": [
+    {
+      "Entry": [
+        16,
+        20
+      ],
+      "Validated": "Native3x3 pockets; centers >=32pixels apart; connected to previously accepted combat anchor; unchanged entry reuses prior natural-combat evidence",
+      "Plane": 2,
+      "Map": 79,
+      "Positions": [
+        20,
+        21,
+        22,
+        21,
+        20,
+        19
+      ]
+    },
+    {
+      "Entry": [
+        18,
+        27
+      ],
+      "Validated": "Native3x3 pockets; centers >=32pixels apart; connected to previously accepted combat anchor; unchanged entry reuses prior natural-combat evidence",
+      "Plane": 2,
+      "Map": 317,
+      "Positions": [
+        18,
+        24,
+        18,
+        22,
+        20,
+        24
+      ]
+    },
+    {
+      "Entry": [
+        16,
+        49
+      ],
+      "Validated": "Native3x3 pockets; centers >=32pixels apart; connected to previously accepted combat anchor; unchanged entry reuses prior natural-combat evidence",
+      "Plane": 2,
+      "Map": 244,
+      "Positions": [
+        17,
+        46,
+        17,
+        44,
+        19,
+        46
+      ]
+    }
+  ],
+  "nativeScenery": "Byte-identical native background VRAM/palettes, piece refs, doors and both collision planes; Kilroy preserves all four platform states. Other arena object records unchanged.",
+  "progression": "Same native381/36A/422 death events and rewards; Triple E3 reset before37F/36B/421 native doors; shadows use existing controlled-owner6D6 group completion; all partial deaths/wipe masks and cleared SRAM/return/autosave checked.",
+  "runtime": {
+    "PocketBorealKilroyFinal": {
+      "Passed": true,
+      "Map": 92,
+      "NaturalDamage": true,
+      "Transforms": 0,
+      "Completed": 2,
+      "DebugAssistedFinalDeaths": true
+    },
+    "PocketBuffyBorealFinal": {
+      "Passed": true,
+      "Map": 92,
+      "NaturalDamage": true,
+      "Transforms": 0,
+      "Completed": 2,
+      "DebugAssistedFinalDeaths": true
+    }
+  },
+  "runtimeBasis": "Natural damage for both families. All shadow actors move via the native character updater; native boss-AI counter does not count shadows. Entry and final HP assistance are explicitly diagnostic. Actual native reset/Continue checked.",
+  "capacity": "Single Triple in these three new arenas. Repeated Triple remains limited to accepted204/489 pair; original shadow repeat and two-prefix protections retained.",
+  "manualAcceptance": "not performed; equivalent implementation verified automatically",
+  "manualTestROMsRequired": []
+}

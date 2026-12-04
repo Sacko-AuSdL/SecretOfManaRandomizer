@@ -25,6 +25,8 @@ public static class NativeTrioPlacements {
  public static int Completion(RandoContext c,int map){if(!RepeatedTriple(c))return 0x6D2;int index=Array.IndexOf(Maps(c,0x80),map);if(index<0)throw new InvalidOperationException("Unowned repeated Triple completion");return 0x6D2+index;}
  internal static bool CanChain(RandoContext c,int previous){return RepeatedTriple(c)&&c.workingData.hasSetting(LastTripleOwner)&&c.workingData.getInt(LastTripleOwner)==previous;}
  internal static void Claim(RandoContext c,int cpu){if(RepeatedTriple(c))c.workingData.setInt(LastTripleOwner,cpu);}
+ public const string PocketPilot="NativeTrioPocketPilot";
+ public static readonly int[] PocketMaps={79,244,317};
  public const string AdditionalTriplePilot="NativeAdditionalTriplePilot";
  public static readonly int[] AdditionalTripleMaps={204,213,226,230,231,232,488,489};
  public static bool TripleWalkon(int map){return map==204||map==213||map==226;}
@@ -32,6 +34,9 @@ public static class NativeTrioPlacements {
  public static readonly int[] IceShadowPositions={8,14,14,14,12,17};
  public const string ShadowKey="NativeTrioShadowMap",TripleKey="NativeTrioTripleMap";
  public static readonly Dictionary<int,int[]> Positions=new Dictionary<int,int[]> {
+   { 79, new[]{20,21,22,21,20,19} },
+   { 244, new[]{17,46,17,44,19,46} },
+   { 317, new[]{18,24,18,22,20,24} },
    { 100, new[]{16,20,13,19,19,19} },
    { 143, new[]{17,38,15,36,19,36} },
    { 166, new[]{14,6,13,9,17,9} },
@@ -51,14 +56,14 @@ public static class NativeTrioPlacements {
    { 488, new[]{12,12,12,8,10,10} },
    { 489, new[]{12,12,12,8,10,10} }
  };
- public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).ToArray();
+ public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).Concat(PocketMaps).ToArray();
  public static int TripleEntryEvent(int map){return EntryEvents[map];}
- static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{204,0x5EC},{213,0x5F0},{226,0x5F4},{230,0x5EE},{231,0x5F2},{232,0x5F6},{488,0x424},{489,0x543},{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
+ static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{79,0x37F},{244,0x421},{317,0x36B},{204,0x5EC},{213,0x5F0},{226,0x5F4},{230,0x5EE},{231,0x5F2},{232,0x5F6},{488,0x424},{489,0x543},{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
  public static bool Supports(int map,int boss){return boss==0x81?(Positions.ContainsKey(map)&&map!=277||map==361):boss==0x80&&TripleMaps.Contains(map);}
- public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&(boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
+ public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&((boss==0x80||boss==0x81)&&PocketMaps.Contains(map)&&Flag(c,PocketPilot)||boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
  public static bool Has(RandoContext c,int map,int boss){return Maps(c,boss).Contains(map);}
- public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return map==361?new DoppelgangerEncounterExpansion.ShadowDestination(361,0x26,3,0x66A,0x2C3,0x704,0x669,0x2C2):map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map);}
+ public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return map==79?new DoppelgangerEncounterExpansion.ShadowDestination(79,0x27,4,0x381,0x145,0x724,0x380,0x14D):map==244?new DoppelgangerEncounterExpansion.ShadowDestination(244,0x4E,2,0x422,0x93,0x731,0x421,0x153):map==317?new DoppelgangerEncounterExpansion.ShadowDestination(317,0x1B,4,0x36A,0x1C3,0x7CF,0x36B,0x19F):map==361?new DoppelgangerEncounterExpansion.ShadowDestination(361,0x26,3,0x66A,0x2C3,0x704,0x669,0x2C2):map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map);}
  internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
   int count=assignments.Count(p=>p.Value==0x80);bool independent=count==2&&SafeOwners(assignments);
   if(count>1&&!independent)throw new InvalidOperationException("Repeated Triple requires the accepted Dragon Worm/Lime pair and only native Jehk/Ice shadow owners.");

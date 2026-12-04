@@ -19,8 +19,8 @@ foreach($case in $cases){$p=Native-Pins;$p[$case[3]]='Mantis-Ant';$p[$case[6]]='
  [NativeLandingAdmissionChecks]::Run($padded,$a.Rom,$a.Generator,$control.Rom,$control.Generator,$case[0],$case[1],$case[4])
  $b=Generate $p;if(-not(Same $a.Rom $b.Rom)){throw 'Nondeterministic native landing admission.'}
 }
-$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1212){throw "Count $count"}
-'PASS six new native pairs; 1212 allowed / 232 blocked; all planned cases deterministic.'
+$count=0;foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destinations()){$pool=[SoMRandomizer.processing.common.BossEncounterRegistry]::GetRandomPool($slot);if($pool.Length -ne @($pool|Sort-Object -Unique).Count){throw 'Duplicate weight.'};$count+=$pool.Length};if($count -ne 1218){throw "Count $count"}
+'PASS six new native pairs; 1218 allowed / 226 blocked; all planned cases deterministic.'
 # Three independent native landing species, two native trio prefix owners,
 # segmented renderer and two reusable Lime encounters in a normal seed.
 $p=Native-Pins;$p.spikeyTiger='Mantis-Ant';$p.springBeak='Mantis-Ant';$p.axeBeak='Mantis-Ant';$p.tripleTonpole='Spikey-Tiger';$p.tonpole='Axe-Beak';$p.doppelgangers='Spring-Beak';$p.mechRider1='Triple-Tonpole';$p.doomsWall='Doppelgangers';$p.mantisAnt='Lime-Slime';$p.tropicallo='Lime-Slime';$p.limeSlime='Mantis-Ant';$mixed=Generate $p
