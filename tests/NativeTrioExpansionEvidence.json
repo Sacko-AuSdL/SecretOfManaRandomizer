@@ -1,0 +1,185 @@
+{
+  "runtimeLimit": "Natural movement/damage verified before assisted final HP; automated Mesen is not manual acceptance. Native combat entry phases used. No screenshots needed.",
+  "geometry": "Native3x3 attack pockets connected to accepted ordinary replacement anchor; two native collision planes, scenery VRAM/CGRAM, map pieces, native doors and unrelated object records compared.",
+  "capacity": "At most two prefix expansions shared by all owners. Existing repeated Triple204/489 and native Jehk/ship/Ice shadow guards unchanged in this admission commit.",
+  "corrections": [
+    "Great Viper reuses its existing ordinary-replacement layer recipe.",
+    "Undine shadows reuse the two accepted AF floor-tile edits skipped by the old early-return path.",
+    "New Triple singles use counter-free terminal-death dispatch instead of entrance-specific shared E3 resets."
+  ],
+  "admissions": [
+    {
+      "map": 347,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 347,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 310,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 310,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 377,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 377,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 325,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 325,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 111,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 111,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 60,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 60,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 119,
+      "bossId": 128,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 119,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    },
+    {
+      "map": 277,
+      "bossId": 129,
+      "manualAcceptance": "not performed",
+      "execution": "native direct",
+      "acceptance": "accepted implementation reused; automated acceptance"
+    }
+  ],
+  "basis": "Accepted native actor templates, bounded object-prefix allocator, Fix3 terminal-status controlled dispatcher; unchanged native AI, scenery and destination completion. No new rendering architecture.",
+  "productionCounts": {
+    "blocked": 211,
+    "directSubstitutions": 1177,
+    "existingRedirects": 18,
+    "nativeIdentities": 38,
+    "allowed": 1233
+  },
+  "manualTestROMsRequired": [],
+  "runtime": [
+    {
+      "fixture": "TrioMinotaurSpikeyFinal",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          3,
+          6
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    },
+    {
+      "fixture": "TrioMetalGorgonNativeEntry",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          1,
+          7
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    },
+    {
+      "fixture": "TrioViperUndineFixed",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          5,
+          1
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    },
+    {
+      "fixture": "TrioSpringBlueNativeEntry",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          3,
+          4
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    }
+  ],
+  "progression": "All partial death masks, controlled living event owner, wipe suppression/native GameOver, transformation callback0, destination-owned original rewards, exact once, clear flags, cleared SRAM reload and autosave equivalence checked."
+}

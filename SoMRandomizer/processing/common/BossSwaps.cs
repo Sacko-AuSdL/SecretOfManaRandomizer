@@ -463,6 +463,12 @@ namespace SoMRandomizer.processing.common
                         && !NativeTrioPlacements.Prototype(context,testMap.originalMapNum,bossNum))
                         throw new InvalidOperationException("Unsafe Doppelganger redirect.");
                     if (!NativeTrioPlacements.Has(context,testMap.originalMapNum,bossNum) && testMap != VanillaBossMaps.MECHRIDER1 && testMap != VanillaBossMaps.DOOMSWALL && context.doppelgangerExpansion == null) DoppelgangerBossArenaRedirect.createForeign(outRom, context);
+                    if (testMap == VanillaBossMaps.TONPOLE && NativeTrioPlacements.Has(context,277,bossNum))
+                    {
+                        // Same accepted native cave floor as ordinary/Triple replacements.
+                        outRom[0xD635F] = 0xAF;
+                        outRom[0xD636A] = 0xAF;
+                    }
                     Logging.log("Boss map " + testMap + " has boss Doppelgangers (129)", "spoiler");
                     continue;
                 }
