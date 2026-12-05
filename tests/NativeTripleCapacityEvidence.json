@@ -1,0 +1,65 @@
+{
+  "shadowOwnersWithRepeatedTriple": [
+    72,
+    361
+  ],
+  "manualTestROMsRequired": [],
+  "reviewedPairs": [
+    [
+      204,
+      489
+    ],
+    [
+      347,
+      489
+    ],
+    [
+      310,
+      489
+    ],
+    [
+      377,
+      489
+    ],
+    [
+      325,
+      489
+    ],
+    [
+      111,
+      489
+    ],
+    [
+      60,
+      489
+    ],
+    [
+      119,
+      489
+    ]
+  ],
+  "maxExpandedObjectPrefixes": 2,
+  "productionCounts": {
+    "allowed": 1233,
+    "blocked": 211
+  },
+  "maxTripleEncounters": 2,
+  "capacityPolicy": "Two total Triple encounters, only native Lime plus one reviewed destination; additional foreign-shadow prefix owners, all other pairs and third Triple owners remain rejected.",
+  "acceptanceBasis": "Previously accepted Fix3 native Lime/Dragon Worm multi-owner implementation plus individually verified new arena contracts and natural-combat Mesen evidence in NativeTrioExpansionEvidence.json. Policy extension only; no new rendering or combat implementation.",
+  "maxPrefixBytes": 32,
+  "completion": "Accepted Fix3 counter-free three-terminal-status dispatch, separate6D2/6D3 events and destination flags; no shared E3 state.",
+  "status": "production enabled by automated equivalence; no new manual pass claimed",
+  "automated": {
+    "pairConfigurations": 7,
+    "bothCompletionOrders": true,
+    "exactOnceRewardAttributes": true,
+    "dispatcherCases": 10752,
+    "acceptedFix3ByteIdentical": true,
+    "clearedSaveContinuation": true,
+    "unreviewedPairsAndThirdOwnerRejected": true,
+    "wipeAndUncontrolledOwnerSuppressed": true,
+    "unexpectedLiveTransformNotCounted": true,
+    "actualRandomSelection": true,
+    "nativeJehkIceShadowsAndTwoReusableLimeOwners": true
+  }
+}

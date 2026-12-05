@@ -7,7 +7,7 @@ public static class NativeTrioPlacements {
  const string Policy="NativeRepeatedTriplePolicy",Runtime="NativeRepeatedTripleRuntime";
  static bool Flag(RandoContext c,string key){return c!=null&&c.workingData.hasSetting(key)&&c.workingData.getBool(key);}
  internal static void Configure(RandoContext c){c.workingData.setBool(Policy,true);c.workingData.setBool(Runtime,false);}
- static bool ReviewedPair(IEnumerable<int> maps){return maps.OrderBy(m=>m).SequenceEqual(new[]{204,489});}
+ static bool ReviewedPair(IEnumerable<int> maps){var owned=maps.OrderBy(m=>m).ToArray();return owned.Length==2&&owned[1]==489&&(owned[0]==204||ExtendedMaps.Contains(owned[0]));}
  // This is a joint owner budget, not an unlimited per-species duplication switch.
  static bool SafeOwners(IEnumerable<KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>> owners){
   var all=owners.ToArray();return ReviewedPair(all.Where(p=>p.Value==0x80).Select(p=>p.Key.originalMapNum))&&all.Where(p=>p.Value==0x81).All(p=>p.Key.originalMapNum==72||p.Key.originalMapNum==361);
@@ -86,7 +86,7 @@ public static class NativeTrioPlacements {
  public static DoppelgangerEncounterExpansion.ShadowDestination Destination(int map){return ExtendedDestinations.SingleOrDefault(d=>d.Map==map)??(map==79?new DoppelgangerEncounterExpansion.ShadowDestination(79,0x27,4,0x381,0x145,0x724,0x380,0x14D):map==244?new DoppelgangerEncounterExpansion.ShadowDestination(244,0x4E,2,0x422,0x93,0x731,0x421,0x153):map==317?new DoppelgangerEncounterExpansion.ShadowDestination(317,0x1B,4,0x36A,0x1C3,0x7CF,0x36B,0x19F):map==361?new DoppelgangerEncounterExpansion.ShadowDestination(361,0x26,3,0x66A,0x2C3,0x704,0x669,0x2C2):map==277?new DoppelgangerEncounterExpansion.ShadowDestination(277,0xA0,1,0x233,-1,0x70B,0x232,0x144,0x147):DoppelgangerEncounterExpansion.ShadowDestinations.Single(d=>d.Map==map));}
  internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
   int count=assignments.Count(p=>p.Value==0x80);bool independent=count==2&&SafeOwners(assignments);
-  if(count>1&&!independent)throw new InvalidOperationException("Repeated Triple requires the accepted Dragon Worm/Lime pair and only native Jehk/Ice shadow owners.");
+  if(count>1&&!independent)throw new InvalidOperationException("Repeated Triple requires a reviewed native Lime pair and only native Jehk/Ice shadow owners.");
   c.workingData.setBool(Runtime,Flag(c,Policy)&&independent);
   if(Flag(c,RepeatedTriplePilot)&&!independent)throw new InvalidOperationException("Repeated Triple proof requires its two reviewed native owners");
   foreach(int boss in new[]{0x80,0x81}){
