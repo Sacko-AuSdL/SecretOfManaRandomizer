@@ -7,7 +7,7 @@ public static class NativeTrioPlacements {
  const string Policy="NativeRepeatedTriplePolicy",Runtime="NativeRepeatedTripleRuntime";
  static bool Flag(RandoContext c,string key){return c!=null&&c.workingData.hasSetting(key)&&c.workingData.getBool(key);}
  internal static void Configure(RandoContext c){c.workingData.setBool(Policy,true);c.workingData.setBool(Runtime,false);}
- static bool ReviewedPair(IEnumerable<int> maps){var owned=maps.OrderBy(m=>m).ToArray();return owned.Length==2&&owned[1]==489&&(owned[0]==204||ExtendedMaps.Contains(owned[0]));}
+ static bool ReviewedPair(IEnumerable<int> maps){var owned=maps.OrderBy(m=>m).ToArray();return owned.Length==2&&owned[1]==489&&(owned[0]==204||ExtendedMaps.Contains(owned[0])||MultiRecordMaps.Contains(owned[0])||owned[0]==72);}
  // This is a joint owner budget, not an unlimited per-species duplication switch.
  static bool SafeOwners(IEnumerable<KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>> owners){
   var all=owners.ToArray();return ReviewedPair(all.Where(p=>p.Value==0x80).Select(p=>p.Key.originalMapNum))&&all.Where(p=>p.Value==0x81).All(p=>p.Key.originalMapNum==72||p.Key.originalMapNum==361);
