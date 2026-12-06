@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-06",
+  "admissions": [
+    {
+      "map": 100,
+      "boss": 121,
+      "execution": "native direct",
+      "acceptance": "Accepted compositor and native fade reused; automated acceptance",
+      "manualPass": "not performed"
+    },
+    {
+      "map": 237,
+      "boss": 121,
+      "execution": "native direct",
+      "acceptance": "Accepted compositor and native fade reused; automated acceptance",
+      "manualPass": "not performed"
+    },
+    {
+      "map": 244,
+      "boss": 121,
+      "execution": "native direct",
+      "acceptance": "Accepted compositor and native fade reused; automated acceptance",
+      "manualPass": "not performed"
+    },
+    {
+      "map": 277,
+      "boss": 121,
+      "execution": "native direct",
+      "acceptance": "Accepted compositor and native fade reused; automated acceptance",
+      "manualPass": "not performed"
+    }
+  ],
+  "paletteOwnership": "BG1..5 exact destination scenery; BG0/UI unchanged; native Dark Lich BG6/7 retained. Original scene allocation remains unchanged for existing accepted bosses. No colour quantization.",
+  "verified": "Exact RGB pixels, separate CHR/palette ownership, native AI bytes, collision planes and reachable melee pockets, unchanged native doors/events/location rewards, cleared continuation and deterministic production generation. Conditional Undine and fortress animated palettes preserved.",
+  "existingScenes": "20 existing scene/state payloads byte-identical across old and new implementations, including both collision payloads.",
+  "runtime": {
+    "LichRoofFortress8.log": {
+      "Passed": true,
+      "Map": 92,
+      "Completed": 2,
+      "SavedDoor": 404,
+      "NaturalDamage": true,
+      "Menu": true,
+      "DebugAssistedFinalDeath": true
+    },
+    "LichBuffyProduction2.log": {
+      "Passed": true,
+      "Map": 92,
+      "Completed": 1,
+      "SavedDoor": 404,
+      "NaturalDamage": true,
+      "Menu": true,
+      "DebugAssistedFinalDeath": true
+    },
+    "LichUndine7.log": {
+      "Passed": true,
+      "Map": 92,
+      "Completed": 1,
+      "SavedDoor": 404,
+      "NaturalDamage": true,
+      "Menu": true,
+      "DebugAssistedFinalDeath": true
+    }
+  },
+  "naturalCombat": "Native weapon contact in all four destinations; incoming damage/native spells observed in Mech Rider III, Buffy and Undine; roof combat did not establish incoming damage. Native gradual fade observed on roof (86 distinct BG6,32 BG7 colors) and Undine. Pure CPU checks verify unchanged native fade cadence and state restoration in every admitted map.",
+  "runtimeLimits": "AI and normal input active; diagnostic entry and final HP assistance used. Debug completion is supplemental, not the combat acceptance basis. No manual acceptance inferred.",
+  "coexistence": "Normal Random deterministic replay; two Lich scenery owners, Snap/native Lime Triple pair, Ice shadows and two foreign Lime owners deterministic; shared prefix guards retained.",
+  "build": "Dependency-isolated Debug build passed, 0 errors/27 pre-existing warnings.",
+  "counts": {
+    "allowed": 1248,
+    "blocked": 196,
+    "directSubstitutions": 1192,
+    "nativeIdentities": 38,
+    "existingRedirects": 18
+  },
+  "gatedPrototype": {
+    "map": 347,
+    "boss": 121,
+    "blocker": "BG2 tile at VRAM$7400 retains scenery palette2 instead of native Lich6/7; post-menu graphical ownership mismatch. Not admitted.",
+    "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\native-multi-record-20261206\\lich-runtime\\LichBuffyMinotaur.sfc",
+    "sha256": "B50052720F7E3671E738116293707707C35AAE77E1DEBB9B4A8CB3BA788EAA22"
+  },
+  "otherFindings": "Hydra multi-actor floor-layer contract remains unresolved. Fire Gigas exact scene needs30 palette groups with current composition; no public change. No new redirects."
+}

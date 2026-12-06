@@ -16,7 +16,8 @@ public sealed class NativeSlimeArenaScene
     public byte[] Bg,Fg,Ids,Definitions,Collisions,ForegroundCollisions,Graphics,Palettes;
     // Kettle Kin animates native colour slots 6/14 in BG1. Preserve its
     // original banks and every native colour index instead of relocating it.
-    public int PaletteBase {get{return Map==46?1:2;}}
+    int paletteBaseOverride;
+    public int PaletteBase {get{return paletteBaseOverride==1||Map==46?1:2;}}
     public ushort[] Pixels;
     public ushort Backdrop;
     ushort[] ColorSources;
@@ -38,14 +39,15 @@ public sealed class NativeSlimeArenaScene
     static int Pixel(byte[] raw,ushort tile,int x,int y){return Index(raw,tile&1023,(tile&0x4000)!=0?7-x:x,(tile&0x8000)!=0?7-y:y);}
     static string Key(IEnumerable<ushort> a){return String.Join(",",a.OrderBy(v=>v).Select(v=>v.ToString("X4")).ToArray());}
     static byte[] Encode(byte[] indices){var b=new byte[32];for(int y=0;y<8;y++)for(int x=0;x<8;x++)for(int bit=0;bit<4;bit++)b[y*2+bit/2*16+bit%2]|=(byte)(((indices[y*8+x]>>bit)&1)<<(7-x));return b;}
-    public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3,bool nativeInitialTiles=false)
+    public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3,bool nativeInitialTiles=false,int paletteBase=0)
     {
         // Preserve the existing Undine floor edits made by the native slot
         // process. Apply that recipe to a private source copy, never to another
         // production encounter or its objects.
         if(map==277){r=(byte[])r.Clone();VanillaBossMaps.TONPOLE.process(r,0x71);}
         Check(map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
-        var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map)};
+        Check(paletteBase==0||paletteBase==1,"Unreviewed background palette base");
+        var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase};
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];if(map==237||map==244||map==46)s.ColorSources=new ushort[s.Pixels.Length];
         if(map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;

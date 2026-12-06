@@ -1,0 +1,12 @@
+using System;using System.Linq;using SoMRandomizer.processing.common;
+public static class NativeLowPaletteChecks{
+ static void Check(bool ok,string why){if(!ok)throw new Exception(why);}
+ public static string Run(byte[] o,byte[] r,NativeBg2FortressGenerator g,byte[] control,SpellShuffleTestGenerator cg,int map){
+  var result=NativeBg2FortressGenerator.Verify(o,r,g,control,cg,map,0x79);var scene=NativeSlimeArenaScene.Create(o,map,map==347?2:map==277?0:3,false,1);var actual=VampireArenaChecks.Load(r,map,0);var before=VampireArenaChecks.Load(control,map,0);
+  Check(scene.PaletteBase==1&&scene.PaletteCount<=5,"New Lich scene overlaps BG0/UI or native BG6/7");Check(actual.Cpu.Memory.Skip(0x7E0600+32).Take(scene.Palettes.Length).SequenceEqual(scene.Palettes),"Live scene palette cache differs");Check(actual.Cpu.Memory.Skip(0x7E0600).Take(32).SequenceEqual(before.Cpu.Memory.Skip(0x7E0600).Take(32)),"Native BG0/UI palette changed");
+  scene.ValidatePixels(o);if(map==347){var probe=(byte[])control.Clone();var actor=VanillaMapUtil.getObjects(probe,map)[0];actor.setEventVisMinimum(2);actor.setEventVisMaximum(2);VanillaMapUtil.putObject(probe,actor,map,0);before=VampireArenaChecks.Load(probe,map,0);}NativeRoofDragonGenerator.VerifyNativePriority(o,scene,before);
+  int death=map==100?0x52F:map==237?0x4A4:map==244?0x422:map==347?0x2CA:0x233,flag=map==100?0x35:map==237?0x75:map==244?0x4E:map==347?0x2C:0xA0,phase=map==100?5:map==237?1:map==244?1:map==347?2:0;
+  SystematicBossStageBChecks.Machine expected=null;foreach(var bytes in new[]{control,r}){var m=new SystematicBossStageBChecks.Machine(bytes);m.Map=map;m.Flags[flag]=(byte)phase;m.Run(death);Check(m.Flags[flag]>phase,"Native completion flag");if(expected==null)expected=m;else Check(m.Flags.SequenceEqual(expected.Flags)&&m.Items.SequenceEqual(expected.Items)&&m.Orbs==expected.Orbs&&m.PrizeWrites==expected.PrizeWrites&&m.Doors.SequenceEqual(expected.Doors),"Location reward/return differs");var saved=m.Reload(map==277?0x144:map==347?0x151:map==244?0x153:map==237?0x3F7:0x35D);if(map==237){saved.Run(0x4A3);Check(saved.Map!=map,"Cleared native Mech Rider III entrance guard");}else Check(VanillaMapUtil.getObjects(bytes,map).All(a=>saved.Flags[a.getEventVisFlag()]<a.getEventVisMinimum()||saved.Flags[a.getEventVisFlag()]>a.getEventVisMaximum()),"Cleared save respawn");}
+  return result+"; exact RGB colours in BG1..5, unchanged BG0/UI, native Lich6/7, native reward/return/clear save";
+ }
+}
