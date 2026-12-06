@@ -88,13 +88,13 @@ namespace SoMRandomizer.processing.common
         // Reuse the accepted lower-floor single-actor trial and completion shell.
         public static readonly byte[] OrdinaryJehkBosses = { 0x57,0x5A,0x60,0x62,0x63,0x64,0x65,0x66,0x72,0x78 };
         public static bool IsDirectJehk(byte boss)
-        { return NativeSlimeArenaRendering.IsBg2Boss(boss) || OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_AXEBEAK || boss == BOSSID_BLUESPIKE || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_DRAGONWORM || boss == BOSSID_HYDRA || boss == BOSSID_BOREAL || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
+        { return boss==0x80 || NativeSlimeArenaRendering.IsBg2Boss(boss) || OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_AXEBEAK || boss == BOSSID_BLUESPIKE || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_DRAGONWORM || boss == BOSSID_HYDRA || boss == BOSSID_BOREAL || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
 
         // Imported single-actor native geometry uses the SAME importer already
         // used by the Doom/Shade adapters, not guessed Jehk collision compatibility.
         // No global jump-position operands, transformations or Mode-7 bosses.
         public static readonly byte[] JehkBosses = {
-            DoppelgangerBossArenaRedirect.BOSS_ID, BOSSID_MANTISANT, 0x73,0x75,0x77,0x6E,0x79,
+            DoppelgangerBossArenaRedirect.BOSS_ID, 0x80, BOSSID_MANTISANT, 0x73,0x75,0x77,0x6E,0x79,
             BOSSID_FROSTGIGAS, BOSSID_FIREGIGAS, BOSSID_THUNDERGIGAS,
             BOSSID_MINOTAUR, BOSSID_JABBER, BOSSID_SNAPDRAGON,
             BOSSID_METALMANTIS, BOSSID_GORGON, BOSSID_VAMPIRE,
@@ -218,7 +218,7 @@ namespace SoMRandomizer.processing.common
                 var native = VanillaMapUtil.getObjects(c.originalRom, MAPNUM_DOPPEL_ARENA);
                 for (int i = 0; i < native.Count; i++)
                 { native[i].setNeverVisible(); VanillaMapUtil.putObject(rom, native[i], MAPNUM_DOPPEL_ARENA, i); }
-                if (DirectJehk)
+                if (DirectJehk && JehkBoss!=0x80)
                 {
                     new DirectBossFloor(rom, MAPNUM_DOPPEL_ARENA).RequirePocket(14, 16, 1, 0x4A, 0);
                     var actorSource = NativeSlimeArenaRendering.IsBg2Boss(JehkBoss) || OrdinaryJehkBosses.Contains(JehkBoss) || JehkBoss == BOSSID_SNAPDRAGON || JehkBoss == BOSSID_SPIKEY || JehkBoss == BOSSID_KETTLEKIN || JehkBoss == BOSSID_TONPOLE || JehkBoss == BOSSID_GREATVIPER || JehkBoss == BOSSID_DRAGONWORM || JehkBoss == BOSSID_HYDRA || JehkBoss == BOSSID_BOREAL || JehkBoss == BOSSID_SPRINGBEAK || JehkBoss == BOSSID_TROPICALLO || JehkBoss == BOSSID_HEXAS || JehkBoss == BOSSID_JABBER

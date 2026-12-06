@@ -448,9 +448,10 @@ namespace SoMRandomizer.processing.common
                 byte bossNum = newBossNums[testMap];
                 if (testMap == VanillaBossMaps.DOPPELGANGERS)
                 {
+                    if(bossNum==0x80&&NativeTrioPlacements.Has(context,72,bossNum))context.workingData.setInt(TripleTonpoleBossArenaRedirect.PROPERTY_SLOT_MAP,72);
                     context.workingData.setInt(DoppelgangerBossArenaRedirect.PROPERTY_NATIVE_BOSS, bossNum);
                     Logging.log("Boss map Doppelgangers has boss " + (bossNum == DoppelgangerBossArenaRedirect.BOSS_ID
-                        ? "Doppelgangers" : context.namesOfThings.getOriginalName(NamesOfThings.INDEX_ENEMIES_START + bossNum)) + " (" + bossNum + ")", "spoiler");
+                        ? "Doppelgangers" : bossNum==0x80 ? "Triple Tonpole" : context.namesOfThings.getOriginalName(NamesOfThings.INDEX_ENEMIES_START + bossNum)) + " (" + bossNum + ")", "spoiler");
                     if (bossNum != DoppelgangerBossArenaRedirect.BOSS_ID && context.doppelgangerExpansion == null)
                         DoppelgangerBossArenaRedirect.createReverse(outRom, context, bossNum);
                     // No synthetic stat/species lookup or ordinary one-object patch.

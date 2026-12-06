@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-06",
+  "acceptanceBasis": "Previously accepted native multi-actor allocation, transformations and controlled completion reused; automated acceptance. No manual pass inferred.",
+  "admissions": [
+    {
+      "map": 430,
+      "boss": 128,
+      "execution": "native direct"
+    },
+    {
+      "map": 430,
+      "boss": 129,
+      "execution": "native direct"
+    },
+    {
+      "map": 408,
+      "boss": 128,
+      "execution": "native direct"
+    },
+    {
+      "map": 408,
+      "boss": 129,
+      "execution": "native direct"
+    },
+    {
+      "map": 418,
+      "boss": 128,
+      "execution": "native direct"
+    },
+    {
+      "map": 418,
+      "boss": 129,
+      "execution": "native direct"
+    },
+    {
+      "map": 46,
+      "boss": 128,
+      "execution": "native direct"
+    },
+    {
+      "map": 46,
+      "boss": 129,
+      "execution": "native direct"
+    },
+    {
+      "map": 246,
+      "boss": 128,
+      "execution": "native direct"
+    },
+    {
+      "map": 246,
+      "boss": 129,
+      "execution": "native direct"
+    },
+    {
+      "map": 72,
+      "boss": 128,
+      "execution": "native direct"
+    }
+  ],
+  "nativeObjects": "Original active NPC indices and byte records preserved. Snap never-visible records1/2 move to7/8; guide records3..6 unchanged. Cleared Snap guide interaction4B5 verified with native player input.",
+  "completion": "All partial death masks, living controlled owner, party wipe, source location reward and return, exact-once rewards and cleared SRAM reload. Jehk phase4 combat; native6BB/4E5 completion retained.",
+  "capacity": "Existing shared two-prefix cap and repeated encounter owner policy retained. Jehk uses its existing three native records.",
+  "runtime": [
+    {
+      "fixture": "TrioSnapVampire",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          5,
+          8
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    },
+    {
+      "fixture": "TrioKettleHexas",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          3,
+          6
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    },
+    {
+      "fixture": "TrioJehkDarkLich",
+      "result": {
+        "Passed": true,
+        "Map": 92,
+        "NaturalDamage": true,
+        "Completed": 2,
+        "SavedFlags": [
+          6,
+          8
+        ],
+        "DebugAssistedFinalDeaths": true
+      }
+    }
+  ],
+  "build": "Isolated committed-source Debug build passed; 11 production cases passed deterministically.",
+  "counts": {
+    "allowed": 1244,
+    "blocked": 200,
+    "direct": 1188,
+    "identities": 38,
+    "redirects": 18
+  },
+  "limitations": "Final deaths assisted after natural damage/movement and transformations; no manual visual acceptance claimed. Hydra arena434 remains gated pending collision-layer consistency."
+}

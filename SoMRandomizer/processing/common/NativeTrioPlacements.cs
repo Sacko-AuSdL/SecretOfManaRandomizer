@@ -29,9 +29,18 @@ public static class NativeTrioPlacements {
  public static readonly int[] PocketMaps={79,244,317};
  // The accepted terminal-status gate needs no shared E3 counter or entrance edits.
  public static readonly int[] ExtendedMaps={347,310,377,325,111,60,119};
- public static bool IndependentTriple(RandoContext c,int map){return RepeatedTriple(c)||ExtendedMaps.Contains(map);}
- public static bool AdmitsShadows(int map){return PocketMaps.Contains(map)||ExtendedMaps.Contains(map)||map==277;}
+ public static readonly int[] MultiRecordMaps={430,408,418,46,246};
+ public static int OriginalRecords(int map){return map==430?7:map==46?4:MultiRecordMaps.Contains(map)?3:0;}
+ public static int[] RecordIndices(int map){return map==408||map==418||map==246?new[]{2,3,4}:map==46?new[]{3,4,5}:new[]{0,1,2};}
+ public static bool IndependentTriple(RandoContext c,int map){return RepeatedTriple(c)||ExtendedMaps.Contains(map)||MultiRecordMaps.Contains(map)||map==72;}
+ public static bool AdmitsShadows(int map){return PocketMaps.Contains(map)||ExtendedMaps.Contains(map)||MultiRecordMaps.Contains(map)||map==277;}
  static readonly DoppelgangerEncounterExpansion.ShadowDestination[] ExtendedDestinations={
+  new DoppelgangerEncounterExpansion.ShadowDestination(430,0x44,2,0x4B8,-1,-1,-1,0x348),
+  new DoppelgangerEncounterExpansion.ShadowDestination(408,0x2D,8,0x559,-1,-1,-1,0x318,0x14E),
+  new DoppelgangerEncounterExpansion.ShadowDestination(418,0x44,6,0x4A2,-1,-1,-1,0x3DF),
+  new DoppelgangerEncounterExpansion.ShadowDestination(46,0x47,3,0x4CA,-1,-1,-1,0x3C7),
+  new DoppelgangerEncounterExpansion.ShadowDestination(246,0x4E,7,0x42D,-1,-1,-1,0x2F),
+  new DoppelgangerEncounterExpansion.ShadowDestination(72,0x3F,6,0x6BB,0x38,0x626,-1,0x304),
   new DoppelgangerEncounterExpansion.ShadowDestination(347,0x2C,3,0x2CA,-1,-1,-1,0x151,0x262),
   new DoppelgangerEncounterExpansion.ShadowDestination(310,0x17,6,0x1E2,-1,-1,-1,0x13A),
   new DoppelgangerEncounterExpansion.ShadowDestination(377,0x58,1,0x527,-1,-1,-1,0x345),
@@ -47,6 +56,12 @@ public static class NativeTrioPlacements {
  public static readonly int[] IceShadowPositions={8,14,14,14,12,17};
  public const string ShadowKey="NativeTrioShadowMap",TripleKey="NativeTrioTripleMap";
  public static readonly Dictionary<int,int[]> Positions=new Dictionary<int,int[]> {
+   { 430, new[]{23,26,23,24,25,26} },
+   { 408, new[]{14,18,12,18,14,20} },
+   { 418, new[]{15,20,15,22,13,20} },
+   { 46, new[]{11,11,11,9,9,11} },
+   { 246, new[]{18,21,18,19,20,21} },
+   { 72, new[]{14,16,14,18,16,16} },
    { 347, new[]{16,14,18,14,16,16} },
    { 310, new[]{13,13,11,13,11,15} },
    { 377, new[]{12,16,14,16,12,14} },
@@ -76,10 +91,10 @@ public static class NativeTrioPlacements {
    { 488, new[]{12,12,12,8,10,10} },
    { 489, new[]{12,12,12,8,10,10} }
  };
- public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).Concat(PocketMaps).Concat(ExtendedMaps).ToArray();
+ public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).Concat(PocketMaps).Concat(ExtendedMaps).Concat(MultiRecordMaps).Concat(new[]{72}).ToArray();
  public static int TripleEntryEvent(int map){return EntryEvents[map];}
  static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{79,0x37F},{244,0x421},{317,0x36B},{204,0x5EC},{213,0x5F0},{226,0x5F4},{230,0x5EE},{231,0x5F2},{232,0x5F6},{488,0x424},{489,0x543},{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
- public static bool Supports(int map,int boss){return boss==0x81?(Positions.ContainsKey(map)||map==361):boss==0x80&&TripleMaps.Contains(map);}
+ public static bool Supports(int map,int boss){return boss==0x81?(map!=72&&Positions.ContainsKey(map)||map==361):boss==0x80&&TripleMaps.Contains(map);}
  public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&((boss==0x80||boss==0x81)&&PocketMaps.Contains(map)&&Flag(c,PocketPilot)||boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
  public static bool Has(RandoContext c,int map,int boss){return Maps(c,boss).Contains(map);}
@@ -97,24 +112,34 @@ public static class NativeTrioPlacements {
   }
  }
  static void Check(bool b,string s){if(!b)throw new InvalidOperationException(s);}
- static void ActiveGuard(EventScript e,int map){if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
+ static void ActiveGuard(EventScript e,int map){if(map==72)e.Logic(0x3F,5,15,EventScript.GetJumpCmd(0));if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
  internal static void Apply(byte[] original,byte[] r,RandoSettings settings,RandoContext c){
   foreach(int boss in new[]{0x80,0x81})foreach(int map in Maps(c,boss)){var d=Destination(map);var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
    Check(!c.generatedMaps.ContainsKey(map)&&d.Doors.All(id=>!c.replacementDoors.ContainsKey(id)),"Native trio destination redirected");
-   if(map==290||map==325)slot.process(r,(byte)boss); // Preserve the existing upstream interior-floor recipe used by ordinary replacements.
-   var targets=VanillaMapUtil.getObjects(r,map);Check(targets.Count==(map==100?2:map==143||map==290||map==361?3:1)&&targets[0].getSpecies()==(map==361?0x71:slot.getOriginalBossId(original))&&targets[0].getEvent()==d.Death,"Native trio destination actor/callback already owned");
-   var target=targets[0];
-   // Jabber's three records are alternative native boss states, not NPCs.
-   // Reuse them. Tropicallo's two real NPC records must survive the expansion.
-   if(map==143)Check(targets.All(a=>a.getSpecies()==0x5C&&a.getEventVisFlag()==0x50),"Jabber alternate boss records changed");
-   else if(map!=361)NativeBossObjectExpansion.Expand(r,c,map);
+   if(map==290||map==325||MultiRecordMaps.Contains(map))slot.process(r,(byte)boss); // Preserve the existing upstream interior-floor recipe used by ordinary replacements.
+   var targets=VanillaMapUtil.getObjects(r,map);bool multi=MultiRecordMaps.Contains(map);int targetIndex=multi?slot.originalObjNum:0;
+   if(map==72)Check(targets.Count==3&&targets.Select(a=>a.getSpecies()).SequenceEqual(DoppelgangerBossArenaRedirect.SHADOW_SPECIES)&&c.replacementEvents.ContainsKey(0x6BB),"Native Jehk trio/reward ownership changed");
+   else Check(targets.Count==(multi?OriginalRecords(map):map==100?2:map==143||map==290||map==361?3:1)&&targets[targetIndex].getSpecies()==(map==361?0x71:slot.getOriginalBossId(original))&&targets[targetIndex].getEvent()==d.Death,"Native trio destination actor/callback already owned");
+   var target=map==72?VanillaMapUtil.getObjects(original,72)[0]:targets[targetIndex];
+   if(multi){
+    // Preserve every NPC's record and selector index. Combat-only aliases are
+    // appended; native NPCs in these rooms are hidden throughout combat.
+    if(map==430)Check(targets[1].getEventVisFlag()==0&&targets[1].getEventVisMinimum()==15&&targets[1].getEvent()==0&&targets[2].getEventVisFlag()==0&&targets[2].getEventVisMinimum()==15&&targets[2].getEvent()==0,"Snap hidden record ownership changed");
+    else for(int n=0;n<targets.Count;n++)if(n!=targetIndex)Check(targets[n].getEventVisFlag()==0&&targets[n].getEventVisMinimum()==15||targets[n].getEventVisFlag()==d.Flag&&(targets[n].getEventVisMaximum()<target.getEventVisMinimum()||targets[n].getEventVisMinimum()>target.getEventVisMaximum()),"NPC overlaps native combat phase");
+    NativeBossObjectExpansion.Expand(r,c,map);
+    // Only the two never-visible, noninteractive Snap templates move; all
+    // live NPC/Watermelon-guide records retain their native indices3..6.
+    if(map==430){VanillaMapUtil.putObject(r,targets[1],map,7);VanillaMapUtil.putObject(r,targets[2],map,8);}
+   }else{
+    if(map==143)Check(targets.All(a=>a.getSpecies()==0x5C&&a.getEventVisFlag()==0x50),"Jabber alternate boss records changed");
+    else if(map!=361&&map!=72)NativeBossObjectExpansion.Expand(r,c,map);
+    if(map!=143&&map!=361&&map!=72)for(int i=1;i<targets.Count;i++)VanillaMapUtil.putObject(r,targets[i],map,i+2);
+   }
    int at=VanillaMapUtil.getObjectOffset(r,map);
-   // Keep the native cleared-state NPC after the three contiguous boss actors.
-   if(map!=143&&map!=361)for(int i=1;i<targets.Count;i++)VanillaMapUtil.putObject(r,targets[i],map,i+2);
    // Same normal OBJ display used by ordinary replacements in native BG2 boss rooms. Retain all pieces, scroll and collision.
    if(map!=488&&map!=489&&(original[VanillaMapUtil.getObjectOffset(original,map)+3]&0xF0)==0xF0)r[at+5]=25;
    var actors=VanillaMapUtil.getObjects(original,boss==0x80?361:72);Check(actors.Count==3,"Native trio source count changed");var pos=map==361?IceShadowPositions:Positions[map];
-   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:d.Completed-1));a.setEvent((ushort)(boss==0x80&&!IndependentTriple(c,map)?0x6D2:0));VanillaMapUtil.putObject(r,a,map,i);}
+   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:map==72?4:d.Completed-1));a.setEvent((ushort)(boss==0x80&&!IndependentTriple(c,map)?0x6D2:0));VanillaMapUtil.putObject(r,a,map,RecordIndices(map)[i]);}
    if(map==143||map==290){var entry=c.replacementEvents[d.EntryEvent];entry.InsertRange(0,new byte[]{0x42,(byte)d.Flag,(byte)((d.Completed<<4)|15),0x10,0});}
    if(boss==0x80)Triple(original,r,c,d);else Shadows(original,r,settings,c,d);
   }
@@ -123,7 +148,7 @@ public static class NativeTrioPlacements {
   if(IndependentTriple(c,d.Map)){
    int completion=Completion(c,d.Map);BossArenaGeometry.RequireUnusedEvents(original,c,completion);
    var owned=new EventScript();owned.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(owned,d.Map);owned.Jump(d.Death);owned.End();c.replacementEvents[completion]=owned;
-   AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Completed,false,d.Map==143?0x50:-1,completion,true);
+   AcceptedSandshipDoppelgangers.InstallDispatcherFor(r,c,d.Map,d.Flag,d.Map==72?5:d.Completed,false,d.Map==143?0x50:-1,completion,true);
    return; // No shared E3 reads, writes or entry resets in the independent proof.
   }
   BossArenaGeometry.RequireUnusedEvents(original,c,0x6D2);var e=new EventScript();e.Logic((byte)d.Flag,(byte)d.Completed,15,EventScript.GetJumpCmd(0));ActiveGuard(e,d.Map);e.Logic(0xE3,3,15,EventScript.GetJumpCmd(0));e.IncrFlag(0xE3);e.Logic(0xE3,0,2,EventScript.GetJumpCmd(0));e.Jump(d.Death);e.End();c.replacementEvents[0x6D2]=e;
