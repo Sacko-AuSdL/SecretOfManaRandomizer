@@ -219,8 +219,10 @@ public static class NativeSlimeArenaRendering
         // Full-screen weapon/status menus reload the native map tiles, then
         // call the same object loader through a separate return path. Reuse
         // our scoped forced-blank atlas upload there as well as on room entry.
-        if(!r.Skip(0x1FFE4).Take(4).SequenceEqual(new byte[]{0x22,0xD7,0xE0,1}))throw new InvalidOperationException("Full-screen scene restore ownership changed.");
-        r[0x1FFE4]=0x22;r[0x1FFE5]=(byte)UploadHook;r[0x1FFE6]=(byte)(UploadHook>>8);r[0x1FFE7]=(byte)(UploadHook>>16);
+        c=new Code();Save(c);
+        foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);Copy(c,Blob(r,context,p.Value.Palettes),0x7E0600+p.Value.PaletteBase*32,p.Value.Palettes.Length);c.Jump("done");c.Mark("next"+p.Key);}
+        c.Mark("done");Restore(c);c.L(0x22,UploadHook);c.E(0x6B);
+        InstallHook(r,context,0x1FFE4,new byte[]{0x22,0xD7,0xE0,1},c.Finish());
         c=new Code();Save(c);
         foreach(int map in scenes.Keys){c.L(0xAF,0x7E00DC);c.E(0xC9,map,map>>8);c.If(0xF0,"next"+map);if(map==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0xB0,"done");}if(map==100){c.L(0xAF,0x7ECF35);c.E(0x29,15,0,0xC9,8,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==46){c.L(0xAF,0x7ECF47);c.E(0x29,15,0,0xC9,3,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==72||map==79||map==260||map==277||map==317){c.L(0xAF,0x7ECF00+(map==72?0x3F:map==260?0x10:map==79?0x27:map==46?0x47:map==277?0xA0:0x1B));c.E(0x29,15,0,0xC9,map==72?5:map==260?12:map==79?4:map==46?3:map==277?1:4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==347){c.L(0xAF,0x7ECF2C);c.E(0x29,15,0,0xC9,3,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==237||map==244){c.L(0xAF,0x7ECF00+(map==237?0x75:0x4E));c.E(0x29,15,0,0xC9,2,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(map==364&&IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF26);c.E(0x29,15,0,0xC9,4,0);c.If(0xB0,"done");NoBg2(c);c.Jump("done");}if(!IsWall(context,map)){if(IsBg2Boss(Species(context,map))){c.L(0xAF,0x7ECF00+((map==489?0x38:0x4E)>>1));c.E(0x29,15,0,0xC9,map==489?6:4,0);c.If(0xB0,"done");}NoBg2(c);}c.Jump("done");c.Mark("next"+map);}
         c.Mark("done");Restore(c);c.E(0x9C,4,0x1D,0xE2,0x30,0x6B);
