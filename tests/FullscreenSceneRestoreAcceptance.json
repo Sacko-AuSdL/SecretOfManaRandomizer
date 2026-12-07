@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "scope": "Fullscreen weapon-status menu restoration",
+  "status": "manually accepted",
+  "commits": [
+    "3744fd7",
+    "0e024e7"
+  ],
+  "acceptedROM": ".codex-build/fullscreen-rope-20261207/SecretOfMana-Player-FullscreenMenu-Fix2.sfc",
+  "acceptedROMSHA256": "8DE2D885908A33C8D2CF6B2BCC337EFA241C492257EE7848FF07E99904FDEBCB",
+  "reportedResult": "The affected player confirmed that the corrected playthrough ROM fixes the reported graphics corruption.",
+  "furtherManualRetestRequired": false,
+  "bossStageAcceptanceCountsChanged": false,
+  "unrelatedOpenReport": "Intermittent travel-item failure remains open; latest clarified case is Flammie Drum after equipment changes, game black-screen softlock rather than emulator crash."
+}
