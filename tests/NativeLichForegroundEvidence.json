@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-07",
+  "pair": "Dark Lich / native Minotaur",
+  "manualAcceptance": "not performed",
+  "acceptanceBasis": "Previously accepted native Lich/compositor reused; automated acceptance.",
+  "cause": "Native field/menu reconstruction reloads foreground definitions into BG2. The Minotaur foreground remained drawable after it was already folded into BG1, contaminating the Lich canvas; old fixture has palette2 temple tile$082E at VRAM$7400.",
+  "fix": "Only for map347 with Lich79, map-cache generation replaces 192 foreground drawing definitions with native empty tile$0300. Original foreground tile IDs and separate collision table stay intact. Original foreground scenery remains in the exact BG1 composition. Other species/destinations unchanged.",
+  "regression": "Actual old prototype detected by nonempty foreground definitions; fixed loader has all768 words$0300. Native IDs and collision preserved; original RGB pixels preserved; closed/combat/open map states and native doors checked.",
+  "runtime": {
+    "Passed": true,
+    "Map": 92,
+    "Completed": 1,
+    "SavedDoor": 404,
+    "NaturalDamage": true,
+    "Menu": true,
+    "DebugAssistedFinalDeath": true
+  },
+  "runtimeEvidence": "Natural outgoing and incoming damage, native spells, gradual BG6/7 fade (78/32 distinct colours), early Ring Menu open/close, scenery CHR/CGRAM and native BG2 tile ownership, native rewards and return, reset/Continue passed. Final HP assisted only after natural combat.",
+  "integration": "Production Random/Plando and deterministic replay passed. Mixed Minotaur/roof Lich, native Triple pair, Ice shadows and repeated crystal arenas passed. Native Game Over dispatch verified.",
+  "diagnostic": {
+    "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\gameplay-reports-20261207\\minotaur\\DarkLich-Minotaur-Foreground-Fix1-Level20.sfc",
+    "sha256": "6E11F46D2B350F821C93C1D7DC5D80BCD92A932FD75522F4F933C2BA42FF7CD5",
+    "productionParity": "Byte-identical to final admitted implementation."
+  },
+  "counts": {
+    "allowed": 1249,
+    "blocked": 195,
+    "direct": 1193,
+    "identities": 38,
+    "redirects": 18
+  },
+  "build": "Dependency-isolated Debug build passed, 0 errors/27 existing warnings."
+}

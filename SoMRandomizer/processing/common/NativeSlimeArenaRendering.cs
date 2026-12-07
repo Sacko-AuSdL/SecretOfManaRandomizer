@@ -14,7 +14,7 @@ public static class NativeSlimeArenaRendering
 
     const string Plan="NativeSlimeArenaManualMask";
     public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(Plan)&&(c.workingData.getInt(Plan)&(map==489?1:map==488?2:map==377?4:map==364?8:map==100?16:map==237?32:map==244?64:map==347?128:map==317?256:map==277?512:map==46?1024:map==260?2048:map==79?4096:map==72?8192:0))!=0;}
-    public static bool Supports(int map,byte boss){return (map==72||map==79||map==260||map==46||map==317)?IsBg2Boss(boss):map==277?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79):(map==237||map==244||map==347)?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79&&map!=347):map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79):map==489?new byte[]{0x80,0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79||boss==0x6E:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x80,0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
+    public static bool Supports(int map,byte boss){return (map==72||map==79||map==260||map==46||map==317)?IsBg2Boss(boss):map==277?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79):(map==237||map==244||map==347)?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79):map==100?(boss==0x73||boss==0x75||boss==0x77||boss==0x6E||boss==0x79):map==489?new byte[]{0x80,0x57,0x5A,0x69,0x71,0x70,0x61,0x63,0x66,0x62,0x78,0x65,0x60,0x64,0x72,0x5E,0x74,0x7D,0x5F,0x81,0x59,0x68,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E}.Contains(boss):map==364?boss==0x58||boss==0x79||boss==0x6E:map==377?boss==0x73||boss==0x75||boss==0x77||boss==0x61||boss==0x79||boss==0x6E:map==488&&new byte[]{0x80,0x57,0x59,0x62,0x65,0x78,0x63,0x5A,0x66,0x60,0x64,0x72,0x70,0x71,0x5E,0x74,0x7D,0x5F,0x81,0x68,0x69,0x7B,0x79,0x5B,0x5D,0x76,0x5C,0x6D,0x6B,0x6F,0x73,0x75,0x77,0x6E,0x58}.Contains(boss);}
     public static bool IsManualPrototype(RandoContext c,int map,byte boss){return !Supports(map,boss)&&c!=null&&(map==72&&IsBg2Boss(boss)&&(c.nativeSlimeArenaManualMask&8192)!=0 || (map==260||map==79)&&IsBg2Boss(boss)&&(c.nativeSlimeArenaManualMask&(map==260?2048:4096))!=0 || map==46&&IsBg2Boss(boss)&&(c.nativeSlimeArenaManualMask&1024)!=0 || map==317&&IsBg2Boss(boss)&&(c.nativeSlimeArenaManualMask&256)!=0 || map==277&&(boss==0x73||boss==0x75||boss==0x77||boss==0x6E)&&(c.nativeSlimeArenaManualMask&512)!=0 || map==347&&(boss==0x73||boss==0x75||boss==0x77||boss==0x6E)&&(c.nativeSlimeArenaManualMask&128)!=0 || (map==237||map==244)&&(boss==0x73||boss==0x75||boss==0x77||boss==0x6E)&&(c.nativeSlimeArenaManualMask&(map==237?32:64))!=0 || map==100&&boss==0x6E&&(c.nativeSlimeArenaManualMask&16)!=0 || map==364&&boss==0x6E&&(c.nativeSlimeArenaManualMask&8)!=0) || !Supports(map,boss)&&c!=null&&(map==488||map==489)&&(boss==0x5E||boss==0x74||boss==0x7D||boss==0x81||boss==0x79)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0;}
     public static byte Species(RandoContext c,int map){return (byte)c.workingData.getInt("NativeSlimeSpecies"+map);}
     static IEnumerable<int> Maps(RandoContext c){return new[]{46,72,79,100,237,244,260,277,317,347,364,377,488,489}.Where(m=>Has(c,m));}
@@ -135,6 +135,12 @@ public static class NativeSlimeArenaRendering
         Copy(c,Blob(r,context,s.Definitions),0x7FC000,s.Definitions.Length);
         Copy(c,Blob(r,context,s.Collisions),0x7FB800,s.Collisions.Length);
         Copy(c,Blob(r,context,s.Palettes),0x7E0600+s.PaletteBase*32,s.Palettes.Length);
+        // Minotaur's real foreground has already been composed into BG1.
+        // Retire its visual definitions so native field/menu rebuilds cannot
+        // put temple glyphs into the Lich-owned BG2 canvas. Collision remains
+        // in the separate, untouched $7FBC00 table and native foreground IDs.
+        if(s.Map==347&&Species(context,s.Map)==0x79){var empty=new byte[192*8];for(int i=1;i<empty.Length;i+=2)empty[i]=3;Copy(c,Blob(r,context,empty),0x7FC800,empty.Length);}
+
         if(upload)Upload(c,Blob(r,context,s.Graphics),s.Graphics.Length);
     }
     static int InstallHook(byte[] r,RandoContext c,int offset,byte[] expected,byte[] routine){
@@ -186,7 +192,7 @@ public static class NativeSlimeArenaRendering
     }
     // Reuse background-owned BG1..5 for the reviewed Lich destinations;
     // keep BG0/UI and native Lich BG6/7 separate. Existing owners retain base2.
-    static int BackgroundBase(RandoContext c,int map){return Species(c,map)==0x79&&new[]{100,237,244,277}.Contains(map)?1:0;}
+    static int BackgroundBase(RandoContext c,int map){return Species(c,map)==0x79&&new[]{100,237,244,347,277}.Contains(map)?1:0;}
     // Selection pools remain unchanged; this replaces the former donor binding.
     static Dictionary<int,NativeSlimeArenaScene> InstallSlimes(byte[] r,RandoContext context){
         Start=context.workingOffset;var scenes=new Dictionary<int,NativeSlimeArenaScene>();

@@ -88,7 +88,7 @@ namespace SoMRandomizer.processing.common
             if(slot==VanillaBossMaps.KILROY||slot==VanillaBossMaps.KETTLEKIN)
                 return pool.Concat(slot==VanillaBossMaps.KILROY?new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77,0x6E,0x79}:new byte[]{0x73,0x75,0x77,0x6E,0x79}).Distinct().ToArray();
             if(slot==VanillaBossMaps.MINOTAUR)
-                return pool.Concat(new byte[]{0x73,0x75,0x77,0x6E}).Distinct().ToArray();
+                return pool.Concat(new byte[]{0x73,0x75,0x77,0x6E,0x79}).Distinct().ToArray();
             if(slot==VanillaBossMaps.MECHRIDER3||slot==VanillaBossMaps.BUFFY)
                 return pool.Concat(new byte[]{BOSSID_VAMPIRE,BOSSID_BUFFY,0x73,0x75,0x77,0x6E,0x79}).Distinct().ToArray();
             if (slot == VanillaBossMaps.MECHRIDER2 || slot == VanillaBossMaps.MECHRIDER3
