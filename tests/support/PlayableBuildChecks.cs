@@ -39,9 +39,9 @@ public static class PlayableBuildChecks
             Check(rejected == !enabled, "Unsafe Lime plans were not rejected.");
             bosses[VanillaBossMaps.MANTISANT] = bosses[VanillaBossMaps.TROPICALLO] = 0x7C;
             rejected = false; try { plans.Invoke(null, new object[] { c, bosses.Keys, bosses }); } catch (TargetInvocationException e) { rejected = e.InnerException is InvalidOperationException; }
-            Check(rejected, "Dread repeated ownership escaped diagnostic gate.");
+            Check(rejected == !enabled, "Dread repeated ownership ignores growth/goal restrictions.");
         }
-        return "PASS production repeated-Lime scope: accepted destinations only, scaled growth, non-Christmas goals; Dread repeats and other locations remain gated.";
+        return "PASS production repeated-Lime/Dread scope: two accepted foreign destinations only, scaled growth, non-Christmas goals; other repeated locations remain gated.";
     }
     public static string Generated(PlayableMenuGenerator g, OpenWorldSettings s)
     {

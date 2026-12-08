@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "manualAcceptance": "Fully accepted by user: both independent encounters, natural growth/collision, rewards/returns, save/reload and cleared re-entry",
+  "rom": "D:/views/tools/bots/SecretOfManaRandomizer/.codex-build/repeat-finish-20261124/dread/Two-DreadSlimes-CrystalArena-Independent.sfc",
+  "sha256": "48564C811E294258F29A54307CFA8B360EE9ED328D1A8F5044A994B7A6F91534",
+  "species": "7C",
+  "productionEnabled": true,
+  "foreignOwners": [
+    {
+      "map": 260,
+      "context": 1,
+      "entry": "10C",
+      "death": "112",
+      "clearFlag": "10",
+      "completed": 12,
+      "returnDoor": "08E"
+    },
+    {
+      "map": 290,
+      "context": 3,
+      "entry": "1BE",
+      "death": "1B9",
+      "clearFlag": "15",
+      "completed": 8,
+      "returnDoor": "052"
+    }
+  ],
+  "capacity": "Two reviewed foreign owners jointly across Lime/Dread, plus unchanged original native Lime/Dread rooms. At most three encounters of one species when its native identity is retained. No unlimited foreign instances.",
+  "gates": [
+    "Scaled enemy growth only",
+    "Non-Christmas goals only",
+    "Other repeated foreign destinations remain blocked",
+    "Existing prefix/resource/singleton protections for unrelated bosses unchanged"
+  ],
+  "verified": [
+    "Both completion orders and exactly-once location rewards",
+    "Native return doors, closed reward dialogue and cleared re-entry",
+    "Independent native packed SRAM context and clear/prize flags, safe autosaves and reload",
+    "Seven serialized scripts and native entry coordinates exactly match accepted diagnostic",
+    "Normal production generator output byte-identical to pilot construction from the same source",
+    "Coexistence with accepted ship/Ice/Jehk shadow encounters and an existing foreign Lime arena",
+    "Deterministic production generation and 40 growth/goal/species policy cases"
+  ],
+  "collision": "Unchanged; completed investigation not repeated",
+  "manualPartyDefeat": "No new observation supplied",
+  "compatibilityCounts": "Pair eligibility unchanged:1251 allowed /193 blocked; repetition policy only",
+  "tests": [
+    "tests/RepeatedDreadProduction.Tests.ps1",
+    "tests/ReusableSlimeArena.Tests.ps1",
+    "tests/support/RepeatedSlimeProductionChecks.cs"
+  ],
+  "build": "Isolated HEAD plus only accepted Dread feature: Debug0 errors /27 pre-existing warnings"
+}

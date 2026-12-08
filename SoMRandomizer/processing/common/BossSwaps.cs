@@ -385,8 +385,8 @@ namespace SoMRandomizer.processing.common
                         byte boss = supportedBosses[r.Next() % supportedBosses.Length];
                         // don't allow duplicates of ones with hardcoded positions
                         while ((randoMode==OpenWorldSettings.MODE_KEY&&!NativeTrioPlacements.CanAllocate(context,swapMap1,boss,assignedMaps,newBossNums)) || restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
-                            && !(randoMode == OpenWorldSettings.MODE_KEY && (boss == BOSSID_LIMESLIME
-                                && ReusableSlimeArena.CanRepeatLime(context, swapMap1, assignedMaps, newBossNums)
+                            && !(randoMode == OpenWorldSettings.MODE_KEY && ((boss == BOSSID_LIMESLIME || boss == BOSSID_DREADSLIME)
+                                && ReusableSlimeArena.CanRepeatSlime(context, swapMap1, boss, assignedMaps, newBossNums)
                                 || boss == DoppelgangerBossArenaRedirect.BOSS_ID
                                 && RepeatedDoppelgangerEncounters.CanSelect(context, swapMap1, assignedMaps, newBossNums)
                                 || boss==TripleTonpoleBossArenaRedirect.BOSS_ID

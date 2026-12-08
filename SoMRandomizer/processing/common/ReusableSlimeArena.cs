@@ -9,13 +9,15 @@ using SoMRandomizer.config.settings;
 namespace SoMRandomizer.processing.common
 {
     // Instance layer over the EXISTING crystal arena copies. Production repeats
-    // are limited to the manually accepted Mantis/Tropicallo Lime recipe.
+    // are limited to the manually accepted Mantis/Tropicallo Lime/Dread recipes.
     // Each species still owns one physical native arena. Locations own all
     // progression, rewards and returns; a persisted nibble selects their tail.
     public static class ReusableSlimeArena
     {
         public const byte ContextFlag = EventFlags.UNUSED_CHEST_VISIBILITY_FLAG_E4;
         public const int LimeDispatcher = 0x6BF, DreadDispatcher = 0x6C0;
+        // Two reviewed foreign owners, plus the unchanged original native rooms.
+        public const int ProductionForeignCapacity = 2;
         static readonly int[] Maps = { 260, 166, 290, 143, 100, 238, 237, 364, 495 };
         static readonly int[] Entries = { 0x10C, 0x16D, 0x1BE, 0x084, 0x52E, 0x4B3, 0x4A3, 0x66B, 0x236 };
         static readonly int[] Doors = { 0x08D, 0x032, 0x051, 0x0A0, 0x35D, 0x358, 0x3F6, 0x2CA, 0x14B };
@@ -42,12 +44,19 @@ namespace SoMRandomizer.processing.common
                 && new[] { "player", "timed", "bosses", "nofuture" }.Any(growth.Contains);
         }
         internal static bool Registers(RandoContext c, int map, int species)
-        { return c.reusableSlimeArenaPilot || c.reusableSlimeArenaProduction && species == 0x6A && (map == 260 || map == 290); }
+        { return c.reusableSlimeArenaPilot || c.reusableSlimeArenaProduction && (species == 0x6A || species == 0x7C) && (map == 260 || map == 290); }
         internal static bool CanRepeatLime(RandoContext c, VanillaBossMaps.VanillaBossMap slot,
             IEnumerable<VanillaBossMaps.VanillaBossMap> assigned, IDictionary<VanillaBossMaps.VanillaBossMap, byte> bosses)
         {
-            return c.reusableSlimeArenaProduction && (slot.originalMapNum == 489 || Registers(c, slot.originalMapNum, 0x6A))
-                && assigned.Where(m => bosses[m] == 0x6A).All(m => m.originalMapNum == 489 || Registers(c, m.originalMapNum, 0x6A));
+            return CanRepeatSlime(c, slot, 0x6A, assigned, bosses);
+        }
+        internal static bool CanRepeatSlime(RandoContext c, VanillaBossMaps.VanillaBossMap slot, byte species,
+            IEnumerable<VanillaBossMaps.VanillaBossMap> assigned, IDictionary<VanillaBossMaps.VanillaBossMap, byte> bosses)
+        {
+            int native = species == 0x6A ? 489 : 488;
+            return (species == 0x6A || species == 0x7C) && c.reusableSlimeArenaProduction
+                && (slot.originalMapNum == native || Registers(c, slot.originalMapNum, species))
+                && assigned.Where(m => bosses[m] == species).All(m => m.originalMapNum == native || Registers(c, m.originalMapNum, species));
         }
         internal static void ValidatePlans(RandoContext c, IEnumerable<VanillaBossMaps.VanillaBossMap> planned,
             IDictionary<VanillaBossMaps.VanillaBossMap, byte> bosses)
@@ -56,8 +65,8 @@ namespace SoMRandomizer.processing.common
             foreach (byte species in new byte[] { 0x6A, 0x7C })
             {
                 var foreign = planned.Where(m => bosses[m] == species && m.originalMapNum != (species == 0x6A ? 489 : 488)).ToArray();
-                if (foreign.Length > 1 && (species != 0x6A || !c.reusableSlimeArenaProduction || foreign.Any(m => !Registers(c, m.originalMapNum, species))))
-                    throw new InvalidOperationException("Repeated slime plando requires the accepted scaled Mantis/Tropicallo Lime instances; other destinations, Dread repeats, Christmas and unscaled stats remain gated.");
+                if (foreign.Length > 1 && (!c.reusableSlimeArenaProduction || foreign.Any(m => !Registers(c, m.originalMapNum, species))))
+                    throw new InvalidOperationException("Repeated slime plando requires the accepted scaled Mantis/Tropicallo Lime/Dread instances; other destinations, Christmas and unscaled stats remain gated.");
             }
         }
 
@@ -65,6 +74,7 @@ namespace SoMRandomizer.processing.common
         {
             int index = Array.IndexOf(Maps, slot.originalMapNum);
             if (!Registers(c, slot.originalMapNum, species) || index < 0 || (species != 0x6A && species != 0x7C)
+                || !c.reusableSlimeArenaPilot && c.reusableSlimeInstances.Count >= ProductionForeignCapacity
                 || c.reusableSlimeInstances.Any(i => i.SourceMap == slot.originalMapNum))
                 throw new InvalidOperationException("Invalid crystal-arena instance allocation.");
             bool first = !c.reusableSlimeInstances.Any(i => i.Species == species);

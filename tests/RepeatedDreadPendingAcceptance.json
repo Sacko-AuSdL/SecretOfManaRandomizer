@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "status": "automated encounter ownership verified; awaiting manual repeated gameplay acceptance",
-  "productionRepeatedDreadEnabled": false,
+  "status": "Closed: full manual repeated-gameplay acceptance supplied 2026-12-08",
+  "productionRepeatedDreadEnabled": true,
   "collisionAndGrowth": "unchanged; completed original-map comparison reused, not repeated",
   "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\repeat-finish-20261124\\dread\\Two-DreadSlimes-CrystalArena-Independent.sfc",
   "sha256": "48564C811E294258F29A54307CFA8B360EE9ED328D1A8F5044A994B7A6F91534",
@@ -28,5 +28,6 @@
     "Reset/Continue and revisit both cleared entries; no respawn or duplicate rewards",
     "Test normal party defeat before victory if convenient; do not infer a new pass from automated evidence"
   ],
-  "manualAcceptance": "not yet supplied; no Stage A/B result invented"
+  "manualAcceptance": "Both fights, independent rewards/returns, native growth/collision, save/reload and cleared re-entry passed.",
+  "supersededBy": "tests/RepeatedDreadAcceptance.json"
 }
