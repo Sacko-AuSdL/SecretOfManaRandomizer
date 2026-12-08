@@ -340,7 +340,7 @@
       ]
     },
     "F": {
-      "meaning": "Existing unpromoted compositor work: map495/Gorgon Bull extensions and a gated Dark Lich/Buffy path. Kept separate from closed, accepted production rendering.",
+      "meaning": "Existing unpromoted native Fire Gigas arena (map495) compositor work, kept separate from closed accepted rendering. Dark Lich/Buffy is already production-integrated.",
       "files": [
         "SoMRandomizer/processing/common/NativeSlimeArenaRendering.cs",
         "SoMRandomizer/processing/common/NativeSlimeArenaScene.cs"

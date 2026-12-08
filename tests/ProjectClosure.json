@@ -40,7 +40,7 @@
     "Boss compatibility matrix/dashboard"
   ],
   "genuineUnfinishedWork": [
-    "Existing gated map495/Gorgon Bull BG2 compositor experiment and gated Dark Lich/Buffy path; no production acceptance claimed",
+    "Existing gated native Fire Gigas arena (map495) BG2 compositor experiment; no production acceptance claimed. Dark Lich/Buffy is already production-integrated, not unfinished work.",
     "Repeated Dread encounter integration remains gated pending gameplay acceptance, not pending another collision-instruction study",
     "Legacy diagnostic harnesses with obsolete Swap/count assumptions need focused refresh only when reused; not a new gameplay acceptance cycle"
   ],
@@ -62,5 +62,17 @@
     "Focused importer checks: two completion orders, independent rewards/saved continuations, reverse installation, ownership failures and crystal coexistence; no ROM regeneration",
     "Authoritative production counts and unique pool weights checked without generating a dashboard"
   ],
-  "reopenPolicy": "Do not reopen closed acceptance or travel investigations without relevant new evidence."
+  "reopenPolicy": "Do not reopen closed acceptance or travel investigations without relevant new evidence.",
+  "resumedDirectDevelopment": {
+    "destination": "Native Fire Gigas, map495",
+    "candidates": [
+      "Snow Dragon",
+      "Red Dragon",
+      "Blue Dragon",
+      "Watermelon"
+    ],
+    "changes": "Kept manual-mask and production gate distinct; corrected native event236 diagnostic entrance; added Fire-specific Earth Palace clear-state rendering guard; tested six-bank scenery budget. Changes remain uncommitted.",
+    "verification": "Isolated experimental build: 0 errors/27 warnings. Focused generation fails safely: current exact scene packer emits30 palette banks against6 owned. This is not a proof of minimum palette count.",
+    "status": "All four remain gated. No admission, new redirect, successful gameplay claim or ROM generation. No further palette permutations attempted."
+  }
 }
