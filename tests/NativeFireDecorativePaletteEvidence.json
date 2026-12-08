@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-08",
+  "destination": "Fire Gigas",
+  "map": 495,
+  "status": "Snow representative Fix4 manually accepted; four remaining placements production-enabled with equivalent variants. See NativeFireAcceptedPlacements.json.",
+  "bosses": [
+    "Snow Dragon",
+    "Red Dragon",
+    "Blue Dragon",
+    "Watermelon"
+  ],
+  "productionEnabled": true,
+  "cause": "Exact flattened BG1/foreground composition has 36 glyphs exceeding the 16-colour 4bpp limit, not just inefficient palette grouping. The unrestricted exact pack requires 30 banks; six are available.",
+  "correction": "Only foreground decorative pixels overlapping nonempty BG1 glyphs are recoloured to the nearest nonzero colour in the native underlying BG1 palette. Native terrain colours, overlay shapes, collision and events are retained. Stained glass becomes simpler gold/brown decoration.",
+  "packing": {
+    "WidthPixels": 512,
+    "HeightPixels": 1296,
+    "Original": {
+      "Glyphs": 10368,
+      "MaximumColorsPerGlyphIncludingTransparent": 18,
+      "GlyphsExceeding16Colors": 36,
+      "UniqueRGB": 52,
+      "PackFailure": "Exact composition exceeds owned BG palette banks; no quantization allowed. Count=30"
+    },
+    "ForegroundRecoloredToNativeBaseGlyphPalette": {
+      "Glyphs": 10368,
+      "MaximumColorsPerGlyphIncludingTransparent": 14,
+      "GlyphsExceeding16Colors": 0,
+      "UniqueRGB": 43,
+      "ChangedDecorativePixels": 4779,
+      "RecoloredMixedGlyphs": 219,
+      "PackedBanks": 4,
+      "PackedGlyphCount": 230,
+      "PackedTileCount": 104
+    }
+  },
+  "implementation": [
+    "Existing scoped scene compositor; native Fire map495 only",
+    "Existing scrolling refresh reused",
+    "Native fight5/clear6 scene-state branch",
+    "Native guarded Gnome entry23B/236 used in diagnostic; production destination events unchanged"
+  ],
+  "checks": [
+    "Four species: native resource ownership, unchanged geometry/collision and five-cell attack pocket, destination rewards/doors, deterministic generation",
+    "Fullscreen return: 7360 scene bytes plus128 palette bytes restored, no foreign VRAM/CGRAM writes",
+    "Mesen actual controller movement/melee and native AI; exact scene/palette bytes stable during combat; native defeat/rewards/return314 and actual reset/Continue"
+  ],
+  "limitations": [
+    "Mesen final completion debug-assisted after natural outgoing damage",
+    "No new manual acceptance claimed; incoming damage not observed with diagnostic armor"
+  ],
+  "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\dread-fire-followup-20261208\\fire-checks\\SnowDragon-FireGigas-DecorativePalette-Level20-Fix4.sfc",
+  "sha256": "12EE137AE6C6BBE779BA7EC64DDDA6BD08E653E6559FD5A0AA6567ECB681C5C1",
+  "manual": [
+    "After Sword pickup, speak to northern travel NPC. Girl20/all party/magic8/99MP/four Walnuts/rank6 equipment.",
+    "Enter and return from fullscreen weapon-level screen, then move and fight long enough for dragon movement/attacks. Check that no scenery fragments follow the dragon.",
+    "No repeated full combat/reward/StageB test requested; preserve native lower-wall behavior."
+  ],
+  "fix3ManualResult": "Dragon/scenery decoration/melee/menu/defeat accepted; background fragments after menu return unresolved in Fix3. No full clean acceptance claimed.",
+  "fix4Correction": "Native foreground redraw left372 scenery tiles in moving boss BG2 after weapon-level screen. Retire only already-composed foreground visual definitions to native blank0300; original IDs/collision retained.",
+  "fix4Verification": "Actual controller fullscreen return for all3 party members, each followed by600 gameplay frames;0 foreign scenery tiles while BG2 scroll changes. Four candidate CPU/fullscreen checks pass;468 lower-wall native movement probes equal per candidate.",
+  "manualAcceptance": "Snow Dragon Fix4 only: menu return, subsequent movement, combat/rendering/decoration/collision passed. Other variants accepted by automated equivalence.",
+  "cosmeticLimitation": "Lower-wall foreground occlusion explicitly accepted; collision unchanged."
+}

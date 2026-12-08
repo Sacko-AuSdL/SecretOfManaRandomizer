@@ -6,7 +6,7 @@ public static class NativeThunderBg2Checks {
   var c=g.LastContext;var binding=c.bossEncounters.Bindings.Single(b=>b.DestinationMap==226);
   Check(binding.PhysicalMap==226&&binding.Execution==BossExecutionKind.Direct&&!c.generatedMaps.ContainsKey(226),"Not native Thunder execution");
   Check(binding.Capability==BossCapabilityStatus.Implemented&&BossEncounterRegistry.GetRandomPool(VanillaBossMaps.THUNDERGIGAS).Contains((byte)boss),"Thunder production admission missing");
-  foreach(byte pending in new byte[]{0x73,0x75,0x77,0x6E})Check(!BossEncounterRegistry.GetRandomPool(VanillaBossMaps.FIREGIGAS).Contains(pending),"Unaccepted Fire placement admitted");
+  foreach(byte pending in new byte[]{0x73,0x75,0x77,0x6E})Check(BossEncounterRegistry.GetRandomPool(VanillaBossMaps.FIREGIGAS).Contains(pending),"Accepted Fire placement missing");
   var actor=VanillaMapUtil.getObjects(r,226).Single();var old=VanillaMapUtil.getObjects(control,226).Single();
   Check(actor.getSpecies()==boss&&actor.getEvent()==0x5F5&&actor.getEventVisFlag()==0x46&&actor.getEventVisMinimum()==old.getEventVisMinimum()&&actor.getEventVisMaximum()==old.getEventVisMaximum()&&actor.getLayer2Collision()==old.getLayer2Collision(),"Native encounter ownership changed: "+actor.ToString()+" reference="+old.ToString());
   Check(actor.getXpos()==24&&actor.getYpos()==32,"Thunder actor not on reviewed native floor");

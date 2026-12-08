@@ -4,7 +4,7 @@ public static class NativeFireLichChecks {
  public static string Run(byte[] o,byte[] r,NativeBg2FortressGenerator g,byte[] control,SpellShuffleTestGenerator cg){
   string result=NativeBg2FortressGenerator.Verify(o,r,g,control,cg,495,0x79);
   Check(BossEncounterRegistry.GetRandomPool(VanillaBossMaps.FIREGIGAS).Contains((byte)0x79),"Lich not admitted in production");
-  foreach(byte boss in new byte[]{0x73,0x75,0x77,0x6E})Check(!BossEncounterRegistry.GetRandomPool(VanillaBossMaps.FIREGIGAS).Contains(boss),"Pending representative acceptance bypassed");
+  foreach(byte boss in new byte[]{0x73,0x75,0x77,0x6E})Check(BossEncounterRegistry.GetRandomPool(VanillaBossMaps.FIREGIGAS).Contains(boss),"Accepted Fire production admission missing");
   typeof(NativeBg2AdmissionChecks).GetMethod("Fade",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{o,r,495});
   SystematicBossStageBChecks.Machine expected=null;
   foreach(var rom in new[]{control,r}){

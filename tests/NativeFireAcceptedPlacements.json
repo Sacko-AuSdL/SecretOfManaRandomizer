@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "destination": "Fire Gigas",
+  "map": 495,
+  "newProductionAdmissions": [
+    "Snow Dragon",
+    "Red Dragon",
+    "Blue Dragon",
+    "Watermelon"
+  ],
+  "SnowDragonManualAcceptance": "User representative manual PASS of SnowDragon-FireGigas-DecorativePalette-Level20-Fix4.sfc SHA256 12EE137AE6C6BBE779BA7EC64DDDA6BD08E653E6559FD5A0AA6567ECB681C5C1: fullscreen weapon-status restoration, subsequent movement, rendering/combat, simplified decoration and collision accepted. Lower-wall foreground occlusion is an explicitly accepted cosmetic limitation. No new full Stage B observations inferred.",
+  "otherVariants": "Automated equivalence to accepted shared native dragon/Watermelon renderer and destination recipe; no separate manual pass claimed",
+  "cosmeticLimitation": "Native collision blocks lower wall correctly. The packed scene renders that wall below party OBJ, so sprites are not occluded as in native foreground. Explicitly accepted by user. No collision change. Raising BG1 priority could also obscure native BG2 boss graphics; left unchanged under the authorized risk bound.",
+  "productionParity": "Zero diagnostic ownership mask; accepted Fix4 full ROM exactly reproduced in memory. Original ROM unchanged.",
+  "verification": [
+    "All five native Fire variants: resource/actor ownership, native AI initializers and five-cell melee floor, unchanged collision and events/doors",
+    "468 lower-wall native movement probes equal per variant",
+    "Fullscreen owned CHR/CGRAM restoration, retired BG2 foreground definitions and native transparent tile",
+    "Native fight5/clear6 render ownership and deterministic generation",
+    "Previous actual Mesen post-menu movement for all three party members reused; no redundant emulator campaign"
+  ],
+  "counts": {
+    "Allowed": 1261,
+    "Blocked": 183,
+    "Direct": 1205,
+    "Identities": 38,
+    "Redirects": 18
+  },
+  "build": "Dependency-isolated Debug0 errors /27 pre-existing warnings",
+  "tests": "tests/NativeFireBg2.Tests.ps1 -VerifyRom",
+  "evidenceSHA256": "7D8EF3770491C0F9FAD984EA9CB127BD313D368B164D4193DAC766D5CD533EC4"
+}
