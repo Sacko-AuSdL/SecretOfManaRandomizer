@@ -106,7 +106,7 @@ public static class PartySpellShuffleTests
         int start=triple.workingOffset; byte[] before=(byte[])rom.Clone(); Apply(new SpellShuffle(),native,rom,s,triple);
         Check(triple.workingOffset<start+8192,"Party allocation exceeds reserved bank space.");
         for(int i=0;i<rom.Length;i++) if(rom[i]!=before[i]) Check(i>=start && i<triple.workingOffset ||
-            new[] {0x10CEB2,0x10D074,0x10D080,0x10D089,0x3FAA,0xBC14,0x8E8A0}.Any(at=>i>=at && i<at+(at==0x10D089 || at==0x8E8A0?7:at==0x3FAA || at==0x10CEB2?6:4)),"Party changed unrelated ROM "+i.ToString("X6"));
+            new[] {0x10CEB2,0x10D074,0x10D080,0x10D089,0x3FAA,0xBC14,0x8E8A0,0x18741}.Any(at=>i>=at && i<at+(at==0x10D089 || at==0x8E8A0?7:at==0x3FAA || at==0x10CEB2?6:4)),"Party changed unrelated ROM "+i.ToString("X6"));
         foreach(int dest in new[] {0,1,2}) Menu(triple,rom,native,2,dest);
         // Only the third learned position is present: union masks retain independent slots.
         var sparse=Machine(rom); sparse.Write(0x7EE1C8+0x400,4,1);

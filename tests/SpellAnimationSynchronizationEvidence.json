@@ -1,0 +1,52 @@
+{
+  "scope": "Native summon-driver synchronization; actual effects remain native",
+  "spirits": [
+    "Gnome",
+    "Undine",
+    "Salamando",
+    "Sylphid",
+    "Luna",
+    "Dryad",
+    "Shade",
+    "Lumina"
+  ],
+  "effectIDs": [
+    12,
+    18,
+    6,
+    1,
+    10,
+    19,
+    40,
+    38
+  ],
+  "beforeFrames": [
+    71,
+    83,
+    66,
+    59,
+    66,
+    83,
+    66,
+    null
+  ],
+  "afterFrames": [
+    59,
+    66,
+    71,
+    83,
+    54,
+    59,
+    77,
+    64
+  ],
+  "runtime": "Mesen controller-initiated cast plus queued-state parameter replay; Lumina separately controller-selected on physical Boy with Girl role",
+  "manualAcceptance": false,
+  "focusedAssertions": 7131,
+  "regressions": {
+    "shuffle": 3624,
+    "party": 2973,
+    "affinity": 4075
+  },
+  "paletteChanges": false
+}

@@ -29,6 +29,7 @@ namespace SoMRandomizer.processing.hacks.openworld
         public const string CHECKER_PREFIX = "spellShuffleCheckerRoutine";
         public const string PARTY_MASK_OFFSET = "spellShufflePartyMaskOffset";
         public const string AFFINITY_ROUTINE = "spellShuffleAffinityRoutine";
+        public const string SYNCHRONIZATION_ROUTINE = "spellShuffleSynchronizationRoutine";
         private const int ContextBase = CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT;
         private static readonly byte[] CheckerFamilies = { 0x81, 0x82, 0x85, 0x83, 0x84, 0x86, 0x87, 0x88 };
 
@@ -219,11 +220,62 @@ namespace SoMRandomizer.processing.hacks.openworld
             context.workingData.setInt(SELECT_ROUTINE,select); context.workingData.setInt(ICON_ROUTINE,icon);
             context.workingData.setInt(METADATA_ROUTINE,metadata); context.workingData.setInt(CAPTURE_ROUTINE,capture);
             context.workingData.setInt(CLEAR_ROUTINE,clear);
+            InstallSummonSynchronization(origRom,outRom,context);
             // InitialValues runs among common hacks, before this processor. Initialization
             // therefore belongs to the map-load hook, including the first startup map and
             // save/load restoration, rather than late additions to initialValues.
             Logging.log("Spell Shuffle hooks: $D0:CEB2, $D0:D074/D080/D089, $C0:3FAA, $C0:BC14, $C8:E8A0 (player damage/absorb affinity); tables ROM $"+table.ToString("X6"));
             return true;
+        }
+
+        private static void InstallSummonSynchronization(byte[] original,byte[] rom,RandoContext context)
+        {
+            // C1:8707's player branch pairs two independent native resources:
+            // E06A is the queued spirit's frame table, but E0FC used to keep the
+            // ACTUAL spell's D1 summon driver. Those drivers have 9..14 frames.
+            // Their native terminator calls C1:8775, which independently reads
+            // E170 and E111 for the actual, level-dependent effect. Match the
+            // prelude to its spirit; do not retime or replace the effect itself.
+            Require(rom,0x18741,0xBF,0xA0,0x2A,0xD0);
+            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset,4096);
+            int masks=context.workingOffset;
+            byte[] membership=new byte[3*64*8];
+            for(int slot=0;slot<3;slot++)
+            {
+                int[] row=SpellShuffleAssignments.getRow(context,slot);
+                if(row==null) continue;
+                string role=context.workingData.get(new[] {"boyClass","girlClass","spriteClass"}[slot]);
+                foreach(int destination in SpellShuffleAssignments.getRoleSpellIds(role))
+                    membership[(slot*64+row[destination])*8+SpellShuffleAssignments.getSpiritIndex(destination)] |=
+                        (byte)SpellShuffleAssignments.getLearnedMask(destination);
+            }
+            Array.Copy(membership,0,rom,context.workingOffset,membership.Length);
+            context.workingOffset+=membership.Length;
+            for(int spirit=0;spirit<8;spirit++)
+                rom[context.workingOffset++]=SpellShuffleAssignments.getSpiritFamilyByIndex(spirit);
+            int drivers=context.workingOffset;
+            // Family order $81..$88, not native menu-spirit order. Every spell
+            // in a native family shares this prelude, including Mana Magic.
+            foreach(int spell in new[] {0,6,12,39,18,36,24,30})
+            {
+                int source=0x102AA0+spell*64;
+                rom[context.workingOffset++]=original[source];
+                rom[context.workingOffset++]=original[source+1];
+            }
+            int lookup=Emit(context,rom,w=>EmitPartyActorLookup(w,masks));
+            int routine=Emit(context,rom,w=>
+            {
+                // Native A16/X16, DB=$7E, Y=physical player, X=actual ID*64.
+                // Validate learned assignment ownership, including heals/buffs,
+                // duplicate roles and repeated Party spells. Invalid/scripted
+                // casts replay the native load, with no mutable global state.
+                w.L(0xBF,0xD02AA0);w.B(0x08,0xC2,0x30,0x48,0xDA);
+                w.B(0xB9,0x70,0xE1);w.W(0x29,255);w.L(0x22,lookup);w.W(0x29,255);w.If(0xF0,"native");
+                w.B(0x38);w.W(0xE9,0x81);w.B(0x0A,0xAA);w.L(0xBF,drivers+0xC00000);w.B(0x83,0x03);
+                w.Label("native");w.B(0xFA,0x68,0x28,0x6B);
+            });
+            Hook(rom,0x18741,4,routine);
+            context.workingData.setInt(SYNCHRONIZATION_ROUTINE,routine);
         }
 
         private static void EmitPartyActorLookup(Writer w,int masks)
