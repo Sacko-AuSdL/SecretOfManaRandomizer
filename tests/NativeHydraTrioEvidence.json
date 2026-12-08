@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-08",
+  "placements": [
+    {
+      "boss": "Triple Tonpole",
+      "species": "80",
+      "destination": "Hydra",
+      "map": 434
+    },
+    {
+      "boss": "Doppelgangers",
+      "species": "81",
+      "destination": "Hydra",
+      "map": 434
+    }
+  ],
+  "production": "Enabled in Random and Plando as native direct placements",
+  "acceptanceBasis": "Previously accepted native trio allocator/controller, ordinary-Hydra-room scene conversion and destination completion reused; focused automated acceptance",
+  "manualAcceptance": "No new individual manual pass claimed",
+  "correction": "Retain original NPC records 0-2; allocate trio records 3-5. Use converted native entry door collision layer rather than original Hydra actor layer. Preserve combat visibility through flag40=2 and reject native NPC phase3 completion.",
+  "preserved": [
+    "Native map geometry, both collision planes, scenery VRAM and background palettes",
+    "Native destination 59B reward and return31B to map435",
+    "All eight death masks, controller/wipe guards, transformations and exactly-once rewards",
+    "Native NPC phase3 lifecycle and saved cleared flag40=4",
+    "Shared two-object-prefix budget and 14 reviewed repeated-Triple configurations"
+  ],
+  "runtime": {
+    "emulator": "Mesen headless with actual controller movement and melee attacks",
+    "results": [
+      "Natural outgoing damage observed for both trio types",
+      "All three final native terminal-status writes separately observed; Triple types 7A",
+      "No reward after first or second terminal death",
+      "Native return435; actual reset/Continue retained clear flag4"
+    ],
+    "limitations": [
+      "Diagnostic armor prevented observed incoming damage; incoming damage is not claimed",
+      "Final completion debug-assisted after natural combat; not a manual gameplay pass"
+    ],
+    "noWritesTo": [
+      "Actor positions",
+      "Collision or hitboxes",
+      "AI or actor layers"
+    ]
+  },
+  "productionParity": "Exact byte equality with runtime-tested diagnostic outputs using normal production generation plus unchanged diagnostic profile only",
+  "coexistence": "Each trio kind plus another native trio owner and two accepted crystal owners; unsafe unreviewed repetitions rejected",
+  "ordinaryRandom": "Deterministic unplanned generation and restrictive logic validation with Party Spell Shuffle/random roles passed",
+  "build": "Isolated HEAD plus only this feature: Debug build 0 errors, 27 existing warnings",
+  "countsBefore": {
+    "Allowed": 1249,
+    "Blocked": 195,
+    "Direct": 1193,
+    "Identities": 38,
+    "Redirects": 18
+  },
+  "countsAfter": {
+    "Allowed": 1251,
+    "Blocked": 193,
+    "Direct": 1195,
+    "Identities": 38,
+    "Redirects": 18
+  },
+  "selectionIntegrity": "Other 37 ordered destination pools unchanged; Hydra old candidates unchanged and each new candidate appended once",
+  "familyCoverage": {
+    "Shadows": 38,
+    "Triple": 38
+  },
+  "evidenceSHA256": {
+    "hydra-production-final.log": "4375755D38A011D9178A887FD4C427ECD5326D61E9F6C32104667C6A334E3410",
+    "production-build.log": "95CF80BE6722B073B0C743D1755FC2EBA3D1A1F88EA1159811295A9A63AF8D07",
+    "HydraTripleRuntime4.log": "93286A0741D876217524EA2A9396AB000EBBCD6A44F347D352FD0439F6047444",
+    "HydraShadowsRuntime3.log": "067B0DE9878C470337CFB7502BAD9292E351295B7D32D8752C8BA5011B05DF67",
+    "pools-before.json": "B86CBA7BCE2393B9859520D8AF40CEEBA66AD15324AC71641D087849C169351D",
+    "pools-after.json": "5B3092919EDBDBE33ABBE39D4E5C437425C4988B4C0267458345524AA4F9DDAF"
+  }
+}

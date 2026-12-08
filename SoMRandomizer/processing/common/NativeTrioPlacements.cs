@@ -7,7 +7,7 @@ public static class NativeTrioPlacements {
  const string Policy="NativeRepeatedTriplePolicy",Runtime="NativeRepeatedTripleRuntime";
  static bool Flag(RandoContext c,string key){return c!=null&&c.workingData.hasSetting(key)&&c.workingData.getBool(key);}
  internal static void Configure(RandoContext c){c.workingData.setBool(Policy,true);c.workingData.setBool(Runtime,false);}
- static bool ReviewedPair(IEnumerable<int> maps){var owned=maps.OrderBy(m=>m).ToArray();return owned.Length==2&&owned[1]==489&&(owned[0]==204||ExtendedMaps.Contains(owned[0])||MultiRecordMaps.Contains(owned[0])||owned[0]==72);}
+ static bool ReviewedPair(IEnumerable<int> maps){var owned=maps.OrderBy(m=>m).ToArray();return owned.Length==2&&owned[1]==489&&(owned[0]==204||ExtendedMaps.Contains(owned[0])||(MultiRecordMaps.Contains(owned[0])&&owned[0]!=434)||owned[0]==72);}
  // This is a joint owner budget, not an unlimited per-species duplication switch.
  static bool SafeOwners(IEnumerable<KeyValuePair<VanillaBossMaps.VanillaBossMap,byte>> owners){
   var all=owners.ToArray();return ReviewedPair(all.Where(p=>p.Value==0x80).Select(p=>p.Key.originalMapNum))&&all.Where(p=>p.Value==0x81).All(p=>p.Key.originalMapNum==72||p.Key.originalMapNum==361);
@@ -29,12 +29,13 @@ public static class NativeTrioPlacements {
  public static readonly int[] PocketMaps={79,244,317};
  // The accepted terminal-status gate needs no shared E3 counter or entrance edits.
  public static readonly int[] ExtendedMaps={347,310,377,325,111,60,119};
- public static readonly int[] MultiRecordMaps={430,408,418,46,246};
- public static int OriginalRecords(int map){return map==430?7:map==46?4:MultiRecordMaps.Contains(map)?3:0;}
- public static int[] RecordIndices(int map){return map==408||map==418||map==246?new[]{2,3,4}:map==46?new[]{3,4,5}:new[]{0,1,2};}
+ public static readonly int[] MultiRecordMaps={430,408,418,46,246,434};
+ public static int OriginalRecords(int map){return map==430?7:map==46||map==434?4:MultiRecordMaps.Contains(map)?3:0;}
+ public static int[] RecordIndices(int map){return map==408||map==418||map==246?new[]{2,3,4}:map==46||map==434?new[]{3,4,5}:new[]{0,1,2};}
  public static bool IndependentTriple(RandoContext c,int map){return RepeatedTriple(c)||ExtendedMaps.Contains(map)||MultiRecordMaps.Contains(map)||map==72;}
  public static bool AdmitsShadows(int map){return PocketMaps.Contains(map)||ExtendedMaps.Contains(map)||MultiRecordMaps.Contains(map)||map==277;}
  static readonly DoppelgangerEncounterExpansion.ShadowDestination[] ExtendedDestinations={
+  new DoppelgangerEncounterExpansion.ShadowDestination(434,0x40,4,0x59B,-1,-1,-1,0x31A),
   new DoppelgangerEncounterExpansion.ShadowDestination(430,0x44,2,0x4B8,-1,-1,-1,0x348),
   new DoppelgangerEncounterExpansion.ShadowDestination(408,0x2D,8,0x559,-1,-1,-1,0x318,0x14E),
   new DoppelgangerEncounterExpansion.ShadowDestination(418,0x44,6,0x4A2,-1,-1,-1,0x3DF),
@@ -56,6 +57,7 @@ public static class NativeTrioPlacements {
  public static readonly int[] IceShadowPositions={8,14,14,14,12,17};
  public const string ShadowKey="NativeTrioShadowMap",TripleKey="NativeTrioTripleMap";
  public static readonly Dictionary<int,int[]> Positions=new Dictionary<int,int[]> {
+   { 434, new[]{13,22,17,22,15,25} },
    { 430, new[]{23,26,23,24,25,26} },
    { 408, new[]{14,18,12,18,14,20} },
    { 418, new[]{15,20,15,22,13,20} },
@@ -94,7 +96,7 @@ public static class NativeTrioPlacements {
  public static readonly int[] TripleMaps=new[]{100,143,166,237,238,260,277,290,364,495}.Concat(AdditionalTripleMaps).Concat(PocketMaps).Concat(ExtendedMaps).Concat(MultiRecordMaps).Concat(new[]{72}).ToArray();
  public static int TripleEntryEvent(int map){return EntryEvents[map];}
  static readonly Dictionary<int,int> EntryEvents=new Dictionary<int,int>{{79,0x37F},{244,0x421},{317,0x36B},{204,0x5EC},{213,0x5F0},{226,0x5F4},{230,0x5EE},{231,0x5F2},{232,0x5F6},{488,0x424},{489,0x543},{100,0x52E},{143,0x84},{290,0x1BE},{260,0x10C},{166,0x16D},{237,0x4A3},{238,0x4B3},{364,0x66B},{495,0x236}};
- public static bool Supports(int map,int boss){return boss==0x81?(map!=72&&Positions.ContainsKey(map)||map==361):boss==0x80&&TripleMaps.Contains(map);}
+ public static bool Supports(int map,int boss){if(map==434)return boss==0x80||boss==0x81;return boss==0x81?(map!=72&&Positions.ContainsKey(map)||map==361):boss==0x80&&TripleMaps.Contains(map);}
  public static bool Prototype(RandoContext c,int map,int boss){return c!=null&&((boss==0x80||boss==0x81)&&PocketMaps.Contains(map)&&Flag(c,PocketPilot)||boss==0x80&&AdditionalTripleMaps.Contains(map)&&c.workingData.hasSetting(AdditionalTriplePilot)&&c.workingData.getBool(AdditionalTriplePilot)||boss==0x81&&(map==361&&c.workingData.hasSetting(IceShadowsPilot)&&c.workingData.getBool(IceShadowsPilot)||!Supports(map,boss)&&(map==488||map==489)&&(c.nativeSlimeArenaManualMask&(map==489?1:2))!=0));}
  public static int Map(RandoContext c,int boss){string k=boss==0x81?ShadowKey:TripleKey;return c!=null&&c.workingData.hasSetting(k)?c.workingData.getInt(k):-1;}
  public static bool Has(RandoContext c,int map,int boss){return Maps(c,boss).Contains(map);}
@@ -112,7 +114,7 @@ public static class NativeTrioPlacements {
   }
  }
  static void Check(bool b,string s){if(!b)throw new InvalidOperationException(s);}
- static void ActiveGuard(EventScript e,int map){if(map==72)e.Logic(0x3F,5,15,EventScript.GetJumpCmd(0));if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
+ static void ActiveGuard(EventScript e,int map){if(map==434)e.Logic(0x40,3,15,EventScript.GetJumpCmd(0));if(map==72)e.Logic(0x3F,5,15,EventScript.GetJumpCmd(0));if(map==143){e.Logic(0x50,0,0,EventScript.GetJumpCmd(0));e.Logic(0x50,2,15,EventScript.GetJumpCmd(0));}}
  internal static void Apply(byte[] original,byte[] r,RandoSettings settings,RandoContext c){
   foreach(int boss in new[]{0x80,0x81})foreach(int map in Maps(c,boss)){var d=Destination(map);var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
    Check(!c.generatedMaps.ContainsKey(map)&&d.Doors.All(id=>!c.replacementDoors.ContainsKey(id)),"Native trio destination redirected");
@@ -139,7 +141,7 @@ public static class NativeTrioPlacements {
    // Same normal OBJ display used by ordinary replacements in native BG2 boss rooms. Retain all pieces, scroll and collision.
    if(map!=488&&map!=489&&(original[VanillaMapUtil.getObjectOffset(original,map)+3]&0xF0)==0xF0)r[at+5]=25;
    var actors=VanillaMapUtil.getObjects(original,boss==0x80?361:72);Check(actors.Count==3,"Native trio source count changed");var pos=map==361?IceShadowPositions:Positions[map];
-   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:map==72?4:d.Completed-1));a.setEvent((ushort)(boss==0x80&&!IndependentTriple(c,map)?0x6D2:0));VanillaMapUtil.putObject(r,a,map,RecordIndices(map)[i]);}
+   for(int i=0;i<3;i++){var a=actors[i];Check(a.getSpecies()==(boss==0x80?0x71:DoppelgangerBossArenaRedirect.SHADOW_SPECIES[i]),"Native trio source ordering changed");a.setXpos((byte)pos[2*i]);a.setYpos((byte)pos[2*i+1]);a.setLayer2Collision(map==434?VanillaDoorUtil.getDoor(r,0x31A).getLayer2Collision():target.getLayer2Collision());a.setEventVisFlag((byte)(map==143?0x50:d.Flag));a.setEventVisMinimum((byte)(map==361?2:map==290?7:target.getEventVisMinimum()));a.setEventVisMaximum((byte)(map==143?1:map==72?4:map==434?target.getEventVisMaximum():d.Completed-1));a.setEvent((ushort)(boss==0x80&&!IndependentTriple(c,map)?0x6D2:0));VanillaMapUtil.putObject(r,a,map,RecordIndices(map)[i]);}
    if(map==143||map==290){var entry=c.replacementEvents[d.EntryEvent];entry.InsertRange(0,new byte[]{0x42,(byte)d.Flag,(byte)((d.Completed<<4)|15),0x10,0});}
    if(boss==0x80)Triple(original,r,c,d);else Shadows(original,r,settings,c,d);
   }
