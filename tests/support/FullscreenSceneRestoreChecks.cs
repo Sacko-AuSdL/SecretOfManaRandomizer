@@ -4,7 +4,7 @@ using System;using System.Linq;using SoMRandomizer.processing.common;
 public static class FullscreenSceneRestoreChecks {
  static void Check(bool yes,string message){if(!yes)throw new Exception(message);}
  public static string Run(byte[] rom,int map,bool composed) {
-  var capture=VampireArenaChecks.Load(rom,map,0);var m=capture.Cpu;
+  var capture=(ArenaVramCapture)typeof(VampireArenaChecks).GetMethod("Load",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic).Invoke(null,new object[]{rom,map,0});var m=capture.Cpu;
   if(composed)Check(rom[0x1FFE4]==0x22,"Full-screen return bypasses packed scene restore");
   var expected=(byte[])capture.Vram.Clone();var memory=m.Memory.Skip(0x7F0000).Take(0x10000).ToArray();
   for(int n=0;n<0x6000;n++)capture.Vram[n]^=0x5A;var damaged=(byte[])capture.Vram.Clone();capture.Written.Clear();

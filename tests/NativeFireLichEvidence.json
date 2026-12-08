@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "pair": "Dark Lich / Fire Gigas",
+  "productionEnabled": true,
+  "manualAcceptance": "No individual manual pass claimed",
+  "acceptanceBasis": "Previously accepted native Lich/fade, Minotaur foreground retirement, accepted Fire decorative composition; focused automated production acceptance",
+  "nativeDestination": 495,
+  "entry": "236 through native guarded Gnome entry23B/door14B",
+  "completion": "237; location Orb/prize and flag18=6; native Door0DE to map314",
+  "resources": "Four scenery banks1..4, native Lich6/7; UI/BG0 preserved; scene230 glyphs/104 tiles; no new VRAM reservation",
+  "visualOwnership": "Foreground already in packed BG1; only its drawing definitions replaced by native transparent0300, original IDs and collision retained. Native field/menu redraw cannot contaminate moving Lich BG2.",
+  "runtime": {
+    "naturalOutgoingDamage": true,
+    "naturalIncomingDamage": true,
+    "nativeAI": true,
+    "nativeFadeHookCalls": 90,
+    "distinctNativeFadeColoursBG6": 85,
+    "distinctNativeFadeColoursBG7": 32,
+    "nativeCompletionReturnAndResetContinue": true,
+    "finalDefeat": "HP assisted only after natural combat",
+    "fullscreenMenu": "Actual controller-driven weapon-level screen and600 later gameplay frames; scene CHR/palette and BG2 ownership preserved. Owner1 tested; shared Fire menu path separately verified for all3 party members."
+  },
+  "automated": [
+    "Exact native fade palette/cadence/register comparisons",
+    "Native collision and melee attack pocket, both foreground IDs and collision data unchanged",
+    "468 lower-wall native movement probes equal; native boundary preserved",
+    "Location reward/return equality, clear-state persistence, cleared actor visibility",
+    "All four Snow/Red/Blue Dragon/Watermelon Fire combinations remain excluded",
+    "Deterministic production output; exact runtime-ROM parity without diagnostic ownership mask",
+    "Shared Fire/Minotaur/roof Lich owners coexist with native Hydra Triple and Kilroy shadows; existing resource guards retained",
+    "Ordinary Random generation and progression validation",
+    "Other37 ordered candidate pools unchanged; one new direct admission only"
+  ],
+  "counts": {
+    "Allowed": 1252,
+    "Blocked": 192,
+    "Direct": 1196,
+    "Identities": 38,
+    "Redirects": 18
+  },
+  "build": "Dependency-isolated Debug0 errors /27 pre-existing warnings",
+  "evidenceSHA256": {
+    "FireLichRuntime.log": "0B8A188CD960B0070BEDC89CDAF7E66E054D3229F1927804F3AD1B4D364EF0A7",
+    "FireLichMenu.log": "B0EE213C5B6B5D7AE42EAADF22CDFB5FBA3E98C9708F502C2BF34FB29B609449",
+    "lich-production-final-checks3.log": "2634E92C3818C08D1CE90D6E14EC8A5089684CAA7908DD13655DF975DE406B87",
+    "lich-production-final-build.log": "B94CD5837CA0C8E15C733C4BDDB5D17802D6369EF685DBD3C943F11E15D131A1"
+  },
+  "internalFixture": {
+    "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\dread-fire-followup-20261208\\fire-checks\\DarkLich-FireGigas-Internal.sfc",
+    "sha256": "8C79DA855E30EDC297409A100AC2181DBE3080A1D24A914AC8A30004DF4A1A91",
+    "purpose": "Preserved automated fixture; no unnecessary manual test requested"
+  }
+}
