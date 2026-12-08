@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "status": "automated encounter ownership verified; awaiting manual repeated gameplay acceptance",
+  "productionRepeatedDreadEnabled": false,
+  "collisionAndGrowth": "unchanged; completed original-map comparison reused, not repeated",
+  "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\repeat-finish-20261124\\dread\\Two-DreadSlimes-CrystalArena-Independent.sfc",
+  "sha256": "48564C811E294258F29A54307CFA8B360EE9ED328D1A8F5044A994B7A6F91534",
+  "newROMRequired": false,
+  "verified": [
+    "Two independent logical source owners in one authentic native Mode7 crystal room",
+    "Both completion orders; exactly-once Orb and destination item grants",
+    "Native return doors; cleared re-entry; independent clear and context flags",
+    "Packed native SRAM save/reload; safe autosave routing and party-defeat exclusion",
+    "Deterministic current construction; original native Lime/Dread retained",
+    "Existing diagnostic seven serialized entry/death/wrapper/dispatcher scripts exactly match current verified ownership; entry contexts unchanged"
+  ],
+  "sources": [
+    "tests/ReusableSlimeArena.Tests.ps1",
+    "tests/support/ReusableSlimeArenaChecks.cs",
+    "tests/DreadMovementComparisonEvidence.json",
+    ".codex-build/native-continue-20261208/DreadFixtureParity.ps1"
+  ],
+  "profile": "Existing Girl20/all-three-party/rank6 diagnostic retained; no new balance changes",
+  "manualInstructions": [
+    "Complete the first fight naturally and verify reward dialogue closes and Potos return works",
+    "Use Crystal arena tests NPC menu Dwarf for the independent second fight",
+    "Complete the second fight and verify its own rewards and Dwarf return",
+    "Reset/Continue and revisit both cleared entries; no respawn or duplicate rewards",
+    "Test normal party defeat before victory if convenient; do not infer a new pass from automated evidence"
+  ],
+  "manualAcceptance": "not yet supplied; no Stage A/B result invented"
+}
