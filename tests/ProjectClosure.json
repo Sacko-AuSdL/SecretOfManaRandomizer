@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-08",
+  "status": "completed verified production scope formally closed; research and unfinished prototypes remain separate",
+  "production": {
+    "allowed": 1249,
+    "blocked": 195,
+    "directSubstitutions": 1193,
+    "nativeIdentities": 38,
+    "existingRedirects": 18,
+    "selector": "Random and Plando; Pairwise Swap retired"
+  },
+  "closedProductionTasks": [
+    "All currently allowed boss/arena combinations within their accepted scope",
+    "Character Shuffle and physical-party-slot Ring Menu cursors",
+    "Boss startup delay",
+    "Random Starting Location",
+    "Independent Doppelgangers within supported capacity",
+    "Independent Triple Tonpole encounters across 14 reviewed two-owner configurations",
+    "Northtown rooftop compositor, sky and initial melee accessibility",
+    "Buffy compositor, northward positioning and native perimeter traversal",
+    "Tropicallo/Undine and accepted scoped helper positions",
+    "Accepted native multipart, segmented and BG2 rendering",
+    "Fullscreen weapon/status restoration: 3744fd7, 0e024e7; manual acceptance 6587ecc",
+    "Ice Palace return NPC: diagnostic-only issue; no production reward/progression repair required"
+  ],
+  "repeatedEncounterLimits": {
+    "tripleTonpole": "Two reviewed owners, one native Lime; 14 partner configurations; shared two-object-prefix limit retained; no unlimited capacity claim",
+    "doppelgangers": "Existing supported repeated configurations and combined owner guards unchanged",
+    "limeSlime": "Accepted scaled Mantis/Tropicallo foreign crystal instances; non-Christmas policy; original native encounter retained",
+    "dreadSlime": "Existing single/native Dread support remains enabled; repeated Dread remains production-disabled. Completed comparison found no enlargement/origin regression at matched HP tiers; repeated gameplay acceptance outstanding."
+  },
+  "deferredResearch": {
+    "authenticArenas": "Eight manually accepted imports preserved in f25b988, four simultaneous owner capacity, no selector activation; no new redirects planned",
+    "foreignAffineSlime": "Experimental rendering/scheduler preserved; not an active implementation task",
+    "travelSoftlock": "Awaiting new evidence. Exact equipment/Flammie sequence not reproduced; no new investigation without new information. See TravelItemSoftlockReport.json."
+  },
+  "plannedFutureFeatures": [
+    "Spell Removal with orb eligibility derived from remaining party spells",
+    "Expanded Canoni Shuffle: Volcano, Destinea, Under Sea Palace",
+    "Boss compatibility matrix/dashboard"
+  ],
+  "genuineUnfinishedWork": [
+    "Existing gated map495/Gorgon Bull BG2 compositor experiment and gated Dark Lich/Buffy path; no production acceptance claimed",
+    "Repeated Dread encounter integration remains gated pending gameplay acceptance, not pending another collision-instruction study",
+    "Legacy diagnostic harnesses with obsolete Swap/count assumptions need focused refresh only when reused; not a new gameplay acceptance cycle"
+  ],
+  "unrelatedPreserved": "Weapon Power/Watts, CommonSettings, Death Link, dependency changes, other experiments, all original/corrected ROMs and saves. No file deletion.",
+  "alphaPolicy": "Historical Alpha files retained; special preservation/hash/reverification gates retired.",
+  "consolidation": {
+    "before": {
+      "trackedDirty": 93,
+      "untrackedFiles": 250
+    },
+    "encodingOnlyFilesNormalized": 53,
+    "encodingByteBackups": ".codex-build/project-closure-20261207/encoding-before/",
+    "classification": "WorkingTreeClassification.json",
+    "runtimeFeaturesAlreadyInHEAD": true,
+    "repeatedManualTests": false
+  },
+  "verification": [
+    "Isolated HEAD plus deferred importer: Debug build 0 errors/27 existing warnings, using previously resolved offline dependency assets",
+    "Focused importer checks: two completion orders, independent rewards/saved continuations, reverse installation, ownership failures and crystal coexistence; no ROM regeneration",
+    "Authoritative production counts and unique pool weights checked without generating a dashboard"
+  ],
+  "reopenPolicy": "Do not reopen closed acceptance or travel investigations without relevant new evidence."
+}

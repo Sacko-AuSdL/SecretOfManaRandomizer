@@ -16,6 +16,11 @@ Check out and load the .sln in Visual Studio.  I've been using VS 2017.  Anythin
 I'll be posting releases, so unless you're actively working on the project, you shouldn't need to build it.
 
 # Using
+
+The current verified production scope and deferred investigations are recorded in
+[ProjectClosure.json](tests/ProjectClosure.json). Historical Alpha preparation files
+remain available as release history; they are not current development gates.
+
 Instructions will be here eventually for how to use the rando.  For now join the discord and ask if you have questions.
 
 Releases will be posted here (no music pack)

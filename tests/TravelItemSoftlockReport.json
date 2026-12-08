@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-07",
+  "scope": "Three Power Wrists followed by Flammie Drum; reported Trash text and black-screen softlock",
+  "reportedSeed": "OW-20261129-C2817D14DE7C",
+  "originalROMSHA256": "489A17E6BE794EB2E03BB2A2E8ED2EDBCCE1A2A625D2B6BB012DDBB833C2879D",
+  "status": "awaiting new evidence; unreproduced; no speculative runtime fix",
+  "physicalSlotRoles": [
+    "Sprite",
+    "Boy",
+    "Boy"
+  ],
+  "manualFullscreenAcceptanceCommit": "6587ecc",
+  "controllerActions": [
+    "Open armor ring",
+    "Select distinct Power Wrist copies at cursors 0,1,2",
+    "Confirm equipment for each physical slot",
+    "Exit equipment menus",
+    "Open consumable ring",
+    "Select and confirm Flammie Drum"
+  ],
+  "equipmentAssertions": {
+    "itemId": "2D",
+    "physicalEquipmentBytes": [
+      "7EE1E2",
+      "7EE3E2",
+      "7EE5E2"
+    ],
+    "inventoryOwnerBytes": [
+      "6D",
+      "AD",
+      "ED"
+    ],
+    "allThreeVerified": true
+  },
+  "focusedChecks": [
+    {
+      "check": "Original-ROM equipment sequence, Drum initiated by each physical party slot",
+      "evidence": [
+        "FastLastBoy-Ready.log",
+        "FastLastGirl-Ready.log",
+        "FastLastSprite-Ready.log"
+      ],
+      "result": "No reported Trash/black-screen failure; entered Mode-7. Runtime party setup, not the player save."
+    },
+    {
+      "check": "Original/current controller responsiveness after equipment",
+      "evidence": [
+        "OriginalResponsiveTravel.log",
+        "CurrentResponsiveTravel.log",
+        "original-current-responsiveness-comparison.json"
+      ],
+      "result": "Both responded to steering and altitude input; all five samples brightness 15, forced blank false, event interpreter D0 zero. No full landing/round-trip assertion."
+    },
+    {
+      "check": "Current clean-build normal startup, reported roles and native roles",
+      "evidence": [
+        "NormalStartupEquipmentTravel.log",
+        "NativeStartupEquipmentTravel.log"
+      ],
+      "result": "All three accessories equipped through controller input; visible world-map/Flammie presentation. No runtime party/event injection in these controls."
+    },
+    {
+      "check": "Cached consumable selection after switching party owners",
+      "evidence": [
+        "CachedItemReopen.log"
+      ],
+      "result": "Reopened Drum without cursor rotation; C0721A native selector=1 and C07226 actual item=07. No stale item dispatch observed."
+    },
+    {
+      "check": "Magic Rope after equipping all three accessories",
+      "evidence": [
+        "RopeAfterEquipment.log"
+      ],
+      "result": "Actual Rope execution in dungeon map289 returned to native map25 with player control restored; no general Rope correctness claim."
+    },
+    {
+      "check": "Native purchase route in original ROM",
+      "evidence": [
+        "PurchaseEquipmentTravel-Funded.log"
+      ],
+      "result": "Three Power Wrists purchased in native shop UI and equipped. Native event supplies test gold/party/items; no actual player save used."
+    }
+  ],
+  "sourceFindings": [
+    "Power Wrist flat item ID 2D and native all-party wearability E0 unchanged.",
+    "Previously fixed slot-owned Ring Menu cache is shared by equipment and item paths. Actual confirm path synchronizes native selection before Drum dispatch in tested case.",
+    "Trash is a native discard-menu name record (event/name 8CD), not a randomized weapon name in this exact ROM. Its appearance in the reported failure is not reproduced or explained.",
+    "No demonstrated inventory overwrite, invalid role index, bad event pointer, or common Rope/Drum defect."
+  ],
+  "limitations": [
+    "No player savestate, exact map, party progression history or prior travel/menu state available.",
+    "Original-ROM replays require native-event/RAM setup to obtain party and items; they are not the exact player save.",
+    "Current normal-startup controls use diagnostic settings and are not byte-identical to the original seed.",
+    "Stock early-entry full-party control was not validly initialized and is excluded.",
+    "Early wrong-copy equipment attempts, unfunded purchase attempt, over-fast menu input and unverified landing attempts are excluded.",
+    "No full takeoff/landing round-trip or save/reload pass inferred solely from Mode-7 state or CPU liveness."
+  ],
+  "productionCountsUnchanged": {
+    "allowed": 1249,
+    "blocked": 195
+  },
+  "runtimeSourceChanged": false,
+  "correctedPlayerROMGenerated": false,
+  "doNotReinvestigateWithoutNewEvidence": true
+}

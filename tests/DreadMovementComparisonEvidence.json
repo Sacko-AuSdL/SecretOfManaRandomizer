@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-25",
+  "conclusion": "No reusable-arena enlargement or origin-offset regression demonstrated. Existing Open World original-map native encounter and reusable encounter have equal live approach minima at all four matched growth tiers. Retain native collision and keep repeated Dread gated pending user acceptance.",
+  "scope": "Actual automated Mesen controller-input gameplay probes; not manual emulator acceptance and not another instruction replay.",
+  "reference": "Original Open World Dread map488 using the existing diagnostic profile; internal fixture changes only entry Door08D target502 to488. Same native entry coordinates/layer/transition; no AI/collision/scaling/geometry patch. Original single-Dread importer contract checked against ce2de1e.",
+  "stockAttempt": "Stock source and emulator ROM SHA256 4C15013131351E694E05F22E38BB1B3E4031DEDAC77EC75ABECEBE8520D82D5F; native Sword sequence then temporary RAM native424 entry. Visibly active fight, but early-entry harness did not reproduce grown tiers after HP changes. Excluded from matched-growth conclusions; no full stock equivalence claim.",
+  "method": "For controlled stage probes only: survival HP for party; set/hold normalized boss HP; place all party feet at verified shared southern floor(192,314), then actual Up240 and Down240 frames with attack and all action buttons fully released. No collision, movement, AI, dimensions or Mode7 writes. Native growth routine selects actual tiers. Body moves naturally; approach coordinates are probe results rather than universal static arena bounds.",
+  "entry": {
+    "nativeMap": 488,
+    "reusableMap": 502,
+    "doorTemplate": "152",
+    "allPartyFeet": [
+      264,
+      202
+    ],
+    "bossInitialAnchor": [
+      192,
+      192
+    ],
+    "readyBossAnchor": [
+      208,
+      192
+    ],
+    "layer": 2,
+    "camera": [
+      0,
+      0
+    ],
+    "originalMapMinLevel": 50,
+    "nativeReferenceMaxHP": 3564,
+    "reusableFirstLocationMaxHP": 1450
+  },
+  "matchedStages": [
+    {
+      "HPPercent": 100,
+      "contactTier": 15,
+      "bodyHalfExtents": [
+        48,
+        32
+      ],
+      "NativeOWClosestFootY": 252,
+      "ReusableClosestFootY": 252
+    },
+    {
+      "HPPercent": 50,
+      "contactTier": 14,
+      "bodyHalfExtents": [
+        96,
+        48
+      ],
+      "NativeOWClosestFootY": 266,
+      "ReusableClosestFootY": 266
+    },
+    {
+      "HPPercent": 20,
+      "contactTier": 13,
+      "bodyHalfExtents": [
+        192,
+        96
+      ],
+      "NativeOWClosestFootY": 310,
+      "ReusableClosestFootY": 310
+    },
+    {
+      "HPPercent": 1,
+      "contactTier": 12,
+      "bodyHalfExtents": [
+        255,
+        255
+      ],
+      "NativeOWClosestFootY": 314,
+      "ReusableClosestFootY": 314
+    }
+  ],
+  "interpretation": "The body movement-contact rectangle expands natively with HP loss; it is distinct from the eye damage target and visible translucent artwork. Lower location-scaled HP means equal absolute damage reaches a larger native contact tier sooner. Later retreat endpoints may differ due to live boss attacks/knockback; no frame-for-frame whole-fight equivalence is claimed.",
+  "productionChanges": "None to Dread collision, scaling, AI, movement, geometry or repeated-Dread gate. No new player diagnostic ROM required.",
+  "artifactsSHA256": {
+    "NativeOW-south-100.csv": "9B84AFCE5CDFEA2F8B8BA3D82EC8F50C2503B1DC2D8BEBF06537615F3D04ADEB",
+    "NativeOW-south-100.lua": "2B18F54C0C92596560B9CCAA2EE4B93925EF1958CB260E87DCAB0113BD3F9ED8",
+    "NativeOW-south-100.log": "A4FD2BB6E5DED8FACC33D30F3F57853252C3ECCE6D671E7BDDA2F70C16DBC18B",
+    "Reusable-south-100.csv": "DC444CD88277D5EB26BC7496F72761BD307ABB529FE17A6FAFEF57319DF7899E",
+    "Reusable-south-100.lua": "C888813713FE7A012B69DCAF910F4D2218DEC073797E9506DF5C63747E285AD2",
+    "Reusable-south-100.log": "FF660DA66CF1C771181441876F623B0D3EDC2356292A932AE3FF070C391FF87F",
+    "NativeOW-south-50.csv": "7E048B33EAE2E8C89BF2E0D5935474BCE835838D1057B5EA86E372EDD2B01223",
+    "NativeOW-south-50.lua": "CCC6D8A4F1314EDD60CCD8E26E37DF668CD96D3E0062C242258D9CAD9A64383F",
+    "NativeOW-south-50.log": "ABD74AD2DD3DA7B0EE3BB3AE0AFBAA4B41CD3526C17E93C2607FBFACEDFD5321",
+    "Reusable-south-50.csv": "856D1C9208E33C55757A60C3A4EEE1A61B47040DB4F2262E74EE9281AD6EDDBB",
+    "Reusable-south-50.lua": "86403B3556FD6E49463000645033453B17885F776984F2B7B8695DF4815E0109",
+    "Reusable-south-50.log": "635F54FB32CDA1639236B11C797FEE8002C324F3D3D4C682F3482E66984F815E",
+    "NativeOW-south-20.csv": "6636722472D392F39E66DFF1E56FCBBDDD59EEFD6A24EC21E535F36237E2FF95",
+    "NativeOW-south-20.lua": "9DFA2858553B3E7892EF5103023724B9DCF517B7EC19B115E7D2CE9260EDE879",
+    "NativeOW-south-20.log": "7BA86126BB7E0484160C2364E998E518021D9D9FF6A14857AC89386EEE4E2615",
+    "Reusable-south-20.csv": "E786C19167627A68D8C1C2953FCADC478AE409140E82E1AD5F5671BFD42910EA",
+    "Reusable-south-20.lua": "6A31D0112F36316E106CA5345B42ACBC1C440EEB95F4F4AF83BC6DA13D5194AA",
+    "Reusable-south-20.log": "614DE9249EEC298BA806D01A940876541DBA5A6CF81C455DBD0F391E9A69DAFC",
+    "NativeOW-south-1.csv": "8F0EF5837F7949682E48E62FCC612266CD6CB2F4D44A13BEB3BAD2FADFF21495",
+    "NativeOW-south-1.lua": "B5FCDB7B8295B084A49C5670935DCEE124339C79522D25880C930279671BCAC7",
+    "NativeOW-south-1.log": "4CB2711FB0B4B4F2A81CEEF07AE46D992278323C5DDD43D4B9F9CFC194A2135D",
+    "Reusable-south-1.csv": "506874C84022100D840E5F953300141F8B96A28C4DBDCC80899952D6DCA04FA8",
+    "Reusable-south-1.lua": "EFA5BF1216DE15F4B626C46292AEFDB03AEFC68FDEBAFD06482B0A5012286856",
+    "Reusable-south-1.log": "163C00E4419CE653F3321EB9041B1C524FA1DA9FE5179712387823284AEE6119",
+    "Stock-perimeter.csv": "FDE8C1FCEC979018636CC79F677763E837DAD1881E44498DB668DB3910733036",
+    "NativeOW-perimeter.csv": "EDB56B6ADACAB169D4A752C6FBA6470457701585F04F303BCAB98162F891C6F8",
+    "Reusable-perimeter.csv": "6EEAA68C2EFC5D8FE7494714B983FEF1EFBE68C60FA25AC7285C4B4C19B2AC69"
+  },
+  "closureStatus": "collision/setup comparison complete; no regression demonstrated; repeated Dread gameplay acceptance outstanding; production repetitions remain disabled",
+  "manualAcceptance": "not supplied for repeated Dread"
+}
