@@ -3,3 +3,9 @@ SoMRandomizer/bin
 SoMRandomizer/obj
 SoMRandomizer.sln.DotSettings.user
 packages/
+
+# Local generation and emulator evidence; keep source and acceptance manifests.
+/.codex-build/
+**/__pycache__/
+*.py[cod]
+/log_*.txt
