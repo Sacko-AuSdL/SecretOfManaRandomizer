@@ -1,0 +1,66 @@
+{
+  "status": "deferred; manually accepted research; authentic redirect execution remains production-disabled",
+  "scope": "Eight existing imported-arena prototypes. Current native eligibility for the same pair is independent.",
+  "capacity": 4,
+  "productionSelectorEnabled": false,
+  "encounters": [
+    {
+      "destinationMap": 317,
+      "bossId": "58",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); WallFace-Kilroy-RedDragon-MechRiderIII-AuthenticArena-Access-Fix1.sfc SHA256 DF70A2E9F93297E53961331AD86A4C9955D48579234A9DB4D86BBD7F653E229A"
+    },
+    {
+      "destinationMap": 237,
+      "bossId": "75",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); WallFace-Kilroy-RedDragon-MechRiderIII-AuthenticArena-Access-Fix1.sfc SHA256 DF70A2E9F93297E53961331AD86A4C9955D48579234A9DB4D86BBD7F653E229A"
+    },
+    {
+      "destinationMap": 340,
+      "bossId": "61",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); DoomsWall-Sandship-SnowDragon-Thunder-AuthenticArena-Integration.sfc SHA256 C8CFFA113D1D898F1A50239DD7910214405E5990FEA146E2E543433D1AD9E170"
+    },
+    {
+      "destinationMap": 226,
+      "bossId": "73",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); DoomsWall-Sandship-SnowDragon-Thunder-AuthenticArena-Integration.sfc SHA256 C8CFFA113D1D898F1A50239DD7910214405E5990FEA146E2E543433D1AD9E170"
+    },
+    {
+      "destinationMap": 340,
+      "bossId": "75",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); RedDragon-Sandship-WallFace-Thunder-AuthenticArena-Integration.sfc SHA256 AD2E9C3E2002B90C02B43A075FF85C64F8395B2B785CE5424D5EE27BA88054C3"
+    },
+    {
+      "destinationMap": 226,
+      "bossId": "58",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); RedDragon-Sandship-WallFace-Thunder-AuthenticArena-Integration.sfc SHA256 AD2E9C3E2002B90C02B43A075FF85C64F8395B2B785CE5424D5EE27BA88054C3"
+    },
+    {
+      "destinationMap": 340,
+      "bossId": "58",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); WallFace-Sandship-RedDragon-Thunder-Combined.sfc SHA256 69888F164D6AAD81EA40852267E8F69CA815C9B88AD84EA778C1D1C28F5B61A0"
+    },
+    {
+      "destinationMap": 226,
+      "bossId": "75",
+      "manualAcceptance": "passed",
+      "stageB": "not-tested",
+      "evidence": "User accepts all fifteen pending prototypes (2026-11-27 attachment d985d16f); WallFace-Sandship-RedDragon-Thunder-Combined.sfc SHA256 69888F164D6AAD81EA40852267E8F69CA815C9B88AD84EA778C1D1C28F5B61A0"
+    }
+  ],
+  "implementation": "SoMRandomizer/processing/common/AuthenticArenaEncounterPrototype.cs",
+  "reopenOnlyFor": "Explicit future redirect work; do not generate or develop additional redirects."
+}
