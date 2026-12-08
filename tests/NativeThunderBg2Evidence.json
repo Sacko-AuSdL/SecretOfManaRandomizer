@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-08",
+  "destination": "Thunder Gigas",
+  "map": 226,
+  "admissions": [
+    {
+      "boss": "Snow Dragon",
+      "species": "73",
+      "execution": "native direct",
+      "acceptance": "Previously accepted technical implementation reused; automated acceptance",
+      "manualPass": "Not performed"
+    },
+    {
+      "boss": "Red Dragon",
+      "species": "75",
+      "execution": "native direct",
+      "acceptance": "Previously accepted technical implementation reused; automated acceptance",
+      "manualPass": "Not performed"
+    },
+    {
+      "boss": "Blue Dragon",
+      "species": "77",
+      "execution": "native direct",
+      "acceptance": "Previously accepted technical implementation reused; automated acceptance",
+      "manualPass": "Not performed"
+    },
+    {
+      "boss": "Watermelon",
+      "species": "6E",
+      "execution": "native direct",
+      "acceptance": "Previously accepted technical implementation reused; automated acceptance",
+      "manualPass": "Not performed"
+    },
+    {
+      "boss": "Dark Lich",
+      "species": "79",
+      "execution": "native direct",
+      "acceptance": "Previously accepted technical implementation reused; automated acceptance",
+      "manualPass": "Not performed"
+    }
+  ],
+  "sharedSolution": "Reuse accepted conditional scene compositor and Fire decorative foreground recolouring. Original native BG1 colours, geometry and tile shapes retained; decorative overlay adopts the underlying native glyph palette. No extra VRAM or redirects.",
+  "packing": {
+    "beforeBanks": 16,
+    "afterBanks": 5,
+    "paletteBase": 1,
+    "glyphs": 344,
+    "tiles": 139,
+    "CHRBytes": 11008,
+    "paletteBytes": 160,
+    "states": "Native flag46 combat4 and cleared5 share one atlas. Later6..15 native layers equal cleared5."
+  },
+  "ownership": "Packed BG1 owns destination scenery; native dragon/Watermelon BG7 and Lich BG6/7 retained. Foreground visual definitions retired to native transparent0300; original FG IDs/collision untouched. UI/BG0 and OBJ palettes untouched.",
+  "progression": "Native5F4 walk-on, 5F5 Orb/prize and flag46=5;62A native music. Encounter stays in room226. Original native south/north exits and saved continuation retained. CB is a donor return contract, not used here.",
+  "verification": [
+    "Both native collision planes across combat4/clear5, native portals/piece identity and doors byte-identical to ordinary control",
+    "Connected5x5 natural melee floor, native actor/callback/visibility and resource spans, original AI initializers",
+    "Native reward/event scripts unchanged, clear flags/continuation/re-entry and Game Over CPU checks",
+    "All five generated deterministically without diagnostic ownership mask",
+    "Snow/Watermelon/Lich complete ROM output byte-identical to runtime fixtures; no diagnostic reward or completion patch",
+    "Shared Thunder/Fire/Minotaur Lich scene/fade/fullscreen ownership with two native multi-actor owners; capacity guards retained",
+    "Deterministic ordinary Random construction and progression validation",
+    "Other37 ordered pools unchanged; each new candidate appended once",
+    "Four pending Fire dragon/Watermelon candidates remain excluded"
+  ],
+  "runtime": {
+    "Snow Dragon": "Natural outgoing damage, native AI/movement, completion/rewards, native clear room and reset/Continue passed. Incoming damage not observed with diagnostic armor.",
+    "Watermelon": "Natural outgoing and incoming damage, native AI/movement, completion/native clear and reset/Continue passed.",
+    "Dark Lich": "Natural outgoing and incoming damage; gradual fade observed in first run (78/60 distinct BG6/7 colours,62 native fade-hook calls). Separate corrected-controller run verified completion/native clear and reset/Continue. AI is not required to select a fade within an arbitrary fixed2000-frame window.",
+    "menus": "Controller-driven fullscreen weapon-level return for three representative boss families, each followed by600 gameplay frames; scene CHR/CGRAM and moving BG2 ownership correct. Girl slot used; all-three-slot shared Fire path previously verified.",
+    "traversal": "Actual south exit3A6 to225; native225 autosave/reset/Continue; cleared re-entry through3A5 with no boss/BG2; original north exit to227, saved3A7.",
+    "completionAssistance": "Final HP assisted only after natural combat. Not a manual gameplay pass.",
+    "fixtureCorrection": "Initial B-only reward-window driver also stalled native Thunder control. Normal A/B confirmation input resolves both. Initial expected return496 was a donor-tail assumption; native ordinary completion remains226. No gameplay event patch."
+  },
+  "counts": {
+    "Allowed": 1257,
+    "Blocked": 187,
+    "Direct": 1201,
+    "Identities": 38,
+    "Redirects": 18
+  },
+  "build": "Dependency-isolated Debug0 errors /27 pre-existing warnings",
+  "evidenceSHA256": {
+    "thunder-production-build.log": "36AA32B57D22D2735E4D5509BD62238731B403ED37A02C4EB002735C81A79CF1",
+    "thunder-production-complete.log": "D91031B32E4F2162332E95B02C3C7733C4859BBAE0F244E090F64F50C1CE6059",
+    "ThunderSnowButtons.log": "497B5206B58572128C3098357987E0F17064A5251B16CAFFB00672A930678263",
+    "ThunderNativeButtons.log": "CE46FAEDCA93AF7525C8D41E7C5BEC6F318C12816CC43BC07A483F0F031170D4",
+    "ThunderSnowTraversal.log": "C2DE67C6F5A3442A0C3E5E470F50194624659EF610F19F3816A8F5CB443385E1",
+    "ThunderWatermelonButtons.log": "1CC0079C33568C1E06CE4404ACEBB800885EF64BDF23DEB423557389B6DBB686",
+    "ThunderLichRuntime.log": "C26B76D8AA44971BC9E8DBE8F2EAA3230C4DFC6C197F3CD4FADCD3BEEBC25FB5",
+    "ThunderLichCompletion.log": "ADB481D95BA037EA37249AB2590E76D13BDC5B59888F1D58C6586E69F92C5E70",
+    "ThunderSnowMenu.log": "4058A4EEC3D533026EDA4B2AC6266828DC96EAC65EB429DF81C5B3C58E8FADB9",
+    "ThunderWatermelonMenu.log": "3DDBA6ED11214E9FBDE7F0C1ECAED8551BA3DAAF030C8A5BDF9F61788620D239",
+    "ThunderLichMenu.log": "89E4525A19A8ADA499ADBC6313144E40F89F6AB704CDCDD6FF2AA9FC685DAF75",
+    "thunder-parity-Snow.log": "39C6318081F85FCDB480C975D1354FDB2F013E97B23D24C827FD3F474A49A3F1",
+    "thunder-parity-Watermelon.log": "1F8F05AFB0276D980AB2A8ABE93F79F6FEFD071340AF978E1341E2C8623ADFFC",
+    "thunder-parity-Lich.log": "9AF44C510B3709721BCC3682374FAC55E62BA1316E22B1CFCF25FCEA851C1175"
+  },
+  "internalFixtures": {
+    "Snow": "B748DF31EB5667F5B3B6FC560E11C9E6964C86B13CC2FDB51058C5ABC7579D6E",
+    "Watermelon": "0EC1C756DF581CCB7F0B788E4CE59478C2FDEAE1C3B48F08CBCEBF9BE7D90E4D",
+    "Lich": "B6F81F7CC3DD46EC1B8EF17DFF5C700922C659F5C091D8FCB1377298F08C2A38"
+  },
+  "newManualTesting": "None required for this equivalent group under risk-based acceptance. Fire Fix4 visual confirmation remains separately pending."
+}

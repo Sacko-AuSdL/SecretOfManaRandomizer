@@ -79,6 +79,8 @@ namespace SoMRandomizer.processing.common
             // initialization preserves these rooms' active scenery/collision.
             // Keep this admission Open World-only: Vanilla Rando's historical
             // roster-preserving compatibility arrays are intentionally unchanged.
+            if(slot==VanillaBossMaps.THUNDERGIGAS)
+                return pool.Concat(new byte[]{0x73,0x75,0x77,0x6E,0x79}.Where(b=>NativeSlimeArenaRendering.Supports(226,b))).Distinct().ToArray();
             if(slot==VanillaBossMaps.FIREGIGAS && NativeSlimeArenaRendering.Supports(495,0x79))
                 return pool.Concat(new byte[]{0x79}).Distinct().ToArray();
             if(slot==VanillaBossMaps.MECHRIDER2)
@@ -241,8 +243,8 @@ namespace SoMRandomizer.processing.common
             {
                 adapter="NativeSlimeArenaRendering";kind=BossExecutionKind.Direct;
                 resources.Add("Accepted native scene; one cache/upload/finish owner; expanded allocation; no native pointer relocation");
-                entries=new List<int>{slot==VanillaBossMaps.FIREGIGAS?0x236:slot==VanillaBossMaps.MECHRIDER2?0x52E:slot==VanillaBossMaps.FROSTGIGAS?0x66B:slot==VanillaBossMaps.METALMANTIS?0x51D:slot==VanillaBossMaps.LIMESLIME?0x543:0x424};
-                continuation=slot==VanillaBossMaps.FIREGIGAS?"237 native Gnome Orb/prize, flag18=6 -> Door0DE native return314":slot==VanillaBossMaps.MECHRIDER2?"52F native Orb/prize, flag35=8; native town return or Flammie":slot==VanillaBossMaps.FROSTGIGAS?"66D native Frost completion; destination reward and exits":slot==VanillaBossMaps.METALMANTIS?"527 native Metal completion/flag58 -> destination prize and exits":slot==VanillaBossMaps.LIMESLIME?"544 Shade progression -> Door286 -> Shade NPC586 prize":"425 -> Door0C0 -> prize -> Door0C0 -> 42C";
+                entries=new List<int>{slot==VanillaBossMaps.THUNDERGIGAS?0x5F4:slot==VanillaBossMaps.FIREGIGAS?0x236:slot==VanillaBossMaps.MECHRIDER2?0x52E:slot==VanillaBossMaps.FROSTGIGAS?0x66B:slot==VanillaBossMaps.METALMANTIS?0x51D:slot==VanillaBossMaps.LIMESLIME?0x543:0x424};
+                continuation=slot==VanillaBossMaps.THUNDERGIGAS?"5F5 native Orb/prize, flag46=5; refresh native room226, original progression exits; 62A native music":slot==VanillaBossMaps.FIREGIGAS?"237 native Gnome Orb/prize, flag18=6 -> Door0DE native return314":slot==VanillaBossMaps.MECHRIDER2?"52F native Orb/prize, flag35=8; native town return or Flammie":slot==VanillaBossMaps.FROSTGIGAS?"66D native Frost completion; destination reward and exits":slot==VanillaBossMaps.METALMANTIS?"527 native Metal completion/flag58 -> destination prize and exits":slot==VanillaBossMaps.LIMESLIME?"544 Shade progression -> Door286 -> Shade NPC586 prize":"425 -> Door0C0 -> prize -> Door0C0 -> 42C";
             }
             else if (slot == VanillaBossMaps.LIMESLIME && boss != native || boss == BOSSID_LIMESLIME && boss != native)
             {
