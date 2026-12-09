@@ -1,0 +1,92 @@
+{
+  "status": "PRODUCTION DIRECT - full manual acceptance",
+  "pair": "Wall Face/native Lime",
+  "basis": "Accepted Wall Face/Dread and Doom/Lime native renderers, common actor/eye layout and location-owned completion reused",
+  "implemented": [
+    "Native Lime compositor and original map/collision",
+    "Stationary Wall Face threshold with existing singleton guard",
+    "Accepted Lime front contact and complete-body priority/eye-target corrections",
+    "Doom-only descent remains species-scoped; Metal contact hook delegates accepted Lime front contact for either wall species"
+  ],
+  "passed": [
+    "Gated generation and native actor/callback ownership",
+    "Native544/543/586 event integration equals accepted same-destination reference",
+    "Native doors, combat/cleared scenery/collision",
+    "Deterministic coexistence with Metal Doom, Hydra Lich and Fire Snow",
+    "Natural melee and incoming damage in representative Mesen runs",
+    "Initial prototype native completion/return/reset-Continue",
+    "Parent/eye AI and terminal gate byte-identical to stock and accepted Wall Face/Dread reference",
+    "Mesen native-hit terminal death, native544 return and547 cleared route",
+    "Actual controller Sword pickup and northern guide interaction; no debug-assisted entry in guide test"
+  ],
+  "remaining": "None for this placement",
+  "productionAllowed": 1267,
+  "productionBlocked": 177,
+  "completionInvestigation": {
+    "harnessProblem": "Old fixture wrote eye HP directly to zero, tracked only the left eye, and used fixed parent HP/time fallbacks without asserting native terminal flags. These writes do not establish native eye death; parent AI explicitly reads E990/EB90 bit15. A deadline failure is not proof of a gameplay softlock.",
+    "unchangedAI": {
+      "parent_state_machine": {
+        "stock_equal": true,
+        "accepted_Dread_equal": true,
+        "sha256": "15C35A2F7FD8F21130FFDE7BEFC4D24CD73C28A7CCCB2683B6C8D8E73398BF0E",
+        "range": [
+          "0x27af4",
+          "0x27de7"
+        ]
+      },
+      "eye_state_machine": {
+        "stock_equal": true,
+        "accepted_Dread_equal": true,
+        "sha256": "7C81CBB4B7548203F2C421CC7C00EF0C52E57BFC9AC951D8FC392A1EDD2F7ABF",
+        "range": [
+          "0x27ec3",
+          "0x28136"
+        ]
+      },
+      "native_terminal_death_gate": {
+        "stock_equal": true,
+        "accepted_Dread_equal": true,
+        "sha256": "0ABE16D99D1BD38E58CE1C024959665525B0C4307B02DCB94DAB066BF51722CF",
+        "range": [
+          "0x20b50",
+          "0x20b8b"
+        ]
+      }
+    },
+    "runtime": "Controlled positive-HP1/survival fixture, actual native weapon hits: eyes reached HP0/flags8000; parent reached HP0/flags8000, states4/5/6; terminal gate visited138 times; native544 cleared flag38=6 and returned to Shade map375. Native547 cleared re-entry stayed in map375. No raw HP0, forced death flags, completion-event injection or gameplay death patch. Entry only was debug-dispatched. This is automated lifecycle evidence, not manual full-combat acceptance.",
+    "fixtureCorrection": "Northern NPC at Pandora92 (21,38) uses native547 rather than unconditional543, preserving the existing cleared-route branch. No renderer/contact/eye target/AI changes made this round.",
+    "sharedInfrastructure": "Known accepted Lime contact chaining supports either wall species and coexistence with Metal Doom. Doom-only descent stays species61-scoped; stationary Wall Face retains the existing singleton threshold owner. Other blocked wall placements receive no automatic admission from this completion evidence."
+  },
+  "manualDiagnostic": {
+    "path": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\wall-lime-completion-20261209\\WallFace-NativeLime-Completion-Level20.sfc",
+    "sha256": "8EC597FFF4779F3D71A88638212D68ADEDD3949D506FD7F5BA1348B172BBC735",
+    "seed": "Native-Lime-Wall-Manual-20261209",
+    "profile": "Girl20/allthree/magic8/99 startingMP/four Faerie Walnuts/rank6 weapons/Cockatrice Cap/Vestguard/Amulet Ring",
+    "directions": "Pick up starting Sword; speak to the northern guide in Pandora. Native547/543 enters real Lime arena489. Defeat Wall Face normally; native544 awards the location Orb and takes the party to Shade375. Shade check remains its own event586.",
+    "manualRemaining": []
+  },
+  "verificationLogs": {
+    "build.log": "98034EA993F62C7A6CC0B0B6A4AB1E9AECC830EFE5FA35D83A74890C8CF7DDF6",
+    "generation.log": "20955875FD1BE9F68848E533571901B988C820960D9329A2B47D1208725EAC49",
+    "native-hit.log": "7B4B2823B29978DEAF7A6024403F42450AE0D0DBD7DAE13AB1FFE5CE54A71758",
+    "guide-input-fixed.log": "84F18698CE6EBD9608B15F4F0E19E53DE772C8932CF93094FBC58057B6DA58B4",
+    "native-ai-parity.json": "5F6D79DD6D5911376B76656E297DE0D8C405C88D217E215E4DC425DFC2186D9C"
+  },
+  "manualAcceptance": {
+    "date": "2026-12-09",
+    "stageA": "passed",
+    "stageB": "passed",
+    "checks": [
+      "Arena and boss rendering",
+      "Collision and movement",
+      "Melee and magic",
+      "Both eyes and body defeated normally",
+      "Exactly one location Orb",
+      "Native return to Shade",
+      "Cleared re-entry",
+      "Save/reset/Continue",
+      "Pre-victory Game Over then successful combat"
+    ],
+    "romSHA256": "8EC597FFF4779F3D71A88638212D68ADEDD3949D506FD7F5BA1348B172BBC735"
+  }
+}

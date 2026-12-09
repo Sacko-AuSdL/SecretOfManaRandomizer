@@ -20,6 +20,7 @@ namespace SoMRandomizer.processing.common
             WallForegroundPriority.InstallEyeTargets(rom,context,walls.Keys);
             if(walls.ContainsKey(489)) {
                 AcceptedWallContact.Install(rom,context,489);
+                if(NativeSlimeArenaRendering.Species(context,489)!=0x61)return;
                 // Exact accepted Lime descent leaf; map/species scoped. No
                 // global Wall Face threshold or other Doom arena is changed.
                 byte[] expected={0xBD,0x30,0,0x18,0x7D,0x3E,0};

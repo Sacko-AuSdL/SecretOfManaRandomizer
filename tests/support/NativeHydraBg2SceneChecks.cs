@@ -12,7 +12,7 @@ public static class NativeHydraBg2SceneChecks
     {
         var c=new ArenaVramCapture(rom);var m=c.Cpu;m.P=0x30;m.DB=0;m.EmulateMathHardware=true;m.Write(0x7E00DC,map,2);
         foreach(var p in VanillaMapUtil.getMapPieceReference(rom,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(rom,map).fgPieces))m.Write(0x7ECF00+p.eventVisibilityFlagId,p.eventVisibilityValueLow,1);
-        m.Write(0x7ECF40,phase,1);m.Run(0xC0C481,true);
+        m.Write(0x7ECF00+(map==489?0x38:0x40),phase,1);m.Run(0xC0C481,true);
         Action<int,int> until=(a,b)=>{m.Stops.Add(b);m.Run(a,true);Check(m.PC==b,"Native map-loader boundary");m.Stops.Clear();m.S=0x1FF;};
         until(0xC0C9EA,0xC0C9F8);until(0xC0C9F8,0xC0CA06);m.P=0x20;m.DB=0;until(0xC0BC27,0x01E0D7);until(0xC0BC45,0xC0BC4A);m.Write(0x7E002A,0,1);m.DB=0;m.P=0x20;until(0xC0C0F0,0xC0C118);return c;
     }

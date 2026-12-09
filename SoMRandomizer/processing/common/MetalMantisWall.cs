@@ -30,7 +30,7 @@ internal static class MetalMantisWall
         if(!r.Skip(offset).Take(expected.Length).SequenceEqual(expected)){
             int prior=r[offset+1]|r[offset+2]<<8|r[offset+3]<<16;
             bool known=r[offset]==0x22&&r.Skip(offset+4).Take(expected.Length-4).All(b=>b==0xEA)
-                &&(offset==0x21334&&NativeSlimeArenaRendering.Has(c,489)&&NativeSlimeArenaRendering.Species(c,489)==0x61&&prior==AcceptedWallContact.Slide
+                &&(offset==0x21334&&NativeSlimeArenaRendering.Has(c,489)&&NativeSlimeArenaRendering.IsWall(c,489)&&prior==AcceptedWallContact.Slide
                     ||offset==0x27E08&&c.workingData.hasSetting("AcceptedLimeWallDescent")&&prior==c.workingData.getInt("AcceptedLimeWallDescent"));
             if(!known||!routine.Skip(routine.Length-expected.Length-1).Take(expected.Length).SequenceEqual(expected)||routine.Last()!=0x6B)
                 throw new Exception("Unreviewed wall hook ownership conflict "+offset.ToString("X6"));
