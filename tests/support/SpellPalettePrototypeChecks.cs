@@ -7,6 +7,7 @@ using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.hacks.openworld;
 using SoMRandomizer.processing.openworld;
 using SoMRandomizer.util.rng;
+using SoMRandomizer.util;
 
 public static class SpellPalettePrototypeChecks
 {
@@ -58,6 +59,16 @@ public static class SpellPalettePrototypeChecks
                 int old=Word(native,0x11F600+p*10+n*2),color=Word(r,table+f*2560+p*10+n*2);
                 Check(Maximum(old)==Maximum(color),"Brightness peak changed");Check((old&0x8000)==(color&0x8000),"Non-colour bit changed");
                 if((old&31)==(old>>5&31)&&(old&31)==(old>>10&31))Check(old==color,"Grayscale highlight/black changed");
+            }
+            // The eight accepted spells occupy other element tables. Their
+            // complete native ramp banks must stay byte-for-byte identical.
+            double[] hues={40,220,20,250,80,280,60,150};double[] sats={150d/255,150d/255,250d/255,150d/250,230d/255,200d/255,250d/255,200d/255};
+            for(int family=0;family<8;family++)for(int palette=0;palette<256;palette++)
+            {
+                var ramp=Enumerable.Range(0,5).Select(n=>(ushort)Word(native,0x11F600+palette*10+n*2)).ToArray();
+                var expected=SpellShuffle.TransformRamp(ramp,hues[family],sats[family],family==0);
+                for(int n=0;n<5;n++)Check(Word(r,table+family*2560+palette*10+n*2)==expected[n],"Element bank changed unexpectedly");
+                if(family==0)foreach(var raw in expected){double hue,sat,value;ColorUtil.rgbToHsv((raw&31)*8,(raw>>5&31)*8,(raw>>10&31)*8,out hue,out sat,out value);if(sat>0.15&&value>0.3)Check(hue>=30&&hue<=50,"Earth ramp retains red/orange phase instead of brown/gold");}
             }
             for(int slot=0;slot<3;slot++)foreach(int destination in SpellShuffleAssignments.getRoleSpellIds(roles[slot]))
             {
@@ -120,6 +131,24 @@ public static class SpellPalettePrototypeChecks
             TargetStart(concurrent,targetActor);Check(concurrent.Read(active,2)==second[3]*64+second[2],"Deferred effect inherited the previous effect or later caster selection");
             TargetStart(concurrent,targetActor);Check(concurrent.Read(active,2)==65535,"Unowned target startup reused consumed pending context");
             Check(r.Skip(0x18D6F).Take(12).SequenceEqual(native.Skip(0x18D6F).Take(12)),"Native immediate/deferred parent handling changed");
+            // Exact reported elements: player Fireball/Gnome and native enemy
+            // Freeze/Undine. Exercise native busy-target queue ordering rather
+            // than sharing a last-selected menu element with the enemy.
+            var overlap=new SpellShuffleMachine(r){DB=0x7E,EmulateMathHardware=true};int girl=0x200,enemy=0x600;
+            overlap.Write(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+2,12,2);overlap.Write(0x7EE060+girl,0xE0,1);overlap.Write(0x7EE0FA+girl,12,2);
+            overlap.Write(0x7EE170+enemy,6,1);overlap.Write(0x7EE177+enemy,1,1);overlap.Write(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+6,12,2);
+            CasterStart(overlap,enemy);Check(overlap.Read(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+6,2)==65535,"Enemy caster inherited player element");
+            CheckCycle(overlap,r,girl,0x89,table+0x89*10,0xE0);
+            overlap.P=0x20;overlap.X=enemy;overlap.Y=girl;overlap.Run(0xC18D41,true);
+            Check(overlap.Visits.Contains(0xC18D6F),"Enemy Freeze busy-target deferred path missing");
+            Check(overlap.Read(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+2,2)==12,"Enemy pending effect overwrote active Fireball owner");
+            CheckCycle(overlap,r,girl,0x8A,table+0x8A*10,0xE0);
+            TargetStart(overlap,girl);Check(overlap.Read(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+2,2)==65535,"Native enemy Freeze became shuffled");
+            CheckCycle(overlap,r,girl,0x89,0x11F600+0x89*10,0xC0);
+            // Two different physical targets can animate concurrently without
+            // changing the other party member's five-colour slot.
+            overlap.Write(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT+2,12,2);overlap.Write(0x7EE0FA,2,2);overlap.Write(CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT,65535,2);
+            CheckCycle(overlap,r,girl,0x88,table+0x88*10,0xE0);CheckCycle(overlap,r,0,0x88,0x11F600+0x88*10,0xC0);CheckCycle(overlap,r,girl,0x88,table+0x88*10,0xE0);
             // These gameplay tables are immutable. Optional prototype cannot
             // change effective affinity, spell targets, damage, AI or Orb data.
             Check(r.Skip(0x102AA0).Take(42*64+56).SequenceEqual(before.Skip(0x102AA0).Take(42*64+56)),"Spell gameplay data changed");

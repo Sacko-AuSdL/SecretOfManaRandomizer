@@ -22,7 +22,7 @@
     "normal graphics after effect"
   ],
   "productionEnabled": false,
-  "status": "Fix4 diagnostic ready; production palettes disabled pending visual acceptance",
+  "status": "Eight Fix4 palettes accepted; Fireball/Gnome still not accepted",
   "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\spell-palette-fix4-20261208\\Spell-Animation-Elements-Level20-Fix4.sfc",
   "sha256": "644A3F0706CB7C0A30D0B0A20AC2B34984233C0B01B440C82D9658B84F29832C",
   "rootCause": "The initial native C1859B ramp was transformed, but common per-frame C0EE7A animation ramp reloads replaced it with D1F600 native colours. Air Blast rotates its already-tinted ramp instead; Defender avoids the destructive reload path. Not a source-element or background palette bug.",
@@ -46,5 +46,18 @@
     "lumina4.log": "88BD939696598395EB5D3FF0682F708319D82C16BCD409CF24366A53AA8FBE06",
     "variants4.log": "7B50558E62D7B9B8DD36E30146E4F73FE9A5F19268F4405E1BB7DE6E26A1061A",
     "fullscreen4.log": "6D8115FD5A67B4090413C2210FD51EC9CA46FBA49D85BAEC20F078194C30C095"
-  }
+  },
+  "manualFix4Accepted": [
+    "Freeze/Salamando",
+    "Cure Water/Luna",
+    "Thunderbolt/Dryad",
+    "Lucent Beam/Shade",
+    "Air Blast/Undine",
+    "Gem Missile/Sylphid",
+    "Dispel Magic/Lumina",
+    "Defender/Dryad"
+  ],
+  "manualFix4NotAccepted": [
+    "Fireball/Gnome"
+  ]
 }

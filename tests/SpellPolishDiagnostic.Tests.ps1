@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$AssemblyPath,
  [string]$SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc',
- [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/spell-polish'),[string]$VerifyRom,[switch]$WriteRom,[string]$DiagnosticFileName='Spell-Animation-Elements-Level20-Fix4.sfc')
+ [string]$OutputRoot=(Join-Path $PSScriptRoot '../.codex-build/spell-polish'),[string]$VerifyRom,[switch]$WriteRom,[string]$DiagnosticFileName='Spell-Animation-Elements-Level20-Fix5-Gold.sfc')
 $ErrorActionPreference='Stop'
 $assembly=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath));$refs=@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)+@($assembly.Location)
 Add-Type -Path @('SpellShuffleTestGenerator.cs','SpellPolishDiagnostic.cs','DoppelgangerManualProfile.cs','DirectDiagnosticProfile.cs'|ForEach-Object{Join-Path $PSScriptRoot ('support/'+$_)}) -ReferencedAssemblies $refs

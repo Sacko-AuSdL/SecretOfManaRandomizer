@@ -1,0 +1,38 @@
+{
+  "fix4SHA256": "644A3F0706CB7C0A30D0B0A20AC2B34984233C0B01B440C82D9658B84F29832C",
+  "manualAccepted": [
+    "Freeze/Salamando",
+    "Cure Water/Luna",
+    "Thunderbolt/Dryad",
+    "Lucent Beam/Shade",
+    "Air Blast/Undine",
+    "Gem Missile/Sylphid",
+    "Dispel Magic/Lumina",
+    "Defender/Dryad"
+  ],
+  "manualNotAccepted": [
+    "Fireball/Gnome"
+  ],
+  "enemyFreezeInterference": "Unconfirmed hypothesis; isolate before correcting",
+  "productionPalettesEnabled": false,
+  "cause": "Reproduced against ordinary enemies and before enemy casting in Snow Dragon. Fireball source ramps are successfully transformed, but rotating each ramp average retains red/orange in its frequently used phase colours. No confirmed enemy Freeze overwrite caused the isolated failure.",
+  "correction": "Align chromatic hues only in earth-element ramps to a consistent40-degree brown/gold hue, retaining native brightness, white highlights, saturation scaling, indices, timing and all ownership hooks. No lifecycle/queue/AI change retained.",
+  "unchanged": "All seven other complete element banks and all spell assignment rows byte-identical to Fix4; eight manually accepted results preserved",
+  "focusedAssertions": 130024,
+  "nativeEnemyQueueRegression": "Before native enemy Freeze, deferred Freeze while Fireball owns the target, native enemy caster invalidation, correct native Freeze palette on startup, and simultaneous separate physical-player palette slots execute with expected independent ownership.",
+  "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\fireball-fix5-20261209\\Spell-Animation-Elements-Level20-Fix5-Gold.sfc",
+  "sha256": "A2A414F27B317DDF9605F91ABE0B702A1CD3EE629745A4A0828491A297867B9A",
+  "manualFix5Accepted": false,
+  "runtime": [
+    "Actual controller Fireball vs ordinary enemies and vs Snow Dragon; full rendered-frame, CGRAM/OAM/VRAM sequences",
+    "Native queued-overlap instruction replay covers native enemy Freeze before/during deferred player effect, enemy-owned native colours and different-target concurrent slots",
+    "Full assignment rows and seven non-earth palette banks byte-identical to Fix4"
+  ],
+  "limitations": "Natural simultaneous enemy Freeze was not captured in the short Fireball visual runs. Survival/long-window fixtures were diagnostic-only. Manual acceptance remains limited to Fireball, including its Snow Dragon overlap case; no new manual pass is claimed.",
+  "logs": {
+    "gold-overlap-tests.log": "9E23D33781D0261FE6AA037131746E20F3E99DD7AF657F7C7CBAFD179A24D272",
+    "palette-parity.log": "E52089250051BAFCF2DB60661755611C45B18D62F1435CA764083153BBCA6098",
+    "roofGold.log": "613C5E6831AD52DCFFDA9305853566A0473DD35DC19F41D4C8254BEF0453192E",
+    "fieldGold.log": "BB24AF3F7B5DAAFF538D2724F35112DB1E87B340C323B7046774DF907C8CD05D"
+  }
+}

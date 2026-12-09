@@ -33,12 +33,12 @@ namespace SoMRandomizer.processing.hacks.openworld
             // Same HSV hue/saturation technique as BossElementRando. Keep
             // native pixel indices, luminance maxima, grayscale and bit15.
             // Family order81..88 differs from native spirit/menu order.
-            double[] hues={30,220,20,250,80,280,60,150};
+            double[] hues={40,220,20,250,80,280,60,150};
             double[] saturation={150d/255,150d/255,250d/255,150d/250,230d/255,200d/255,250d/255,200d/255};
             for(int family=0;family<8;family++)for(int palette=0;palette<256;palette++)
             {
                 var ramp=new ushort[5];for(int c=0;c<5;c++)ramp[c]=(ushort)(rom[0x11F600+palette*10+c*2]|rom[0x11F601+palette*10+c*2]<<8);
-                foreach(ushort color in TransformRamp(ramp,hues[family],saturation[family]))
+                foreach(ushort color in TransformRamp(ramp,hues[family],saturation[family],family==0))
                 {rom[context.workingOffset++]=(byte)color;rom[context.workingOffset++]=(byte)(color>>8);}
             }
             int offsets=context.workingOffset;
@@ -129,7 +129,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             context.workingData.setInt(PALETTE_ROUTINE,routine);context.workingData.setInt(PALETTE_CAPTURE,capture);context.workingData.setInt(PALETTE_TARGET_START,targetStart);context.workingData.setInt(PALETTE_CASTER_START,casterStart);context.workingData.setInt(PALETTE_TABLE,table);
         }
 
-        public static ushort[] TransformRamp(ushort[] ramp,double targetHue,double targetSaturation)
+        public static ushort[] TransformRamp(ushort[] ramp,double targetHue,double targetSaturation,bool alignHue=false)
         {
             double x=0,y=0,weight=0,saturation=0;
             foreach(ushort raw in ramp)
@@ -137,12 +137,16 @@ namespace SoMRandomizer.processing.hacks.openworld
                 var color=new SnesColor(new[]{(byte)raw,(byte)(raw>>8)});double h,s,v;ColorUtil.rgbToHsv(color.getRed(),color.getGreen(),color.getBlue(),out h,out s,out v);
                 double w=s*v;x+=Math.Cos(h*Math.PI/180)*w;y+=Math.Sin(h*Math.PI/180)*w;weight+=v;saturation+=s*v;
             }
+            // Earth needs a coherent brown/gold ramp. Fire ramps contain red,
+            // orange and yellow phases; merely rotating their average hue keeps
+            // the most frequent pixels fiery. Keep native value/highlights and
+            // saturation scaling, but align chromatic earth hues consistently.
             var result=(ushort[])ramp.Clone();if(saturation<0.00001)return result;
             double delta=targetHue-Math.Atan2(y,x)*180/Math.PI,scale=targetSaturation/(saturation/weight);
             for(int i=0;i<ramp.Length;i++)
             {
                 var color=new SnesColor(new[]{(byte)ramp[i],(byte)(ramp[i]>>8)});double h,s,v;ColorUtil.rgbToHsv(color.getRed(),color.getGreen(),color.getBlue(),out h,out s,out v);
-                if(s<0.08)continue;int r,g,b;ColorUtil.hsvToRgb((h+delta+720)%360,Math.Min(1,s*scale),v,out r,out g,out b);
+                if(s<0.08)continue;int r,g,b;ColorUtil.hsvToRgb(alignHue?targetHue:(h+delta+720)%360,Math.Min(1,s*scale),v,out r,out g,out b);
                 var tinted=new SnesColor(r,g,b,color.getNonColorBit());result[i]=(ushort)(tinted.getRed()/8|(tinted.getGreen()/8)<<5|(tinted.getBlue()/8)<<10|(color.getNonColorBit()?0x8000:0));
             }
             return result;
