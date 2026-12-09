@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "acceptance": "Automated acceptance using accepted native Sandship Snow Dragon geometry/AI precedent, accepted static BG2 renderer and palette simplification, native loader checks and representative Mesen combat. No individual manual passes claimed.",
+  "destination": "Mech Rider 1 / Sandship",
+  "map": 340,
+  "bosses": [
+    "Red Dragon",
+    "Blue Dragon",
+    "Watermelon",
+    "Dark Lich"
+  ],
+  "production": {
+    "allowed": 1306,
+    "blocked": 138,
+    "directSubstitutions": 1250,
+    "nativeIdentities": 38,
+    "existingRedirects": 18
+  },
+  "ownership": {
+    "nativeDoor": "193",
+    "completionEvent": "2A1",
+    "clearFlag": "28",
+    "combatValue": 14,
+    "clearedValue": 15,
+    "position": [
+      18,
+      12
+    ]
+  },
+  "checks": [
+    "Four production Random/Plando cases; native collision all cells/both planes in combat and cleared states, 25 legal initial approach cells; native actor/event/door ownership",
+    "Previously accepted Snow/Sandship full ROM byte-identical: 32CE89D40E3D1F19618108115C2C16C22F1B69CECC368D737FB215ECAFF080DF",
+    "Native graphics decoder matches all 0x6C00 bytes of native expanded-ROM loader; no speculative DMA correction retained",
+    "Mesen Watermelon and Dark Lich: natural outgoing/incoming damage, actual fullscreen weapon-level status transition, unchanged scenery during 240 subsequent movement frames, native final-hit death and return map91/flag15",
+    "Positive remaining HP100 used only after natural hits/menu/movement to bound final-death test. No death flags, rewards or completion injected. Test survival HP/status assistance is not production gameplay.",
+    "First Watermelon test deadline expired during reward event; unchanged ROM passes with sufficient event-settle time. This was a harness timeout.",
+    "23 simultaneous BG2 owners and supported native/foreign Doppelganger ownership, Party Shuffle/Mixed Orbs progression and deterministic generation; extent0x2A6C31 below0x400000",
+    "Randomized and duplicate roles with Off/perCharacter/party Spell Shuffle; no diagnostic travel or supplies in production"
+  ],
+  "logs": {
+    "sand-production-tests.log": {
+      "path": ".codex-build/native-final-push-20261209/sand-production-tests.log",
+      "sha256": "D949A6BEC5B07C6DD86490A8650E26BD12429E696B96339C8B62ADAB46A8B031"
+    },
+    "final-normal-production.log": {
+      "path": ".codex-build/native-final-push-20261209/final-normal-production.log",
+      "sha256": "86C128A1406F2CABBA861CA1D7C992CAF07626CA72C3BA7451651F5FB6CC8E02"
+    },
+    "sand-max-coexistence.log": {
+      "path": ".codex-build/native-final-push-20261209/sand-max-coexistence.log",
+      "sha256": "84DED53365DEBFB8598BAD3C30279A1F6A13CEDC6E94E77F3AAFE65DB4C52A3A"
+    },
+    "sand-Dark-Lich-runtime.log": {
+      "path": ".codex-build/native-final-push-20261209/sand-Dark-Lich-runtime.log",
+      "sha256": "E13981A84E67F009A4A8A18A34DDB7DC77DE315A1C0238E69BDC36DFC116F995"
+    },
+    "sand-Watermelon-completion.log": {
+      "path": ".codex-build/native-final-push-20261209/sand-Watermelon-completion.log",
+      "sha256": "F2FBC978FA13DE1299D19831A4D6C93B3536976B13727BC2D8C449678ED07E16"
+    },
+    "final-build.log": {
+      "path": ".codex-build/native-final-push-20261209/final-build.log",
+      "sha256": "93CA90CB8C8FCECE5640776040E4862527A297D2E7F91634795EBA7C13D769B9"
+    }
+  },
+  "unchanged": [
+    "Existing singleton/capacity protections",
+    "Original native actor initializer, movement/attacks, destination events/rewards/doors and saved flags",
+    "Previous accepted Snow/Sandship path",
+    "No new maps, redirects, rendering architecture or global player/boss collision changes"
+  ]
+}

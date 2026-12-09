@@ -1,4 +1,4 @@
-param([string]$AssemblyPath)
+param([string]$AssemblyPath,[switch]$Sandship)
 $ErrorActionPreference='Stop'
 $SourceRom='D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc'
 . tests/support/BossArenaStage1.ps1
@@ -14,6 +14,7 @@ foreach($slot in [SoMRandomizer.processing.common.BossEncounterRegistry]::Destin
  }}
 # Exercise both existing bounded prefix owners alongside all native BG2 owners.
 $pins['doppelgangers']='Doppelgangers';$owners--;$pins['mechRider1']='Doppelgangers';$pins['tripleTonpole']='Doppelgangers'
+if($Sandship){$pins['mechRider1']='Red-Dragon';$owners++}
 $s.set('plandoSettings',(($pins.Keys|Sort-Object|ForEach-Object{'P_'+$_+':'+$pins[$_]+';'})-join ''))
 $hashes=@();$extent=0
 for($i=0;$i-lt2;$i++){
@@ -23,4 +24,4 @@ for($i=0;$i-lt2;$i++){
  $hashes+=([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($r)))
 }
 if($hashes[0]-ne$hashes[1]){throw 'Max coexistence non-deterministic'}
-"PASS $owners simultaneous native BG2 owners, two bounded Doppelganger prefix owners, Party Shuffle/Mixed Orbs, progression and deterministic generation; ROM extent=$($extent.ToString('X6'))/400000"
+"PASS $owners simultaneous native BG2 owners, bounded Doppelganger prefix owners, Party Shuffle/Mixed Orbs, progression and deterministic generation; ROM extent=$($extent.ToString('X6'))/400000"
