@@ -69,6 +69,7 @@ namespace SoMRandomizer.processing.common
         public static byte[] GetRandomPool(Slot slot)
         {
             var pool = DoppelgangerBossArenaRedirect.getOpenWorldRandomPool(slot);
+            pool = pool.Concat(NativeAdditionalBg2Placements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalLandingPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(AcceptedBlueSpikePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBurrowPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();

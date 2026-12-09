@@ -1,0 +1,329 @@
+{
+  "date": "2026-12-09",
+  "baseline": {
+    "allowed": 1267,
+    "blocked": 177
+  },
+  "production": {
+    "allowed": 1302,
+    "blocked": 142,
+    "directSubstitutions": 1246,
+    "nativeIdentities": 38,
+    "existingRedirects": 18
+  },
+  "manualAcceptanceInvented": false,
+  "admissions": [
+    {
+      "destination": "Spikey Tiger",
+      "map": 310,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spikey Tiger",
+      "map": 310,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spikey Tiger",
+      "map": 310,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spikey Tiger",
+      "map": 310,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spikey Tiger",
+      "map": 310,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spring Beak",
+      "map": 60,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spring Beak",
+      "map": 60,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spring Beak",
+      "map": 60,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spring Beak",
+      "map": 60,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Spring Beak",
+      "map": 60,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Gorgon Bull",
+      "map": 119,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Gorgon Bull",
+      "map": 119,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Gorgon Bull",
+      "map": 119,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Gorgon Bull",
+      "map": 119,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Gorgon Bull",
+      "map": 119,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Blue Spike",
+      "map": 111,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Blue Spike",
+      "map": 111,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Blue Spike",
+      "map": 111,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Blue Spike",
+      "map": 111,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Blue Spike",
+      "map": 111,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Hexas",
+      "map": 418,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Hexas",
+      "map": 418,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Hexas",
+      "map": 418,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Hexas",
+      "map": 418,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Hexas",
+      "map": 418,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Axe Beak",
+      "map": 213,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Axe Beak",
+      "map": 213,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Axe Beak",
+      "map": 213,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Axe Beak",
+      "map": 213,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Axe Beak",
+      "map": 213,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Dragon Worm",
+      "map": 204,
+      "boss": "Watermelon",
+      "species": "6E",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Dragon Worm",
+      "map": 204,
+      "boss": "Snow Dragon",
+      "species": "73",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Dragon Worm",
+      "map": 204,
+      "boss": "Red Dragon",
+      "species": "75",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Dragon Worm",
+      "map": 204,
+      "boss": "Blue Dragon",
+      "species": "77",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    },
+    {
+      "destination": "Dragon Worm",
+      "map": 204,
+      "boss": "Dark Lich",
+      "species": "79",
+      "acceptance": "Automated acceptance; previously accepted native BG2 renderers, fade and static-scene compiler reused"
+    }
+  ],
+  "sharedChange": "Five retained native scenery palette banks, deterministic nearest-native-colour mapping, accepted fixed-bank packer; native actor and both collision planes unchanged. Foreground visual definitions retired after flattening, preserving their IDs and collision. Native clear states retained including Blue Spike 4 and Gorgon Bull 7.",
+  "checks": [
+    "35 production Random/Plando cases; all native collision states, objects, event bytes, doors, native initializers and VRAM ownership",
+    "Native loader rendered pixels compared with compiled decorative simplification; native Lich fade and restoration ABI",
+    "Seven representative Mesen natural combat and actual weapon-level fullscreen menu transitions; subsequent scenery/canvas checks",
+    "Final death tests reduce remaining HP to positive 1 or 100 only after natural damage; actual native final hit and death AI required, never forced completion",
+    "Blue Spike and Gorgon Bull full actual post-victory collision fingerprints match native-loader references",
+    "Off/perCharacter/party Spell Shuffle with randomized and duplicate roles, Mixed Orbs; deterministic generation and no diagnostic startup/events",
+    "22 simultaneous BG2 owners plus two supported foreign Doppelganger prefix owners; deterministic; ROM extent 0x29EABF < 0x400000",
+    "Existing retained-Jehk repeated-shadow guard rejects unsupported mixed assignment; no capacity protections relaxed"
+  ],
+  "runtimeLimitations": [
+    "Mesen scripts use survival HP/status assistance and entry dispatch; they are automated evidence, not manual acceptance.",
+    "One completed Lich replay reported a post-stop Lua callback error after PASS; a guard fixes the harness lifecycle, not gameplay.",
+    "Save continuation is established by unchanged destination event bytes, clear flags and native-loader cleared-state equivalence; no new manual save acceptance claimed."
+  ],
+  "logs": {
+    "production-build.log": {
+      "path": ".codex-build/native-final-push-20261209/production-build.log",
+      "sha256": "054589ABC142015FE01D743272D2D73EFE78D3451EDF88FED1EC101F245BDAA7"
+    },
+    "production-tests.log": {
+      "path": ".codex-build/native-final-push-20261209/production-tests.log",
+      "sha256": "D0D1F99DAC03C6CF0D2212E1FCC07289FF94F1BAE38DAD2AF70D6F4831E8B3AD"
+    },
+    "normal-production.log": {
+      "path": ".codex-build/native-final-push-20261209/normal-production.log",
+      "sha256": "77C166A2BA0DF5BEE6BDC3B5207BA771BB68AA2217A135FC7C516A0578F6C675"
+    },
+    "max-coexistence.log": {
+      "path": ".codex-build/native-final-push-20261209/max-coexistence.log",
+      "sha256": "755E8A77DCDD461AC5D6135BCCBB7AF99C5AFB6AE968D0FE5438ADFFC367D4CD"
+    },
+    "runtime-310.log": {
+      "path": ".codex-build/native-final-push-20261209/runtime-310.log",
+      "sha256": "434212F340F0324D2A5B0F1A58EC43ACA0C5E6CCEC363D34C96C807854EFC60C"
+    },
+    "safe-204.log": {
+      "path": ".codex-build/native-final-push-20261209/safe-204.log",
+      "sha256": "B47D2879CDEECF2F0EC6C5C472D2A2218F919496A18A9E4CA572243EED9326C0"
+    },
+    "path-60.log": {
+      "path": ".codex-build/native-final-push-20261209/path-60.log",
+      "sha256": "E35F7D61F0BECAACBD754A42B1EE7FF097B2AF8547A8B96456F2DD1CEE3EC77F"
+    },
+    "path-213.log": {
+      "path": ".codex-build/native-final-push-20261209/path-213.log",
+      "sha256": "256E02149558F1ECA253B342377CD6C94E458F608D27A2578A07DE23BA4D0575"
+    },
+    "final-111.log": {
+      "path": ".codex-build/native-final-push-20261209/final-111.log",
+      "sha256": "CA66947165E040622105A92B19D55B062DAAB8A4D909F1B2814465188135077B"
+    },
+    "path-418.log": {
+      "path": ".codex-build/native-final-push-20261209/path-418.log",
+      "sha256": "C69A2FBF63B4988DB630C133CAF86F3D139DDB7B6E9E0FD384400C58E4D5FA5A"
+    },
+    "face-119.log": {
+      "path": ".codex-build/native-final-push-20261209/face-119.log",
+      "sha256": "632F9D2C1FC30DF90380CB461BF6EA4C5CF3EBBD7D023EC99E274D6F9429EFCA"
+    }
+  },
+  "stillGated": {
+    "Tropicallo": "Native floor recipe, natural damage and weapon menu verified; narrow approach/terminal-completion evidence incomplete.",
+    "Great Viper": "Current flattened scene exceeds 192 tile IDs; processed native layer recipe not yet adapted.",
+    "Vampire": "Current flattened scene exceeds 192 tile IDs; processed native layer recipe not yet adapted."
+  }
+}
