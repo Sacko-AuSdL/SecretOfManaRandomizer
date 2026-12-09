@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-09",
+  "destination": "Tropicallo",
+  "map": 290,
+  "admitted": [
+    "Snow Dragon",
+    "Red Dragon",
+    "Blue Dragon"
+  ],
+  "acceptance": "Previously accepted native dragon implementation and scenery-palette compiler; automated production and representative native-input combat acceptance. No manual acceptance invented.",
+  "production": {
+    "allowed": 1309,
+    "blocked": 135
+  },
+  "changes": [
+    "Reuse original Tropicallo floor postprocessor on a private compiler source so the compiled collision matches the production arena",
+    "Retain the native Open World always-visible actor contract and destination event; normal return is map287, clear flag15 becomes8",
+    "Keep tile-centre collision comparisons but do not use their false-negative minimum as an accessibility gate for native sub-tile slopes"
+  ],
+  "evidence": [
+    "Three final production Random/Plando cases; native initializers, rendering resources, loaded pixels, collision records, events/doors/extra objects and deterministic generation",
+    "Mesen actual controller movement and naturally damaging melee; fullscreen weapon-level status return and subsequent scenery stability; native final-hit death, normal rewards and map287 return",
+    "Normal Random generation with all active Spell Shuffle modes, randomized/duplicate roles and Mixed Orbs; no diagnostic supplies/travel events"
+  ],
+  "runtimeLimits": "Survival HP/status assistance; after natural damage/menu checks only remaining HP was reduced to positive1. Native final hit/death/event transitions required. No forced completion.",
+  "savedStateBasis": "Native completion/reward/entrance events and saved flags are byte-identical to the ordinary destination reference. The native entry event prevents revisiting the completed Tropicallo fight.",
+  "logs": {
+    "trop-production-build.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-production-build.log",
+      "sha256": "0099A2DA45801F7104276A70A8312F9C1760938418107530CD897820644F031A"
+    },
+    "trop-dragons-tests.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-dragons-tests.log",
+      "sha256": "2880DD5330848FA0E7411FF03806551205DDF8769A1FCF6099EBF1D77F2943C6"
+    },
+    "trop-dragons-generation.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-dragons-generation.log",
+      "sha256": "6B801CE2D8C862E96846AC80B2B41CCCF54A0EAD6C99AA2F388C7AACAFF90700"
+    },
+    "tropicallo-final-hit.log": {
+      "path": ".codex-build/native-95-push-20261209/tropicallo-final-hit.log",
+      "sha256": "E39FAA5288C84D9BEF9132CF9FAB56F0C1EB42553007CBBEC49BB2FEA055E6AB"
+    }
+  },
+  "stillGated": [
+    "Watermelon and Dark Lich positioning checks are separate and uncommitted",
+    "Great Viper/Vampire/conditional bridge prototypes remain uncommitted"
+  ]
+}

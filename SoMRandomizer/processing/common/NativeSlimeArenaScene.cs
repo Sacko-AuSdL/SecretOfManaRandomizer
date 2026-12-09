@@ -48,6 +48,7 @@ public sealed class NativeSlimeArenaScene
         // production encounter or its objects.
         if(map==434){r=(byte[])r.Clone();VanillaBossMaps.HYDRA.process(r,0x57);}
         if(map==277){r=(byte[])r.Clone();VanillaBossMaps.TONPOLE.process(r,0x71);}
+        if(map==290){r=(byte[])r.Clone();VanillaBossMaps.TROPICALLO.process(r,0x57);}
         Check(NativeAdditionalBg2Placements.IsScene(map)||map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
         Check(paletteBase==0||paletteBase==1,"Unreviewed background palette base");
         var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase};
@@ -170,7 +171,7 @@ public sealed class NativeSlimeArenaScene
             data[pos]=(mask&(1<<bit))!=0?rom[src++]:(pos<2?(byte)0:data[pos-2]);pos++;
         }}return data;
     }
-    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}Pack(original,other);}
+    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){if(Map==290){original=(byte[])original.Clone();VanillaBossMaps.TROPICALLO.process(original,0x57);}if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}Pack(original,other);}
     void Pack(byte[] original,params NativeSlimeArenaScene[] other)
     {
         var scenes=new[]{this}.Concat(other).ToArray();
