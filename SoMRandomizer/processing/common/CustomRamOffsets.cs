@@ -102,7 +102,12 @@ namespace SoMRandomizer.processing.common
         // Volatile encounter startup: FF waits for entry/control restoration,
         // 60..1 is reaction time, zero permanently releases this map visit.
         public const int BOSS_ENTRY_DELAY = 0x7E04D4;
-        // next: +213
+        // Diagnostic spell-palette ownership: 12 active words +12 pending bytes.
+        // Active: family*64 + actual effect; pending: family. FF = unowned.
+        // Queue and startup are separate; cleared on every map load. No SRAM.
+        public const int SPELL_ANIMATION_PALETTE_CONTEXT = 0x7E04D5;
+        public const int SPELL_ANIMATION_PALETTE_CONTEXT_LENGTH = 36;
+        // next: +249
 
         // /////////////////////
         // Open world enemy level stuff

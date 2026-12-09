@@ -41,12 +41,13 @@
     64
   ],
   "runtime": "Mesen controller-initiated cast plus queued-state parameter replay; Lumina separately controller-selected on physical Boy with Girl role",
-  "manualAcceptance": false,
+  "manualAcceptance": true,
   "focusedAssertions": 7131,
   "regressions": {
     "shuffle": 3624,
     "party": 2973,
     "affinity": 4075
   },
-  "paletteChanges": false
+  "paletteChanges": false,
+  "manualAcceptanceEvidence": "User accepted Fix3 summon synchronization and summon-to-effect transitions, overlaps, BG2 combat, fullscreen status return and final graphics restoration on2026-12-08; no further summon retest required."
 }

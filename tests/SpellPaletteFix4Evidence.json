@@ -1,0 +1,50 @@
+{
+  "baseline": 1261,
+  "fix3sha256": "8C14B4C7782628DDB29E2694A147D68F819CA4FC36C4CB7912014CA2047301D0",
+  "manualPassed": [
+    "Air Blast/Girl/Undine blue",
+    "Gem Missile/Girl/Sylphid yellow-green",
+    "Dispel Magic/Boy/Lumina pale blue-violet",
+    "Defender/Girl/Dryad green"
+  ],
+  "manualNotAccepted": [
+    "Fireball/Girl/Gnome",
+    "Freeze/Girl/Salamando",
+    "Cure Water/Girl/Luna",
+    "Thunderbolt/Girl/Dryad",
+    "Lucent Beam/Girl/Shade"
+  ],
+  "acceptedBehaviors": [
+    "summon synchronization",
+    "overlap",
+    "BG2 boss casting",
+    "fullscreen weapon status return",
+    "normal graphics after effect"
+  ],
+  "productionEnabled": false,
+  "status": "Fix4 diagnostic ready; production palettes disabled pending visual acceptance",
+  "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\spell-palette-fix4-20261208\\Spell-Animation-Elements-Level20-Fix4.sfc",
+  "sha256": "644A3F0706CB7C0A30D0B0A20AC2B34984233C0B01B440C82D9658B84F29832C",
+  "rootCause": "The initial native C1859B ramp was transformed, but common per-frame C0EE7A animation ramp reloads replaced it with D1F600 native colours. Air Blast rotates its already-tinted ramp instead; Defender avoids the destructive reload path. Not a source-element or background palette bug.",
+  "correction": "Transform native-source loads in C0EE7A using the same immutable active caster/target snapshot, within the actor-owned five-colour range. Preserve native cycling order and speed, grayscale/highlights, screen flashes, and unowned/body/summon fallback. No new VRAM/CGRAM ownership.",
+  "focusedAssertions": 107392,
+  "runtime": [
+    "Seven-spirit queued native sequence replay, complete CGRAM/OAM/VRAM/PNG sequences",
+    "Actual controller Cure Water with successful party healing; Defender and Boy Lumina Dispel Magic",
+    "Low/mid/level8 native variants",
+    "All three fullscreen weapon status returns, five forced-blank uploads, natural combat damage and stable BG2 canvas"
+  ],
+  "fullAssignmentRowsIdenticalToFix3": true,
+  "build": "Palette-only isolated HEAD+feature:0 errors /27 existing warnings",
+  "newManualFix4Acceptance": false,
+  "logs": {
+    "palette-isolated-tests.log": "BA16CDF4051FB18DE5813ECC8AB2C126A2B8CA881B17A9EEE1B5310E33817C72",
+    "palette-isolated-rom-parity.log": "E52089250051BAFCF2DB60661755611C45B18D62F1435CA764083153BBCA6098",
+    "fix4-visible.log": "1A9CE8C1E06F34318B5CBF448E7D61D219AF4B38CD7F5DC64296B9A42E48FFD4",
+    "cure4.log": "190F1A511CBC4E625850A618ABA56375827B805EAA17A21058EB20457BCDF245",
+    "defender4.log": "434BD7A182C3456D4410AA5AA8B8C66F86D7ED84168F053CBD5DD5E7C9538AF9",
+    "lumina4.log": "88BD939696598395EB5D3FF0682F708319D82C16BCD409CF24366A53AA8FBE06",
+    "variants4.log": "7B50558E62D7B9B8DD36E30146E4F73FE9A5F19268F4405E1BB7DE6E26A1061A",
+    "fullscreen4.log": "6D8115FD5A67B4090413C2210FD51EC9CA46FBA49D85BAEC20F078194C30C095"
+  }
+}

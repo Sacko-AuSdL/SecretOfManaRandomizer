@@ -1,0 +1,67 @@
+{
+  "status": "DIAGNOSTIC ONLY - representative visual acceptance required",
+  "rom": "D:\\views\\tools\\bots\\SecretOfManaRandomizer\\.codex-build\\fire-spell-polish-20261208\\Spell-Animation-Elements-Level20-Fix3.sfc",
+  "sha256": "8C14B4C7782628DDB29E2694A147D68F819CA4FC36C4CB7912014CA2047301D0",
+  "productionAllowed": 1261,
+  "productionBlocked": 183,
+  "newManualAcceptance": false,
+  "nativeSpellDataChanged": false,
+  "sourceOwnership": "12 active effect words +12 pending family bytes; independent source snapshots for caster, immediate and deferred target effects; no global last-menu state",
+  "RAM": {
+    "base": "7E04D5",
+    "bytes": 36,
+    "lastByte": "7E04F8",
+    "saveFormatChanged": false
+  },
+  "VRAMadditionalBytes": 0,
+  "colourTablesBytes": 20480,
+  "colourTechnique": "HSV hue/saturation family ramps derived using existing ColorUtil techniques; native five-colour slots only; grayscale/highlights/value maxima, tile indices, non-colour bits and original ROM ramps preserved",
+  "paletteScopeLimit": "Native five-colour animation ramps only. Independent fixed screen flashes and grayscale highlights retain native colours; unowned/enemy/scripted contexts use native fallback.",
+  "focusedAssertions": 84712,
+  "runtime": {
+    "fix3b-eight.log": [
+      "PALETTE_RESULT checks=638 tinted=80 native=558 ownership=80"
+    ],
+    "fix3b-lumina.log": [
+      "PALETTE_RESULT checks=11 tinted=6 native=5 ownership=6"
+    ],
+    "fix3b-cure.log": [
+      "CONTROLLER_CAST actual=11 spirit=4 owner=1",
+      "PASS_ACTUAL_PARTY_HEAL",
+      "PALETTE_RESULT checks=108 tinted=2 native=106 ownership=2"
+    ],
+    "fix3b-defender.log": [
+      "CONTROLLER_CAST actual=5 spirit=5 owner=1",
+      "PALETTE_RESULT checks=7 tinted=2 native=5 ownership=2"
+    ],
+    "fix3-variants.log": [
+      "VARIANT raw=0",
+      "VARIANT raw=4",
+      "VARIANT raw=136",
+      "PALETTE_RESULT checks=272 tinted=65 native=207 ownership=65"
+    ],
+    "fix3-fullscreen.log": [
+      "RESULT_JSON {\"WeaponReturns\":3,\"PartyMembers\":3,\"BlankUploads\":5,\"NaturalDamage\":true,\"MapStable\":true}"
+    ],
+    "field-guide2.log": [
+      "PASS normal enemy field native entrance and controller return-guide interaction"
+    ]
+  },
+  "runtimeFixtureScope": "First casts/controller-driven Cure Water, Defender and Dispel Magic; additional element/level parameter coverage uses native queued-state replay. Native deferred-queue ownership tested by instruction execution. Not manual gameplay acceptance.",
+  "build": "Isolated Debug, 0 errors /27 pre-existing warnings",
+  "commitsPreserved": [
+    "a1ef22e",
+    "0e764ce"
+  ],
+  "paletteProductionEnabled": false,
+  "hydraBG2PlacementsEnabled": false,
+  "evidenceSha256": {
+    "fix3b-eight.log": "B69E7F65B4115DA386CEE7CA0FB17FBC61142B0E8DF09B7C90C21A8E2DC849AA",
+    "fix3b-lumina.log": "568F7C49C1A17489EBBF3362D0017F7FB2EDD6F57960F68BD7BBD729670A6636",
+    "fix3b-cure.log": "08FCC490FFA6F6540386F83C4F98C28CB1948AB0F9A10C35C2B7B9EAE0BA7358",
+    "fix3b-defender.log": "F80E78F1B5236CCEEE6D4953A1580D25E9868330C4245F64CE4A4E6D1C0FFC04",
+    "fix3-variants.log": "0E924CE3EBB0E890490E04E9C206E0A321FB1F5239F56623BE5959479C312D40",
+    "fix3-fullscreen.log": "9E2387FAD3995C913AC874DF3F6A68A572346A1610FF73249D8D7E2DA7BB4ACD",
+    "field-guide2.log": "DBC8A19B01A867A9B547DFF86FB7A307482F2F9DE15FC59A4F862B8FFF19EC24"
+  }
+}

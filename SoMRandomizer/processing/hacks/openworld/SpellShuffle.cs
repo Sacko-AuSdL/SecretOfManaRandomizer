@@ -17,7 +17,7 @@ namespace SoMRandomizer.processing.hacks.openworld
     /// Neither uses another player's menu or a mutable spell-power field. HP/MP absorption and damage
     /// affinity independently reads the executing caster's queued destination spirit.
     /// </summary>
-    public sealed class SpellShuffle : RandoProcessor
+    public sealed partial class SpellShuffle : RandoProcessor
     {
         public const string TABLE_OFFSET = "spellShuffleTableOffset";
         public const string INVERSE_OFFSET = "spellShuffleInverseOffset";
@@ -276,6 +276,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             });
             Hook(rom,0x18741,4,routine);
             context.workingData.setInt(SYNCHRONIZATION_ROUTINE,routine);
+            context.workingData.setInt("spellShuffleAnimationLookup",lookup);
         }
 
         private static void EmitPartyActorLookup(Writer w,int masks)
