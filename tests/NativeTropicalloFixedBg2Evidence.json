@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-09",
+  "destination": "Tropicallo",
+  "map": 290,
+  "admitted": [
+    "Watermelon",
+    "Dark Lich"
+  ],
+  "production": {
+    "allowed": 1311,
+    "blocked": 133
+  },
+  "acceptance": "Automated acceptance; accepted BG2 compositor, scoped positioning and native AI/fade reused; no manual passes invented.",
+  "position": [
+    26,
+    39
+  ],
+  "reason": "The previous fixed anchor at24,38 was beyond the demonstrated native melee approach edge for Watermelon. Actual native movement and attack input establish reachable origins at the new scoped anchor. No collision, AI, weapon range or arena geometry changed.",
+  "checks": [
+    "Natural outgoing/incoming damage for Watermelon and Dark Lich; actual fullscreen weapon-level status/menu restoration and subsequent movement scenery stability",
+    "After normal damage/menu checks, remaining HP reduced to positive1; native final hit and native death/event required; both return to map287 and set native clear flag15 to8",
+    "Final production tests cover all five BG2 boss species, combat and cleared states7/8, native actor ownership, all collision cells/planes, resources, unchanged events/doors/extra records and deterministic generation",
+    "Normal Random generation with all active Spell Shuffle modes, randomized/duplicate roles and Mixed Orbs; no diagnostic startup/events",
+    "Native destination entrance/reward/clear/save flags unchanged; normal completed Tropicallo entry remains gated by its original event"
+  ],
+  "logs": {
+    "trop-complete-build.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-complete-build.log",
+      "sha256": "9D8FE35BB04830AAA4A23BB2391DC4AB55A955E7E2EB283E476EBA0D4AEA30C5"
+    },
+    "trop-complete-tests.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-complete-tests.log",
+      "sha256": "3652E7FE6B582E81E3F6EA0B5BF9F23DD63D085CAA3E40FF81BCB82D0236E3BB"
+    },
+    "trop-complete-generation.log": {
+      "path": ".codex-build/native-95-push-20261209/trop-complete-generation.log",
+      "sha256": "C800A10585C59A88EF8D85EF448567A13E7CDB56BDD14A8C66A7CEC4F319EAE2"
+    },
+    "tropicallo-watermelon-fix2.log": {
+      "path": ".codex-build/native-95-push-20261209/tropicallo-watermelon-fix2.log",
+      "sha256": "2461AAA45E697F2B9E65184D8AD7D826C4C6CF05DC76177DFC91FFC419E6101B"
+    },
+    "tropicallo-lich.log": {
+      "path": ".codex-build/native-95-push-20261209/tropicallo-lich.log",
+      "sha256": "0A20F813F015672F99E3E4DB19D0DBC1B895538AF8249DFC64E665F4BFAA970F"
+    }
+  }
+}
