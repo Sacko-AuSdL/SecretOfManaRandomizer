@@ -50,8 +50,11 @@ public static class SpellPalettePrototypeChecks
             var c=new RandoContext();c.randomFunctional=new DotNet110Random(761421);c.workingOffset=0x300000;
             string[] roles={"OGgirl","OGsprite","OGgirl"};
             for(int i=0;i<3;i++){c.workingData.set(new[]{"boyClass","girlClass","spriteClass"}[i],roles[i]);c.workingData.setBool(new[]{"boyExists","girlExists","spriteExists"}[i],true);}
-            byte[] r=new byte[0x400000];Array.Copy(native,r,native.Length);Apply(new SpellShuffleAssignments(),native,r,settings,c);Apply(new SpellShuffle(),native,r,settings,c);
-            byte[] before=(byte[])r.Clone();SpellShuffle.InstallElementPalettePrototype(r,c);
+            byte[] r=new byte[0x400000];Array.Copy(native,r,native.Length);Apply(new SpellShuffleAssignments(),native,r,settings,c);
+            byte[] before=(byte[])r.Clone();Apply(new SpellShuffle(),native,r,settings,c);
+            Check(c.workingData.hasSetting(SpellShuffle.PALETTE_ROUTINE),"Active mode omitted production palettes");
+            int installedEnd=c.workingOffset;SpellShuffle.InstallElementPalettePrototype(r,c);
+            Check(c.workingOffset==installedEnd,"Diagnostic caller installed palettes twice");
             int table=c.workingData.getInt(SpellShuffle.PALETTE_TABLE),capture=c.workingData.getInt(SpellShuffle.PALETTE_CAPTURE);
             Check(table>>16==(c.workingOffset-1)>>16,"Palette allocation crossed a bank");
             for(int f=0;f<8;f++)for(int p=0;p<256;p++)for(int n=0;n<5;n++)

@@ -221,6 +221,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             context.workingData.setInt(METADATA_ROUTINE,metadata); context.workingData.setInt(CAPTURE_ROUTINE,capture);
             context.workingData.setInt(CLEAR_ROUTINE,clear);
             InstallSummonSynchronization(origRom,outRom,context);
+            InstallElementPalettePrototype(outRom,context);
             // InitialValues runs among common hacks, before this processor. Initialization
             // therefore belongs to the map-load hook, including the first startup map and
             // save/load restoration, rather than late additions to initialValues.

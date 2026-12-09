@@ -17,10 +17,11 @@ namespace SoMRandomizer.processing.hacks.openworld
         const int PaletteContext=CustomRamOffsets.SPELL_ANIMATION_PALETTE_CONTEXT;
         const int PendingPaletteContext=PaletteContext+24;
 
-        // Explicit diagnostic opt-in only. Normal Random/Plando never calls
-        // this installer until representative colour acceptance is complete.
+        // Installed for active Spell Shuffle modes after cast ownership is resolved.
+        // Retain the public prototype entry point for existing diagnostic callers.
         public static void InstallElementPalettePrototype(byte[] rom,RandoContext context)
         {
+            if(context.workingData.hasSetting(PALETTE_ROUTINE)) return;
             if(!context.workingData.hasSetting("spellShuffleAnimationLookup"))
                 throw new InvalidOperationException("Palette prototype requires resolved shuffled casts.");
             Require(rom,0xEE7A,0xA7,0x0D,0x99,0x00,0x07);
