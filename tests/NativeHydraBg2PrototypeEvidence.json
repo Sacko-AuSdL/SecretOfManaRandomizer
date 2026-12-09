@@ -1,0 +1,55 @@
+{
+  "status": "Production-enabled: automated acceptance using accepted compositor/native Hydra progression",
+  "destination": {
+    "name": "native Hydra",
+    "map": 434,
+    "entryDoor": "31A",
+    "deathEvent": "59B",
+    "completionFlag": "40=4",
+    "returnDoor": "31B",
+    "returnMap": 435
+  },
+  "candidates": [
+    "Snow Dragon",
+    "Red Dragon",
+    "Blue Dragon",
+    "Watermelon",
+    "Dark Lich"
+  ],
+  "implementation": "Existing scene compositor and native HYDRA layer conversion; exact combat/NPC/cleared scenery, original NPC records and collision, 5 BG1..5 banks, 185 glyphs; foreground retired visually without changing collision.",
+  "sharedCorrection": "Native scenery-animation DMA after fullscreen return wrote 64 bytes from7F8400 over packed atlas at VRAM0940. Hydra-only ownership guard skips only queued32/64-byte uploads whose target starts inside its185-glyph atlas; native actor graphics, unowned targets and other maps unchanged. Both branch paths, boundaries, stack/register ABI tested.",
+  "verified": [
+    "Five production-shaped gated generations: native actors/resources, initializer, all three NPC bytes, unchanged destination events/doors, phase2/3/4 collision",
+    "Natural melee damage for representative Snow Dragon and Dark Lich; Dark Lich also damaged party",
+    "Snow Dragon after correction: three controller fullscreen-menu returns, scenery palettes/CHR and movingBG2 canvas, native completion/return435, actual reset/Continue435, clearflag4, cleared reentry434 without respawn",
+    "Watermelon natural outgoing/incoming damage, native completion/rewards/return/reset-Continue",
+    "Dark Lich native AI fade:148 entries,86 bank6 and32 bank7 distinct monitored colour values; natural damage in both directions; native completion/reset",
+    "Mixed Hydra/Fire/roof/Buffy/MechIII compositors, supported repeated Triple pair(204,489), native/repeated shadow rooms(72,361), existing crystal redirect166; scoped CPU fullscreen restore of all five BG2 rooms; deterministic repeated generation; normal Random generation and1266 unique pool entries"
+  ],
+  "scopeLimit": "Menu integration fixture reported NaturalDamage=false; natural melee evidence comes from the separate combat runs. Final defeat is debug-assisted, not manual acceptance.",
+  "remaining": [],
+  "productionAllowed": 1266,
+  "productionBlocked": 178,
+  "newManualAcceptance": false,
+  "logs": {
+    "hydra-bg2-collision.log": "ABFB2184D33978AA62D872CF502DBE500E90F1A77DDC39E3BD71B97D20C70247",
+    "hydra-ownership-tests.log": "CFDBD18A9DF6C1638EF3B69C8496AD95BAE69B5FCA56256E8B2DE4BCD437E11D",
+    "hydra-runtime/snow-combat.log": "59A738AB9117A93C646EDE7D19F299F588DBDB10F595035145A4CED107D0F250",
+    "hydra-runtime/lich-combat.log": "F6E2355E558CF7A0E057593F2C1B2D6F94A62ED11111D3EEB9EAD92FABE315FE",
+    "hydra-runtime/snow-integration.log": "FA950D59633ED852452C481165019B74F33F7976B179A35FE009CB550E569493",
+    "final-production-gate-current.log": "4873C819E0BF00D3E9536025CFF176955F734B7FE3782C7E3DCD59DBE8F01BFA",
+    "final-hydra-palette-parity.log": "E52089250051BAFCF2DB60661755611C45B18D62F1435CA764083153BBCA6098",
+    "hydra-watermelon.log": "B11A5BD70776667B1DF20D5CA8CC0F02379FC11AA30C2F1BA08A951381872659",
+    "hydra-lich.log": "DA073B5AD2F575FE787B1FB99F3C58F22D8E8057FF46BE08512BB21C447B524F",
+    "hydra-production-tests.log": "15F6624FFCC753145BE778BE1AE172ED18EF67F77D79C9337584FE8E7B5C45AD",
+    "hydra-commit-tests.log": "BEF2B669BE52F1A4E882CFB401F0D2F40F0BC0B4932DEB685FAA0619A9328260"
+  },
+  "previousStatus": "GATED - no production admission",
+  "acceptanceBasis": "Previously accepted native compositor, native single-actor AI and destination-owned completion; exact scene/collision equivalence, natural combat representatives, Mesen native fading/fullscreen/reset/Continue, deterministic mixed-resource production tests. No new manual acceptance claimed.",
+  "directSubstitutions": 1210,
+  "nativeIdentities": 38,
+  "existingRedirects": 18,
+  "newAdmissions": 5,
+  "newDonorConversions": 0,
+  "isolatedCommitBuild": "HEAD palette commit plus only three Hydra source changes:0 errors /27 existing warnings"
+}

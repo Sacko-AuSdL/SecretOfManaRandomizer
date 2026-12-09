@@ -24,13 +24,13 @@ public sealed class NativeSlimeArenaScene
     static void Check(bool b,string why){if(!b)throw new Exception(why);}
     static ushort Word(byte[] r,int at){return (ushort)(r[at]|r[at+1]<<8);}
     static void Put(byte[] r,int at,int v){r[at]=(byte)v;r[at+1]=(byte)(v>>8);}
-    static int WidthFor(byte[] r,int map){return (map==226||map==495||map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
-    static int HeightFor(byte[] r,int map){return (map==226||map==495||map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
+    static int WidthFor(byte[] r,int map){return (map==434||map==226||map==495||map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.xPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(0)):map==377?32:24;}
+    static int HeightFor(byte[] r,int map){return (map==434||map==226||map==495||map==72||map==260||map==79||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244)?VanillaMapUtil.getMapPieceReference(r,map).bgPieces.Concat(VanillaMapUtil.getMapPieceReference(r,map).fgPieces).Max(p=>p.yPos+VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex).GetLength(1)):map==377?28:24;}
     public static byte[] Layer(byte[] r,int map,bool foreground,int flag34){
         int w=WidthFor(r,map),h=HeightFor(r,map);var result=new byte[w*h];
         var refs=VanillaMapUtil.getMapPieceReference(r,map);
         foreach(var p in foreground?refs.fgPieces:refs.bgPieces){
-            if(p.eventVisibilityFlagId!=0){Check((map==226&&p.eventVisibilityFlagId==0x46)||(map==377&&p.eventVisibilityFlagId==0x34)||(map==347&&p.eventVisibilityFlagId==0x2C)||(map==277&&p.eventVisibilityFlagId==0xA9)||(map==317&&p.eventVisibilityFlagId==0xA4),"Unknown conditional scene.");if(flag34<p.eventVisibilityValueLow||flag34>p.eventVisibilityValueHigh)continue;}
+            if(p.eventVisibilityFlagId!=0){Check((map==434&&p.eventVisibilityFlagId==0x40)||(map==226&&p.eventVisibilityFlagId==0x46)||(map==377&&p.eventVisibilityFlagId==0x34)||(map==347&&p.eventVisibilityFlagId==0x2C)||(map==277&&p.eventVisibilityFlagId==0xA9)||(map==317&&p.eventVisibilityFlagId==0xA4),"Unknown conditional scene.");if(flag34<p.eventVisibilityValueLow||flag34>p.eventVisibilityValueHigh)continue;}
             var a=VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex);
             for(int y=0;y<a.GetLength(1);y++)for(int x=0;x<a.GetLength(0);x++)result[(y+p.yPos)*w+x+p.xPos]=a[x,y];
         }return result;
@@ -44,16 +44,17 @@ public sealed class NativeSlimeArenaScene
         // Preserve the existing Undine floor edits made by the native slot
         // process. Apply that recipe to a private source copy, never to another
         // production encounter or its objects.
+        if(map==434){r=(byte[])r.Clone();VanillaBossMaps.HYDRA.process(r,0x57);}
         if(map==277){r=(byte[])r.Clone();VanillaBossMaps.TONPOLE.process(r,0x71);}
-        Check(map==226||map==495||map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
+        Check(map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
         Check(paletteBase==0||paletteBase==1,"Unreviewed background palette base");
         var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase};
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];if(map==237||map==244||map==46)s.ColorSources=new ushort[s.Pixels.Length];
-        if(map==226||map==495||map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
+        if(map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
             if(map==100||map==237||map==244)s.Backdrop=Word(r,0x80107+r[header+5]*9); // Native C2AA88 display-record backdrop.
             int bgHalf=(r[header+2]&0x40)!=0?192:0,fgHalf=(r[header+2]&0x80)!=0?192:0;
-            byte[] v=DecodeNativeBackground(r,map,map==226||map==495||map==72||map==260||map==79||nativeInitialTiles||map==347||map==46||map==277||map==317);
+            byte[] v=DecodeNativeBackground(r,map,map==434||map==226||map==495||map==72||map==260||map==79||nativeInitialTiles||map==347||map==46||map==277||map==317);
             var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(r,tileset));
             var pal=VanillaPaletteUtil.getMapPaletteSet(r,VanillaMapUtil.getHeader(r,map).getPaletteSet());ushort[] colors=new ushort[128];
             for(int p=1;p<8;p++)for(int c=1;c<16;c++)colors[p*16+c]=(ushort)(pal.getColor(p-1,c-1).getRed()/8|pal.getColor(p-1,c-1).getGreen()/8<<5|pal.getColor(p-1,c-1).getBlue()/8<<10);
@@ -72,7 +73,7 @@ public sealed class NativeSlimeArenaScene
                 // Mode1 orders BG1 above BG2 at equal priority. The roof's
                 // distant landscape is low BG2 behind its opaque low BG1 floor;
                 // treating every nonzero BG2 pixel as foreground replaces the roof.
-                bool foreground=bc!=0&&((map!=226&&map!=495&&map!=72&&map!=260&&map!=79&&map!=100&&map!=237&&map!=244&&map!=347&&map!=277&&map!=317&&map!=46)||ac==0||((b&0x2000)!=0&&(a&0x2000)==0));
+                bool foreground=bc!=0&&((map!=434&&map!=226&&map!=495&&map!=72&&map!=260&&map!=79&&map!=100&&map!=237&&map!=244&&map!=347&&map!=277&&map!=317&&map!=46)||ac==0||((b&0x2000)!=0&&(a&0x2000)==0));
                 ushort front=colors[((b>>10)&7)*16+bc];
                 if((map==226||map==495)&&foreground&&((a>>10)&7)!=0){
                     bool solid;if(!opaque.TryGetValue(a,out solid)){
@@ -154,7 +155,7 @@ public sealed class NativeSlimeArenaScene
             data[pos]=(mask&(1<<bit))!=0?rom[src++]:(pos<2?(byte)0:data[pos-2]);pos++;
         }}return data;
     }
-    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){Pack(original,other);}
+    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}Pack(original,other);}
     void Pack(byte[] original,params NativeSlimeArenaScene[] other)
     {
         var scenes=new[]{this}.Concat(other).ToArray();
@@ -179,7 +180,7 @@ public sealed class NativeSlimeArenaScene
             }
             colors=banks.Select(b=>new ushort[]{transparent}.Concat(b.Where(c=>c!=transparent).OrderBy(c=>c)).ToArray()).ToArray();
         }
-        Check(banks.Count<=(Map==226||Map==495?6:((Map==495||Map==72||Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4)),"Exact composition exceeds owned BG palette banks; no quantization allowed. Count="+banks.Count);PaletteCount=banks.Count;
+        Check(banks.Count<=(Map==226||Map==495?6:((Map==434||Map==495||Map==72||Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4)),"Exact composition exceeds owned BG palette banks; no quantization allowed. Count="+banks.Count);PaletteCount=banks.Count;
         Palettes=new byte[banks.Count*32];
         for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
         var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();
@@ -210,7 +211,7 @@ public sealed class NativeSlimeArenaScene
         scene.Definitions=new byte[1536];scene.Collisions=new byte[768];scene.Ids=new byte[128*Height];var tiles=new Dictionary<string,int>();
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
             ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
-            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+native];string key=collision+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
+            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+(Map==434&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string key=collision+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
             if(!tiles.TryGetValue(key,out id)){
                 id=tiles.Count;Check(id<192,"Composition exceeds native 192 BG tile IDs.");tiles.Add(key,id);
                 for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);
@@ -226,13 +227,14 @@ public sealed class NativeSlimeArenaScene
     }
     public void ValidatePixels(byte[] original)
     {
+        if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}
         for(int y=0;y<Height*16;y++)for(int x=0;x<Width*16;x++){
             int id=Ids[y/16*128+x/16],part=y%16/8*2+x%16/8;ushort word=Word(Definitions,id*8+part*2);
             int color=Index(Graphics,word&1023,x%8,y%8);ushort actual=color==0?Backdrop:Word(Palettes,(((word>>10)&7)-PaletteBase)*32+color*2);
             Check(actual==Pixels[y*Width*16+x],"Static composition lost a native pixel/color.");
         }
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
-            int id=Ids[y*128+x],old=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+Bg[y*Width+x]];
+            int id=Ids[y*128+x],old=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+(Map==434&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+Bg[y*Width+x]];
             for(int n=0;n<4;n++)Check(Collisions[id*4+n]==original[0xB0000+old*4+n],"Remapped cell changed native collision semantics.");
         }
     }
