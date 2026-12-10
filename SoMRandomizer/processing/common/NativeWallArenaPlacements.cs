@@ -12,7 +12,7 @@ public static class NativeWallArenaPlacements {
  {364,new Layout(10,12,224)},{495,new Layout(15,13,320)},{434,new Layout(15,20,352)},
  {277,new Layout(16,12,256)},{72,new Layout(14,10,256)},{204,new Layout(18,10,256)},
  {244,new Layout(16,11,288)},{143,new Layout(17,34,640)},
- {325,new Layout(18,11,288)},{408,new Layout(14,14,320)},};
+ {430,new Layout(23,22,448)},{325,new Layout(18,11,288)},{408,new Layout(14,14,320)},};
  static readonly HashSet<int> Enabled=new HashSet<int>(Layouts.Keys.SelectMany(map=>new byte[]{0x58,0x61}.Where(boss=>Reviewed(map,boss)).Select(boss=>map*256+boss)));
  public static bool Reviewed(int map,byte boss){return Layouts.ContainsKey(map)&&(boss==0x58||boss==0x61)&&!(map==377&&boss==0x61)&&!((map==488||map==364)&&boss==0x58);}
  public static bool Supports(int map,byte boss){return Reviewed(map,boss)&&Enabled.Contains(map*256+boss);}
@@ -27,6 +27,11 @@ public static class NativeWallArenaPlacements {
   NativeAdditionalBg2Placements.PrepareLayers(rom,map,NativeSlimeArenaRendering.Species(c,map));
   if(map==434)VanillaBossMaps.HYDRA.process(rom,0x57);
   var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int index=map==72?0:slot.originalObjNum;var objects=VanillaMapUtil.getObjects(rom,map);var target=objects[index];
+  if(map==430){
+   // These are unused vanilla story-party stand-ins, not the post-victory
+   // Watermelon travel NPC (record 3). Open World starts flag41 at2.
+   for(int i=4;i<=6;i++){var a=objects[i];if(a.getEventVisFlag()!=0x41||a.getEventVisMinimum()!=3||a.getEventVisMaximum()!=4||a.getEvent()!=0x30+i-4)throw new InvalidOperationException("Snap story actor contract changed.");a.setEventVisFlag(0);a.setEventVisMinimum(15);a.setEventVisMaximum(15);VanillaMapUtil.putObject(rom,a,map,i);}
+  }
   // Both eyes, both BG2 render owners AND both native eye sprite owners need
   // six helper slots (native drivers 7EC3/8009/8374/83D8/8138/821B). Count a
   // conservative maximum during the boss's visibility interval, preserving

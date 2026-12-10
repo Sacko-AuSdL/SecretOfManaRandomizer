@@ -1,0 +1,60 @@
+{
+  "admissions": [
+    {
+      "map": 430,
+      "boss": 88,
+      "acceptance": "Automated acceptance using accepted wall renderer, native combat transitions and destination event equivalence; no individual manual pass claimed"
+    },
+    {
+      "map": 430,
+      "boss": 97,
+      "acceptance": "Automated acceptance using accepted wall renderer, native combat transitions and destination event equivalence; no individual manual pass claimed"
+    }
+  ],
+  "actorOwnership": {
+    "nativeLimit": 9,
+    "parent": 1,
+    "helpers": 6,
+    "combatActors": 7,
+    "hiddenBeforeThisChange": [
+      1,
+      2
+    ],
+    "unchangedPostVictoryTravelNpc": 3,
+    "unusedStoryStandInsHidden": [
+      4,
+      5,
+      6
+    ],
+    "storyVisibility": "vanilla flag41=3..4; Open World initializes41=2",
+    "capacityGuard": "active destination objects +6 <=9, unchanged"
+  },
+  "geometry": "All16 native collision states, both planes and original doors preserved",
+  "runtime": "Both species reached native parent terminal and location flag44=5. Doom additionally completed cleared re-entry. Wall Face last run reached clear then host runner ended; identical destination/entry behavior covered by production and Doom checks. Native incoming/outgoing damage and fullscreen status return observed for both. Positive HP assist follows natural damage; no raw HP-zero death injection.",
+  "evidence": {
+    "snap-production-build.log": {
+      "path": ".codex-build\\native-remaining-20261210\\snap-production-build.log",
+      "sha256": "477154550D84F0F4ADBB3618313062AFA317DE0D42901B4B385B2AEDB2A0456E"
+    },
+    "snap-production-tests.log": {
+      "path": ".codex-build\\native-remaining-20261210\\snap-production-tests.log",
+      "sha256": "7CD0EE003AA88A68648480F228107CE8F21C23F25D665A48EC543B93226319E3"
+    },
+    "geometry.log": {
+      "path": ".codex-build\\native-remaining-20261210\\geometry.log",
+      "sha256": "EE6B0ACC18FBEBAC809675DB20C4D3ACC2A74BDD51A944DA35F91D9CBD5EB5A4"
+    },
+    "wall-430-center.log": {
+      "path": ".codex-build\\native-remaining-20261210\\wall-430-center.log",
+      "sha256": "302ECCE4F84967CE48182380460955EA4EC69E463F245C9EA8117D5FF5EB7DC0"
+    },
+    "wall-430-face.log": {
+      "path": ".codex-build\\native-remaining-20261210\\wall-430-face.log",
+      "sha256": "DF51360737EE177B7908EDFF88809782B9F0EDCE659D5268137A6CADDEBB3EB8"
+    },
+    "snap-coexistence.log": {
+      "path": ".codex-build\\native-remaining-20261210\\snap-coexistence.log",
+      "sha256": "D97BC997890B59E68801F0E749687BC58DC9C683D577D1D83F14F6E8437F37A3"
+    }
+  }
+}
