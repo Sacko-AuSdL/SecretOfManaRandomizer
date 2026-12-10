@@ -22,7 +22,8 @@ public sealed class NativeSlimeArenaScene
     public ushort Backdrop;
     ushort[] ColorSources;
     int[] retainedBanks;
-    public int SimplifiedPixels,MaximumColourError;
+    public int SimplifiedPixels,MaximumColourError,ReducedTileCells;
+    public long MaximumTileColourError;public ushort[] UnreducedPixels;public bool[] Coverage;
     static void Check(bool b,string why){if(!b)throw new Exception(why);}
     static ushort Word(byte[] r,int at){return (ushort)(r[at]|r[at+1]<<8);}
     static void Put(byte[] r,int at,int v){r[at]=(byte)v;r[at+1]=(byte)(v>>8);}
@@ -32,7 +33,7 @@ public sealed class NativeSlimeArenaScene
         int w=WidthFor(r,map),h=HeightFor(r,map);var result=new byte[w*h];
         var refs=VanillaMapUtil.getMapPieceReference(r,map);
         foreach(var p in foreground?refs.fgPieces:refs.bgPieces){
-            if(p.eventVisibilityFlagId!=0){Check((NativeAdditionalBg2Placements.IsScene(map)&&p.eventVisibilityFlagId==NativeAdditionalBg2Placements.Flag(map))||(map==434&&p.eventVisibilityFlagId==0x40)||(map==226&&p.eventVisibilityFlagId==0x46)||(map==377&&p.eventVisibilityFlagId==0x34)||(map==347&&p.eventVisibilityFlagId==0x2C)||(map==277&&p.eventVisibilityFlagId==0xA9)||(map==317&&p.eventVisibilityFlagId==0xA4),"Unknown conditional scene.");if(flag34<p.eventVisibilityValueLow||flag34>p.eventVisibilityValueHigh)continue;}
+            if(p.eventVisibilityFlagId!=0&&!(p.eventVisibilityValueLow==0&&p.eventVisibilityValueHigh==15)){int effective=flag34;if((map==143||map==430)&&NativeAdditionalBg2Placements.SceneFlags(map).Contains(p.eventVisibilityFlagId)){int bit=Array.IndexOf(NativeAdditionalBg2Placements.SceneFlags(map),(int)p.eventVisibilityFlagId);effective=(flag34&(1<<bit))!=0?NativeAdditionalBg2Placements.SceneThreshold(map,bit):0;}Check((map==143||map==430)&&NativeAdditionalBg2Placements.SceneFlags(map).Contains(p.eventVisibilityFlagId)||(NativeAdditionalBg2Placements.IsScene(map)&&p.eventVisibilityFlagId==NativeAdditionalBg2Placements.Flag(map))||(map==434&&p.eventVisibilityFlagId==0x40)||(map==226&&p.eventVisibilityFlagId==0x46)||(map==377&&p.eventVisibilityFlagId==0x34)||(map==347&&p.eventVisibilityFlagId==0x2C)||(map==277&&p.eventVisibilityFlagId==0xA9)||(map==317&&p.eventVisibilityFlagId==0xA4),"Unknown conditional scene.");if(effective<p.eventVisibilityValueLow||effective>p.eventVisibilityValueHigh)continue;}
             var a=VanillaMapUtil.loadVanillaMapPiece(r,p.pieceIndex);
             for(int y=0;y<a.GetLength(1);y++)for(int x=0;x<a.GetLength(0);x++)result[(y+p.yPos)*w+x+p.xPos]=a[x,y];
         }return result;
@@ -49,9 +50,11 @@ public sealed class NativeSlimeArenaScene
         if(map==434){r=(byte[])r.Clone();VanillaBossMaps.HYDRA.process(r,0x57);}
         if(map==277){r=(byte[])r.Clone();VanillaBossMaps.TONPOLE.process(r,0x71);}
         if(map==290){r=(byte[])r.Clone();VanillaBossMaps.TROPICALLO.process(r,0x57);}
+        if(map==325||map==408){r=(byte[])r.Clone();NativeAdditionalBg2Placements.PrepareLayers(r,map,0x57);}
         Check(NativeAdditionalBg2Placements.IsScene(map)||map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
         Check(paletteBase==0||paletteBase==1,"Unreviewed background palette base");
         var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase};
+        if(map==325||map==408||map==143||map==430)s.Coverage=new bool[s.Width*16*s.Height*16];
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];if(map==237||map==244||map==46)s.ColorSources=new ushort[s.Pixels.Length];
         if(NativeAdditionalBg2Placements.IsScene(map)||map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
@@ -87,6 +90,7 @@ public sealed class NativeSlimeArenaScene
                     if(solid)front=FireDecorativeColor(colors,(a>>10)&7,front,decor);
                 }
                 s.Pixels[y*s.Width*16+x]=foreground?front:ac!=0?colors[((a>>10)&7)*16+ac]:s.Backdrop;
+                if(s.Coverage!=null)s.Coverage[y*s.Width*16+x]=foreground||ac!=0;
                 if(s.ColorSources!=null)s.ColorSources[y*s.Width*16+x]=(ushort)(foreground?((b>>10)&7)*16+bc:ac!=0?((a>>10)&7)*16+ac:0);
             }
             if(NativeAdditionalBg2Placements.IsScene(map)){
@@ -97,8 +101,8 @@ public sealed class NativeSlimeArenaScene
                 s.ColorSources=new ushort[s.Pixels.Length];
                 for(int ty=0;ty<s.Height*16;ty+=8)for(int tx=0;tx<s.Width*16;tx+=8){
                     long best=long.MaxValue;int chosen=0;
-                    foreach(int bank in s.retainedBanks){long error=0;for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++){ushort from=s.Pixels[(ty+yy)*s.Width*16+tx+xx];if(from==s.Backdrop)continue;ushort to=FireDecorativeColor(colors,bank,from,decor);int dr=(from&31)-(to&31),dg=((from>>5)&31)-((to>>5)&31),db=((from>>10)&31)-((to>>10)&31);error+=dr*dr+dg*dg+db*db;}if(error<best){best=error;chosen=bank;}}
-                    for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++){int i=(ty+yy)*s.Width*16+tx+xx;ushort from=s.Pixels[i];if(from==s.Backdrop)continue;ushort to=FireDecorativeColor(colors,chosen,from,decor);int dr=(from&31)-(to&31),dg=((from>>5)&31)-((to>>5)&31),db=((from>>10)&31)-((to>>10)&31);s.MaximumColourError=Math.Max(s.MaximumColourError,dr*dr+dg*dg+db*db);if(from!=to)s.SimplifiedPixels++;s.Pixels[i]=to;int index=Enumerable.Range(1,15).First(ii=>colors[chosen*16+ii]==to);s.ColorSources[i]=(ushort)(chosen*16+index);}
+                    foreach(int bank in s.retainedBanks){long error=0;for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++){int at=(ty+yy)*s.Width*16+tx+xx;ushort from=s.Pixels[at];if(from==s.Backdrop&&(s.Coverage==null||!s.Coverage[at]))continue;ushort to=FireDecorativeColor(colors,bank,from,decor);int dr=(from&31)-(to&31),dg=((from>>5)&31)-((to>>5)&31),db=((from>>10)&31)-((to>>10)&31);error+=dr*dr+dg*dg+db*db;}if(error<best){best=error;chosen=bank;}}
+                    for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++){int i=(ty+yy)*s.Width*16+tx+xx;ushort from=s.Pixels[i];if(from==s.Backdrop&&(s.Coverage==null||!s.Coverage[i]))continue;ushort to=FireDecorativeColor(colors,chosen,from,decor);int dr=(from&31)-(to&31),dg=((from>>5)&31)-((to>>5)&31),db=((from>>10)&31)-((to>>10)&31);s.MaximumColourError=Math.Max(s.MaximumColourError,dr*dr+dg*dg+db*db);if(from!=to)s.SimplifiedPixels++;s.Pixels[i]=to;int index=Enumerable.Range(1,15).First(ii=>colors[chosen*16+ii]==to);s.ColorSources[i]=(ushort)(chosen*16+index);}
                 }
             }
         }else        {
@@ -171,7 +175,46 @@ public sealed class NativeSlimeArenaScene
             data[pos]=(mask&(1<<bit))!=0?rom[src++]:(pos<2?(byte)0:data[pos-2]);pos++;
         }}return data;
     }
-    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){if(Map==290){original=(byte[])original.Clone();VanillaBossMaps.TROPICALLO.process(original,0x57);}if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}Pack(original,other);}
+    public void ShareAtlas(byte[] original,params NativeSlimeArenaScene[] other){if(Map==325||Map==408){original=(byte[])original.Clone();NativeAdditionalBg2Placements.PrepareLayers(original,Map,0x57);}if(Map==290){original=(byte[])original.Clone();VanillaBossMaps.TROPICALLO.process(original,0x57);}if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}Pack(original,other);}
+    sealed class DecorativeTile
+    {
+        public string Key,Group;public int Cell,Count;public ushort[] Words;
+    }
+    void ReduceDecorativeTiles(byte[] original,NativeSlimeArenaScene scene,ushort[] words)
+    {
+        if(Map!=325&&Map!=408&&Map!=143&&Map!=430)return;
+        int header=VanillaMapUtil.getObjectOffset(original,Map),first=(original[header+2]&63)*384+((original[header+2]&64)!=0?192:0);
+        var variants=new Dictionary<string,DecorativeTile>();var cells=new DecorativeTile[Width*Height];
+        for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
+            int cell=y*Width+x,collision=original[0xB0400+first+scene.Bg[cell]];var mask=new byte[32];
+            for(int yy=0;yy<16;yy++)for(int xx=0;xx<16;xx++)if(scene.Coverage!=null?scene.Coverage[(y*16+yy)*Width*16+x*16+xx]:scene.Pixels[(y*16+yy)*Width*16+x*16+xx]!=Backdrop)mask[(yy*16+xx)/8]|=(byte)(1<<((yy*16+xx)%8));
+            string group=String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n]))+":"+Convert.ToBase64String(mask);
+            ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
+            string key=group+":"+String.Join(",",w);DecorativeTile tile;
+            if(!variants.TryGetValue(key,out tile)){tile=new DecorativeTile{Key=key,Group=group,Cell=cell,Words=w};variants.Add(key,tile);}tile.Count++;cells[cell]=tile;
+        }
+        if(variants.Count<=192)return;
+        var kept=variants.Values.GroupBy(v=>v.Group).Select(g=>g.OrderByDescending(v=>v.Count).ThenBy(v=>v.Key,StringComparer.Ordinal).First()).ToList();
+        Check(kept.Count<=192,"Native collision/silhouette groups exceed 192; no lossy boundary fallback.");
+        foreach(var v in variants.Values.OrderByDescending(v=>v.Count).ThenBy(v=>v.Key,StringComparer.Ordinal)){if(kept.Count==192)break;if(!kept.Contains(v))kept.Add(v);}
+        var replacements=new Dictionary<DecorativeTile,DecorativeTile>();
+        foreach(var v in variants.Values.Where(v=>!kept.Contains(v))){
+            long best=long.MaxValue;DecorativeTile chosen=null;int vx=v.Cell%Width,vy=v.Cell/Width;
+            foreach(var k in kept.Where(k=>k.Group==v.Group).OrderBy(k=>k.Key,StringComparer.Ordinal)){
+                int kx=k.Cell%Width,ky=k.Cell/Width;long error=0;
+                for(int yy=0;yy<16;yy++)for(int xx=0;xx<16;xx++){int a=scene.Pixels[(vy*16+yy)*Width*16+vx*16+xx],b=scene.Pixels[(ky*16+yy)*Width*16+kx*16+xx];int dr=(a&31)-(b&31),dg=((a>>5)&31)-((b>>5)&31),db=((a>>10)&31)-((b>>10)&31);error+=dr*dr+dg*dg+db*db;}
+                if(error<best){best=error;chosen=k;}
+            }
+            Check(chosen!=null,"No equivalent decorative collision/silhouette representative.");replacements.Add(v,chosen);scene.MaximumTileColourError=Math.Max(scene.MaximumTileColourError,best);
+        }
+        if(scene.UnreducedPixels==null)scene.UnreducedPixels=(ushort[])scene.Pixels.Clone();
+        // Representatives are never replaced, so copies cannot cascade.
+        for(int cell=0;cell<cells.Length;cell++){DecorativeTile k;if(!replacements.TryGetValue(cells[cell],out k))continue;int x=cell%Width,y=cell/Width,kx=k.Cell%Width,ky=k.Cell/Width;
+            words[y*2*Width*2+x*2]=k.Words[0];words[y*2*Width*2+x*2+1]=k.Words[1];words[(y*2+1)*Width*2+x*2]=k.Words[2];words[(y*2+1)*Width*2+x*2+1]=k.Words[3];
+            for(int yy=0;yy<16;yy++)for(int xx=0;xx<16;xx++){int to=(y*16+yy)*Width*16+x*16+xx,from=(ky*16+yy)*Width*16+kx*16+xx;scene.Pixels[to]=scene.Pixels[from];if(scene.ColorSources!=null)scene.ColorSources[to]=scene.ColorSources[from];}
+            scene.ReducedTileCells++;
+        }
+    }
     void Pack(byte[] original,params NativeSlimeArenaScene[] other)
     {
         var scenes=new[]{this}.Concat(other).ToArray();
@@ -213,21 +256,24 @@ public sealed class NativeSlimeArenaScene
                     for(int yy=0;yy<8&&fits;yy++)for(int xx=0;xx<8;xx++){
                         int pixelAt=(y*8+yy)*width+x*8+xx,source=scene.ColorSources[pixelAt],index;
                         if((Map==46&&source!=0)||(source&15)>=12){index=source&15;if(source/16!=nativeBanks[candidate]){fits=false;break;}}
-                        else{index=Array.IndexOf(colors[candidate],scene.Pixels[pixelAt],0,12);if(index<0){fits=false;break;}}
+                        else{int colourFirst=scene.Coverage!=null&&scene.Coverage[pixelAt]?1:0;index=Array.IndexOf(colors[candidate],scene.Pixels[pixelAt],colourFirst,12-colourFirst);if(index<0){fits=false;break;}}
                         trial[yy*8+xx]=(byte)index;
                     }
                     if(fits){bank=candidate;indices=trial;}
                 }
                 Check(bank>=0,"Tile combines incompatible native colour-cycle groups.");
             }
-            byte[] data=Encode(indices);string key=Convert.ToBase64String(data);int id;
+            ushort flip=0;byte[] data=Encode(indices);
+            if(Map==143||Map==325||Map==408||Map==430){for(int variant=1;variant<4;variant++){var mirrored=new byte[64];for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)mirrored[yy*8+xx]=indices[((variant&2)!=0?7-yy:yy)*8+((variant&1)!=0?7-xx:xx)];var candidate=Encode(mirrored);int order=0;for(int n=0;n<32&&order==0;n++)order=candidate[n].CompareTo(data[n]);if(order<0){data=candidate;flip=(ushort)(((variant&1)!=0?0x4000:0)|((variant&2)!=0?0x8000:0));}}}
+            string key=Convert.ToBase64String(data);int id;
             if(!lookup.TryGetValue(key,out id)){id=glyphs.Count/32;lookup.Add(key,id);glyphs.AddRange(data);}
-            words[y*Width*2+x]=(ushort)(id|((bank+PaletteBase)<<10)); // low BG1 priority leaves native high BG2 wall visible
+            words[y*Width*2+x]=(ushort)(id|flip|((bank+PaletteBase)<<10)); // low BG1 priority leaves native high BG2 wall visible
         }
+        ReduceDecorativeTiles(original,scene,words);
         scene.Definitions=new byte[1536];scene.Collisions=new byte[768];scene.Ids=new byte[128*Height];var tiles=new Dictionary<string,int>();
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
             ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
-            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string key=collision+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
+            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string collisionKey=(Map==325||Map==408||Map==143||Map==430)?String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n])):collision.ToString();string key=collisionKey+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
             if(!tiles.TryGetValue(key,out id)){
                 id=tiles.Count;Check(id<192,"Composition exceeds native 192 BG tile IDs.");tiles.Add(key,id);
                 for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);
@@ -243,10 +289,11 @@ public sealed class NativeSlimeArenaScene
     }
     public void ValidatePixels(byte[] original)
     {
+        if(Map==325||Map==408){original=(byte[])original.Clone();NativeAdditionalBg2Placements.PrepareLayers(original,Map,0x57);}
         if(Map==434){original=(byte[])original.Clone();VanillaBossMaps.HYDRA.process(original,0x57);}
         for(int y=0;y<Height*16;y++)for(int x=0;x<Width*16;x++){
             int id=Ids[y/16*128+x/16],part=y%16/8*2+x%16/8;ushort word=Word(Definitions,id*8+part*2);
-            int color=Index(Graphics,word&1023,x%8,y%8);ushort actual=color==0?Backdrop:Word(Palettes,(((word>>10)&7)-PaletteBase)*32+color*2);
+            int color=Index(Graphics,word&1023,(word&0x4000)!=0?7-x%8:x%8,(word&0x8000)!=0?7-y%8:y%8);ushort actual=color==0?Backdrop:Word(Palettes,(((word>>10)&7)-PaletteBase)*32+color*2);
             Check(actual==Pixels[y*Width*16+x],"Static composition lost a native pixel/color.");
         }
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){

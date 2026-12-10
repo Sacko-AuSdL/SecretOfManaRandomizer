@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-10",
+  "admitted": [
+    {
+      "destination": "Jabberwocky",
+      "map": 143,
+      "bosses": [
+        "Snow Dragon",
+        "Red Dragon",
+        "Blue Dragon",
+        "Watermelon",
+        "Dark Lich"
+      ]
+    },
+    {
+      "destination": "Great Viper",
+      "map": 325,
+      "bosses": [
+        "Snow Dragon",
+        "Red Dragon",
+        "Blue Dragon",
+        "Watermelon",
+        "Dark Lich"
+      ]
+    },
+    {
+      "destination": "Vampire",
+      "map": 408,
+      "bosses": [
+        "Snow Dragon",
+        "Red Dragon",
+        "Blue Dragon",
+        "Watermelon",
+        "Dark Lich"
+      ]
+    },
+    {
+      "destination": "Snap Dragon",
+      "map": 430,
+      "bosses": [
+        "Snow Dragon",
+        "Red Dragon",
+        "Blue Dragon",
+        "Watermelon",
+        "Dark Lich"
+      ]
+    }
+  ],
+  "acceptance": "Automated acceptance using accepted native BG2 renderers, scoped scene composition and destination-owned events. No new manual pass is claimed.",
+  "production": {
+    "allowed": 1331,
+    "blocked": 113,
+    "directSubstitutions": 1275,
+    "nativeIdentities": 38,
+    "existingRedirects": 18
+  },
+  "collision": "Native collision records remain byte-identical on both planes in all eight Jabberwocky and sixteen Snap Dragon states. No gameplay-relevant states are merged.",
+  "decorativeSimplification": "Five retained native scenery banks; only decorative tile variants with identical four-byte collision records and transparent silhouettes may merge. Great Viper reduces 520/14400 cells (3.61%); the other three destinations need no tile-variant reduction. Native opaque black pixels stay opaque. Mirrored glyph deduplication is lossless.",
+  "resources": "Native boss BG2/OBJ and player/HUD ranges remain separate. Existing Hydra scenery-animation queue ownership guard generalized with a constant-time map table; fullscreen return had repopulated native scenery uploads into the packed atlas. CPU tests cover queue boundaries, unowned maps and caller ABI.",
+  "completion": "Jabberwocky persistent clear is flag19=1; transient hostility flag50 resets to0 after native victory. Original native entrance84 is retained. Reward/door events and saved progression flags match native destination controls.",
+  "runtime": "Representative Mesen tests in all four destinations observe natural outgoing and incoming damage, actual fullscreen weapon-level status input, 240 subsequent movement frames with stable scenery, then positive HP1 followed by an actual native final hit, death transition and destination completion/return. Debug assistance is limited to survival/remaining HP after natural combat; never HP0 or forced completion.",
+  "generation": "Ordinary Random generation passes all Spell Shuffle modes, duplicate/random roles, Mixed Orbs and restrictive progression validation. Maximum coexistence passes with28 BG2 owners plus existing bounded multi-actor ownership. Deterministic outputs; ROM extent30C332 of400000. No diagnostic events or supplies in production.",
+  "remainingRestrictions": {
+    "walls": 57,
+    "slimes": 56
+  },
+  "logs": {
+    "bg2-production-build.log": {
+      "path": ".codex-build/native-95-push-20261209/bg2-production-build.log",
+      "sha256": "1218D8D95268A0D8B7334B3398940763BEF5E96C3354F73FB38F751C715F2E00"
+    },
+    "bg2-public-tests.log": {
+      "path": ".codex-build/native-95-push-20261209/bg2-public-tests.log",
+      "sha256": "131576AD0398AAF4999B75EBA185F1EF26391175470B97C313073D4E4A187613"
+    },
+    "bg2-production-generation.log": {
+      "path": ".codex-build/native-95-push-20261209/bg2-production-generation.log",
+      "sha256": "5954155F981693CC5E875C311511EA7E4D8504CA8EBA3DC74FE1C79ADF028359"
+    },
+    "bg2-production-coexistence.log": {
+      "path": ".codex-build/native-95-push-20261209/bg2-production-coexistence.log",
+      "sha256": "2243A4F0EC5123107B21349D547FD1E508F7947FD866A684185BA897D7F7CAA8"
+    },
+    "runtime/jabber-final.log": {
+      "path": ".codex-build/native-95-push-20261209/runtime/jabber-final.log",
+      "sha256": "05E91DBADE94E886657B408394DEE86CD4CA98794E43315D581AE95D7AFFFBFB"
+    },
+    "runtime2/case-325.log": {
+      "path": ".codex-build/native-95-push-20261209/runtime2/case-325.log",
+      "sha256": "38EA0453D3A50D0A7B205F5E9728A1AC49C6373444939EAFF6AB2019FB63442E"
+    },
+    "runtime2/case-408.log": {
+      "path": ".codex-build/native-95-push-20261209/runtime2/case-408.log",
+      "sha256": "F123590E6EF8A1F39AC5A6F05817B86F80B217C7BAC9502D1FAA80C915CB3610"
+    },
+    "runtime2/case-430.log": {
+      "path": ".codex-build/native-95-push-20261209/runtime2/case-430.log",
+      "sha256": "7551AC05F77FC212E2472263CD27F1A6BE8510AABEA8871FDA62B44BE248B453"
+    }
+  }
+}
