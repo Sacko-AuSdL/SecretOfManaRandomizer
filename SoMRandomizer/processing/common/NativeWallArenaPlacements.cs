@@ -5,7 +5,7 @@ namespace SoMRandomizer.processing.common {
 public static class NativeWallArenaPlacements {
  public sealed class Layout {public readonly int X,Y,Limit;public Layout(int x,int y,int limit){X=x;Y=y;Limit=limit;}public int FaceEnd {get{return Math.Max(0x170,Limit+0x90);}}}
  public static readonly Dictionary<int,Layout> Layouts=new Dictionary<int,Layout>{
- {361,new Layout(11,10,224)},{260,new Layout(15,9,224)},{79,new Layout(20,15,320)},{347,new Layout(16,10,224)},{46,new Layout(11,7,192)},
+ {361,new Layout(11,10,224)},{290,new Layout(26,38,640)},{226,new Layout(24,32,544)},{260,new Layout(15,9,224)},{79,new Layout(20,15,320)},{347,new Layout(16,10,224)},{46,new Layout(11,7,192)},
  {310,new Layout(13,7,192)},{111,new Layout(14,8,224)},{60,new Layout(15,8,224)},{213,new Layout(19,16,352)},
  {418,new Layout(15,14,320)},{119,new Layout(14,8,224)},{377,new Layout(15,13,224)},{317,new Layout(18,18,352)},
  {237,new Layout(16,14,320)},{100,new Layout(12,17,352)},{340,new Layout(18,10,256)},{488,new Layout(12,8,224)},

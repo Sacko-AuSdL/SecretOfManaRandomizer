@@ -1,0 +1,48 @@
+{
+  "manualEvidence": {
+    "rom": ".codex-build\\native-95-push-20261209\\Native-Wall-Approaches-Tropicallo-Thunder-Level20.sfc",
+    "sha256": "C9D6C1943CE1D8B9F5BE3DCCEEB1487144ACFB8D6DB72452200504A9B3B97DC1",
+    "observations": [
+      "Both side eyes and main body accessible using melee",
+      "Normal combat completion",
+      "Destination rewards and native return"
+    ],
+    "actuallyPlayed": [
+      {
+        "map": 290,
+        "species": 88
+      },
+      {
+        "map": 226,
+        "species": 97
+      }
+    ],
+    "notClaimed": [
+      "Individual manual tests for the other two species",
+      "Additional save/reload or Game Over observations"
+    ]
+  },
+  "productionAdmissions": [
+    {
+      "map": 290,
+      "species": 88,
+      "basis": "Representative manual acceptance plus native renderer/helper/AI and destination completion equivalence"
+    },
+    {
+      "map": 290,
+      "species": 97,
+      "basis": "Representative manual acceptance plus native renderer/helper/AI and destination completion equivalence"
+    },
+    {
+      "map": 226,
+      "species": 88,
+      "basis": "Representative manual acceptance plus native renderer/helper/AI and destination completion equivalence"
+    },
+    {
+      "map": 226,
+      "species": 97,
+      "basis": "Representative manual acceptance plus native renderer/helper/AI and destination completion equivalence"
+    }
+  ],
+  "noNewRedirects": true
+}
