@@ -482,6 +482,7 @@ namespace SoMRandomizer.processing.common
                 }
                 if (testMap == VanillaBossMaps.TRIPLE_TONPOLE)
                     context.workingData.setInt(TripleTonpoleBossArenaRedirect.PROPERTY_ICE_BOSS, bossNum);
+                if(randoMode==OpenWorldSettings.MODE_KEY&&NativeBlackSlimePlacements.Has(context,testMap.originalMapNum))NativeBlackSlimePlacements.AllocateStage(outRom,context);
                 if(randoMode==OpenWorldSettings.MODE_KEY && (AcceptedDirectBossPlacements.UsesLateActor(context,testMap.originalMapNum)
                     || testMap==VanillaBossMaps.DOOMSWALL && context.nativeDoomArenaManualBoss==bossNum))
                 {

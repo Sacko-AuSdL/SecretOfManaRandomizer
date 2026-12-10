@@ -69,6 +69,7 @@ namespace SoMRandomizer.processing.common
         public static byte[] GetRandomPool(Slot slot)
         {
             var pool = DoppelgangerBossArenaRedirect.getOpenWorldRandomPool(slot);
+            pool = pool.Concat(NativeBlackSlimePlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeWallArenaPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalBg2Placements.Candidates(slot.originalMapNum)).Distinct().ToArray();
             pool = pool.Concat(NativeAdditionalLandingPlacements.Candidates(slot.originalMapNum)).Distinct().ToArray();
@@ -132,7 +133,7 @@ namespace SoMRandomizer.processing.common
             return context.frostJehkManualPilot && slot == VanillaBossMaps.DOPPELGANGERS
                 && boss == BOSSID_FROSTGIGAS || slot==VanillaBossMaps.DOOMSWALL && context.nativeDoomArenaManualBoss==boss
                 || NativeSlimeArenaRendering.IsManualPrototype(context,slot.originalMapNum,boss)
-                || NativeTrioPlacements.Prototype(context,slot.originalMapNum,boss);
+                || NativeTrioPlacements.Prototype(context,slot.originalMapNum,boss) || NativeBlackSlimePlacements.Pilot(context,slot.originalMapNum,boss);
         }
 
         internal static void Capture(RandoContext context, byte[] originalRom, IDictionary<Slot, byte> assignments)
@@ -244,6 +245,13 @@ namespace SoMRandomizer.processing.common
                     resources.Clear();
                     resources.Add("Doppelganger shared transactional reserve: maps1F1-1F3; ROM08FF50-08FFB8; events6D5/6D6/6B9/6BA/6BB; optional pieces3E2/3B8; chained idleB6A4");
                 }
+            }
+            else if (NativeBlackSlimePlacements.Supports(slot.originalMapNum,boss)||NativeBlackSlimePlacements.Has(context,slot.originalMapNum)) {
+                adapter="NativeBlackSlimePlacements";kind=BossExecutionKind.Direct;physical=template=slot.originalMapNum;
+                var room=NativeBlackSlimePlacements.Rooms[physical];entries=new List<int>{room.Entry};doors=new List<int>{room.Door};
+                condition="Native Mode7 parent death0F -> original guarded destination callback -> existing neutral reward stage";
+                continuation="Original destination Orb/prize/flags and native return; no donor combat map";
+                resources.Add("Native Mode7 resources; original layer1 collision/map pieces/doors; six native helpers within nine slots; bounded independent owner maps");
             }
             else if (NativeSlimeArenaRendering.Supports(slot.originalMapNum,boss)||NativeSlimeArenaRendering.IsManualPrototype(context,slot.originalMapNum,boss))
             {

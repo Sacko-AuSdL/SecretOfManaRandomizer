@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-10",
+  "placement": {"boss": "Lime Slime", "destination": "Spikey Tiger", "map": 310},
+  "manual": {
+    "rom": ".codex-build/native-remaining-20261210/LimeSlime-NativeSpikey-BlackArena-Prototype.sfc",
+    "sha256": "83FC1B636B4277EFFEE159F59750CB6506BB490242B7B9F62D39FCD24CD3910C",
+    "passed": ["graphics and growth", "movement and collision", "melee and magic", "fullscreen status return and continued combat", "completion", "destination rewards and native return", "save/reload"],
+    "gameOver": "not separately reported"
+  },
+  "production": {
+    "combat": "Original destination map 310; native Mode-7 actor/header byte equivalence; no combat redirect",
+    "collision": "Native primary collision and camera extents retained. Runtime movement used 152 primary-floor calls and zero foreground-floor calls. Mode-7 legitimately owns inactive foreground scratch. Native return reload restores both collision planes.",
+    "completion": "Native parent death type 15, guarded original Spikey completion event 1E2; existing neutral reward presentation stage before native Orb/reward/return tail",
+    "capacity": "Only map 310/Lime enabled; direct allocator has two-owner-per-species ceiling, original selection/repetition and nine-actor guards remain in force",
+    "tests": ["NativeBlackSlimeProduction.Tests.ps1", "NativeBlackSlimeRuntime.Tests.ps1", "BossManualAcceptance.Tests.ps1"]
+  }
+}

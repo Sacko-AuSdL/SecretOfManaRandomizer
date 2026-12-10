@@ -1,0 +1,62 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.util;
+namespace SoMRandomizer.processing.common {
+// Native Mode7 on the destination map. No arena copies, context flags or
+// object-prefix allocation. Ordinary foreground caches are Mode7 scratch;
+// only reviewed layer1 destinations may opt in.
+public static class NativeBlackSlimePlacements {
+ public sealed class Room {
+  public readonly int Map,X,Y,Flag,Completed,Entry,Door;
+  public Room(int map,int x,int y,int flag,int completed,int entry,int door){Map=map;X=x;Y=y;Flag=flag;Completed=completed;Entry=entry;Door=door;}
+ }
+ public static readonly Dictionary<int,Room> Rooms=new Dictionary<int,Room>{{310,new Room(310,13,13,0x17,6,0x1E7,0x13A)}};
+ static readonly HashSet<int> Enabled=new HashSet<int>{310*256+0x6A};
+ const string Plan="NativeBlackSlimeMaps",SpeciesKey="NativeBlackSlimeSpecies",PilotKey="NativeBlackSlimePilot";
+ public const int DirectCapacityPerSpecies=2;
+ public static bool Supports(int map,byte boss){return Enabled.Contains(map*256+boss);}
+ public static byte[] Candidates(int map){return new byte[]{0x6A,0x7C}.Where(b=>Supports(map,b)).ToArray();}
+ public static bool Pilot(RandoContext c,int map,byte boss){return c!=null&&Rooms.ContainsKey(map)&&(boss==0x6A||boss==0x7C)&&c.workingData.hasSetting(PilotKey+map)&&c.workingData.getInt(PilotKey+map)==boss;}
+ public static bool Has(RandoContext c,int map){return c!=null&&c.workingData.hasSetting(SpeciesKey+map);}
+ public static byte Species(RandoContext c,int map){return (byte)c.workingData.getInt(SpeciesKey+map);}
+ public static int[] Maps(RandoContext c){return c.workingData.hasSetting(Plan)?c.workingData.get(Plan).Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).Select(Int32.Parse).ToArray():new int[0];}
+ internal static void Prepare(RandoContext c,IDictionary<VanillaBossMaps.VanillaBossMap,byte> assignments){
+  var selected=assignments.Where(p=>Supports(p.Key.originalMapNum,p.Value)||Pilot(c,p.Key.originalMapNum,p.Value)).OrderBy(p=>p.Key.originalMapNum).ToArray();
+  foreach(byte boss in new byte[]{0x6A,0x7C})if(selected.Count(p=>p.Value==boss)>DirectCapacityPerSpecies)throw new InvalidOperationException("Native black slime direct-owner capacity exceeded.");
+  c.workingData.set(Plan,String.Join(",",selected.Select(p=>p.Key.originalMapNum)));
+  foreach(var p in selected)c.workingData.setInt(SpeciesKey+p.Key.originalMapNum,p.Value);
+ }
+ internal static void AllocateStage(byte[] r,RandoContext c){LimeSlimeBossArenaRedirect.createNeutralRewardStagingMap(r,c);}
+ internal static void Apply(byte[] original,byte[] r,RandoContext c){foreach(int map in Maps(c)){
+  var q=Rooms[map];var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);
+  if(c.generatedMaps.ContainsKey(map)||c.replacementDoors.ContainsKey(q.Door))throw new InvalidOperationException("Native black slime arena/entry already owned.");
+  if(slot.collideLayer2||VanillaDoorUtil.getDoor(r,q.Door).getLayer2Collision())throw new InvalidOperationException("Native black slime requires reviewed layer1 traversal.");
+  int index=slot.originalObjNum;var objects=VanillaMapUtil.getObjects(r,map);var target=objects[index];
+  int active=objects.Count(a=>a.getEventVisFlag()==0?a.getEventVisMinimum()==0:a.getEventVisFlag()!=target.getEventVisFlag()||a.getEventVisMinimum()<=target.getEventVisMaximum()&&a.getEventVisMaximum()>=target.getEventVisMinimum());
+  if(active+6>9||target.getLayer2Collision())throw new InvalidOperationException("Native black slime actor or collision ownership exceeds reviewed capacity.");
+  var source=VanillaMapUtil.getObjects(original,Species(c,map)==0x6A?489:488)[0];source.setXpos((byte)q.X);source.setYpos((byte)q.Y);source.setEvent(target.getEvent());source.setEventVisFlag(target.getEventVisFlag());source.setEventVisMinimum(target.getEventVisMinimum());source.setEventVisMaximum(target.getEventVisMaximum());source.setLayer2Collision(false);VanillaMapUtil.putObject(r,source,map,index);
+  int h=VanillaMapUtil.getObjectOffset(r,map);r[h+3]=(byte)((r[h+3]&7)|0xF8);r[h+1]=0x2F;r[h+5]=0x0E;
+  c.workingData.setInt("NativeBlackSlimeMaximumActors"+map,active+6);
+ }}
+ internal static void InstallFinish(byte[] r,RandoContext c){
+  var maps=Maps(c);if(maps.Length==0)return;
+  // Chain the existing native finish/neutral-stage/scenery owner. This also
+  // covers raw native doors, Continue and status-screen object reloads.
+  if(r[0xBC45]!=0x22||r[0xBC49]!=0xEA)throw new InvalidOperationException("Unknown native black slime finish owner.");
+  int prior=r[0xBC46]|r[0xBC47]<<8|r[0xBC48]<<16;var b=new List<byte>{0x22,(byte)prior,(byte)(prior>>8),(byte)(prior>>16),8,0xC2,0x30,0x48,0xDA,0x5A};
+  foreach(int map in maps){var q=Rooms[map];b.AddRange(new byte[]{0xAF,0xDC,0,0x7E,0xC9,(byte)map,(byte)(map>>8),0xD0,22,0xAF,(byte)q.Flag,0xCF,0x7E,0x29,15,0,0xC9,(byte)q.Completed,0,0xB0,10,0xE2,0x20,0xA9,15,0x8F,0x0B,0xCF,0x7E,0xC2,0x30});}
+  b.AddRange(new byte[]{0x7A,0xFA,0x68,0x28,0x6B});CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Count);int at=c.workingOffset;b.CopyTo(r,at);c.workingOffset+=b.Count;c.workingData.setInt("NativeBlackSlimeFinish",at+0xC00000);r[0xBC46]=(byte)at;r[0xBC47]=(byte)(at>>8);r[0xBC48]=(byte)(0xC0+(at>>16));
+ }
+ static EventScript Script(RandoContext c,int id){if(!c.replacementEvents.ContainsKey(id))c.replacementEvents[id]=VanillaEventUtil.getVanillaEvent(c.originalRom,id);var result=new EventScript();result.AddRange(c.replacementEvents[id]);return result;}
+ internal static void PatchEvents(RandoContext c){foreach(int map in Maps(c)){
+  var q=Rooms[map];var entry=Script(c,q.Entry);int at=-1;for(int n=0;n+1<entry.Count;n++)if(entry[n]==0x18+(q.Door>>8)&&entry[n+1]==(byte)q.Door){if(at>=0)throw new InvalidOperationException("Ambiguous black slime entrance.");at=n;}
+  if(at<0)throw new InvalidOperationException("Native black slime entry door missing.");entry.InsertRange(at+2,new byte[]{0x30,0x0B,15});c.replacementEvents[q.Entry]=entry;
+  var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int id=VanillaMapUtil.getObjects(c.originalRom,map)[slot.originalObjNum].getEvent();var death=Script(c,id);int boundary=-1;
+  for(int n=0;n+1<death.Count;n++)if(death[n]==0x25&&death[n+1]<=7){boundary=n;break;}
+  if(boundary<0)throw new InvalidOperationException("Native black slime has no reviewed fixed-orb presentation boundary.");
+  death.InsertRange(boundary,LimeSlimeBossArenaRedirect.getNeutralRewardStagingTransition());var guard=new EventScript();guard.Logic((byte)q.Flag,(byte)q.Completed,15,EventScript.GetJumpCmd(0));death.InsertRange(0,guard);c.replacementEvents[id]=death;
+ }}
+}
+}

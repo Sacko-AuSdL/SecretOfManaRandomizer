@@ -1038,6 +1038,7 @@ namespace SoMRandomizer.processing.openworld.events
             DreadSlimeBossArenaRedirect.patchEvents(context);
             ReusableSlimeArena.Bind(outRom, context);
             TripleTonpoleBossArenaRedirect.patchEvents(context);
+            NativeBlackSlimePlacements.PatchEvents(context);
             DoppelgangerBossArenaRedirect.patchEvents(context);
 
             return true;
