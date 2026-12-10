@@ -1,0 +1,6 @@
+{
+ "date":"2026-12-10",
+ "reproduction":{"seed":"Black-Slime-Normal-Random","mode":"Open World Random","logic":"restrictive","goal":"vshort","flammieDrumInLogic":true,"map":100,"boss":"Snow Dragon","before":"Six exact scenery banks exceed five owned banks"},
+ "scope":"Retry only rooftop scenery whose ordinary exact packing overflows. Reuse accepted four-bank nearest-native-colour scenery compilation; retain native map pieces, collision identities and transparent silhouettes. Boss/player palettes are excluded. Existing fitting scenes keep their original path.",
+ "verification":["Original failing seed generates successfully","Pixel reconstruction and equivalence to accepted bounded scenery compiler","No mutation of source graphics/palettes/objects","Unrelated Kettle, fortress, Buffy and crystal scene regression checks"]
+}

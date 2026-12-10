@@ -122,7 +122,14 @@ public sealed class NativeSlimeArenaScene
                 }
             }
         }
-        s.Pack(r);return s;
+        try{s.Pack(r);return s;}
+        catch(SceneryPaletteOverflow){
+            // Some rooftop foreground/background unions require six exact
+            // palettes. Reuse the accepted bounded scenery simplifier only
+            // for that overflow; boss/OBJ colours and collision are untouched.
+            Check(map==100&&paletteLimit==0,"Unexpected scenery fallback owner");
+            return Create(r,map,flag34,nativeInitialTiles,paletteBase,4);
+        }
     }
     static ushort FireDecorativeColor(ushort[] colors,int bank,ushort source,Dictionary<int,ushort> cache)
     {
@@ -220,6 +227,7 @@ public sealed class NativeSlimeArenaScene
             scene.ReducedTileCells++;
         }
     }
+    sealed class SceneryPaletteOverflow:Exception{}
     void Pack(byte[] original,params NativeSlimeArenaScene[] other)
     {
         var scenes=new[]{this}.Concat(other).ToArray();
@@ -242,9 +250,10 @@ public sealed class NativeSlimeArenaScene
                 var fit=banks.Select((b,i)=>new{Count=b.Union(item.Value).Count(),I=i}).Where(p=>p.Count<=16).OrderBy(p=>p.Count).ThenBy(p=>p.I).FirstOrDefault();
                 if(fit==null)banks.Add(new HashSet<ushort>(item.Value));else banks[fit.I].UnionWith(item.Value);
             }
+            if(Map==100&&paletteLimitOverride==0&&banks.Count>5)throw new SceneryPaletteOverflow();
             colors=banks.Select(b=>new ushort[]{transparent}.Concat(b.Where(c=>c!=transparent).OrderBy(c=>c)).ToArray()).ToArray();
         }
-        Check(banks.Count<=(Map==226||Map==495?6:((NativeAdditionalBg2Placements.IsScene(Map)||Map==434||Map==495||Map==72||Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4)),"Exact composition exceeds owned BG palette banks; no quantization allowed. Count="+banks.Count);PaletteCount=banks.Count;
+        Check(banks.Count<=(Map==226||Map==495?6:((NativeAdditionalBg2Placements.IsScene(Map)||Map==434||Map==495||Map==72||Map==260||Map==79||Map==46||Map==277||Map==317||Map==347||Map==100||Map==237||Map==244)?5:4)),"Exact composition exceeds owned BG palette banks; no quantization allowed. Map="+Map+" Count="+banks.Count);PaletteCount=banks.Count;
         Palettes=new byte[banks.Count*32];
         for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
         var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();
