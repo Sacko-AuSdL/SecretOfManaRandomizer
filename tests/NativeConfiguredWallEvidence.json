@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-10",
+  "acceptance": "Automated acceptance using accepted wall renderer, native multipart lifecycle, native hitbox/priority correction, bounded positioning and destination-owned events. No new manual pass is claimed.",
+  "admitted": [
+    {
+      "map": 260,
+      "destination": "Mantis Ant",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 260,
+      "destination": "Mantis Ant",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 347,
+      "destination": "Minotaur",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 347,
+      "destination": "Minotaur",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 310,
+      "destination": "Spikey Tiger",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 310,
+      "destination": "Spikey Tiger",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 143,
+      "destination": "Jabberwocky",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 143,
+      "destination": "Jabberwocky",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 60,
+      "destination": "Spring Beak",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 60,
+      "destination": "Spring Beak",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 364,
+      "destination": "Frost Gigas",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 340,
+      "destination": "Mech Rider 1",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 340,
+      "destination": "Mech Rider 1",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 408,
+      "destination": "Vampire",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 408,
+      "destination": "Vampire",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 377,
+      "destination": "Metal Mantis",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 100,
+      "destination": "Mech Rider 2",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 100,
+      "destination": "Mech Rider 2",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 317,
+      "destination": "Kilroy",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 317,
+      "destination": "Kilroy",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 119,
+      "destination": "Gorgon Bull",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 119,
+      "destination": "Gorgon Bull",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 79,
+      "destination": "Boreal Face",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 79,
+      "destination": "Boreal Face",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 325,
+      "destination": "Great Viper",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 325,
+      "destination": "Great Viper",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 111,
+      "destination": "Blue Spike",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 111,
+      "destination": "Blue Spike",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 434,
+      "destination": "Hydra",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 434,
+      "destination": "Hydra",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 418,
+      "destination": "Hexas",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 418,
+      "destination": "Hexas",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 46,
+      "destination": "Kettle Kin",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 46,
+      "destination": "Kettle Kin",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 277,
+      "destination": "Tonpole",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 277,
+      "destination": "Tonpole",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 237,
+      "destination": "Mech Rider 3",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 237,
+      "destination": "Mech Rider 3",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 495,
+      "destination": "Fire Gigas",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 495,
+      "destination": "Fire Gigas",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 213,
+      "destination": "Axe Beak",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 213,
+      "destination": "Axe Beak",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 244,
+      "destination": "Buffy",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 244,
+      "destination": "Buffy",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 204,
+      "destination": "Dragon Worm",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 204,
+      "destination": "Dragon Worm",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 488,
+      "destination": "Dread Slime",
+      "boss": "Doom's Wall",
+      "species": 97
+    },
+    {
+      "map": 72,
+      "destination": "Doppelgangers",
+      "boss": "Wall Face",
+      "species": 88
+    },
+    {
+      "map": 72,
+      "destination": "Doppelgangers",
+      "boss": "Doom's Wall",
+      "species": 97
+    }
+  ],
+  "production": {
+    "allowed": 1380,
+    "blocked": 64,
+    "directSubstitutions": 1324,
+    "nativeIdentities": 38,
+    "existingRedirects": 18,
+    "wallPairsAllowed": 68,
+    "wallPairsBlocked": 8
+  },
+  "implementation": [
+    "Per-destination anchors and Doom descent boundaries; exact native parent-relative eye coordinates and both native wall initializers retained",
+    "Four retained scenery banks leave native wall BG6/7 and player/HUD ownership intact; decorative colour simplification and collision/silhouette-equivalent variants only",
+    "Native allocator has nine enemy slots; reserve six wall helpers: two eye controllers, two BG2 render owners and two eye sprite owners. Preserve all native destination records; conservative visibility-overlap guard",
+    "Reuse accepted Fix5b body/weapon priority and eye-target leaves; aligned enemy-parent validation includes retained native objects before the boss",
+    "Native Wall Face threshold remains singleton-owned; no selector/singleton/prefix-capacity relaxation",
+    "Native Jehk reverse shell is explicitly direct in both per-seed construction and context-free registry descriptions; no new donor execution"
+  ],
+  "verification": [
+    "49 public Random/Plando cases: original event/reward/door contracts, native object ownership, deterministic generation and no diagnostic startup/events",
+    "All native collision records on both planes remain equal to ordinary native destination controls, including Jabberwocky8 states, Kilroy4 and all existing conditional door states",
+    "26 actual native-loader DMA/palette/pixel replays match the planned four-bank scenery; original crystal black-surround recipe retained",
+    "14 representative Mesen runs cover both wall species, narrow/forest/native crystal and conditional rooms: natural outgoing/incoming damage, real fullscreen weapon-level status input, post-menu movement stability, positive remaining-HP assistance followed by native final hits, actual parent terminal/death, location clear/reward/return and guarded cleared reentry",
+    "27 native wall encounter owners coexist in one ROM;23 coexist with repeated accepted crystal slimes and retained native Jehk plus two foreign shadow owners; deterministic outputs remain below4MiB",
+    "Duplicate Wall Face owners rejected; repeated shadows still require their accepted native Jehk configuration; nine-slot and two-prefix guards remain intact",
+    "Existing spell-palette Off/perCharacter/Party generation, randomized/duplicate roles, Mixed Orbs and restrictive progression validation pass"
+  ],
+  "limitations": {
+    "manualApproachChecks": [
+      "Wall Face and Doom's Wall / Tropicallo",
+      "Wall Face and Doom's Wall / Thunder Gigas"
+    ],
+    "runtimeSlotBlocker": "Snap Dragon: boss + three independently visible native NPCs + six wall helpers can require10 of9 slots; no NPC removal or resource-limit relaxation. Both wall pairs remain gated.",
+    "missingAdapter": "Ice Palace Triple Tonpole: separate single-boss/startup/compositor adapter is not yet wired for wall controllers. Both pairs remain gated.",
+    "slimes": "56 pairs remain gated. Existing aligned replay meets35 recorded requests, but final atomic/HP-mode pressure coverage still misses12 of48 branches under12272-clock deadlines; peak resident cache448. Existing renderer preserved; no new redirects or speculative VRAM claim."
+  },
+  "logs": {
+    "wall-verified-build.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-verified-build.log",
+      "sha256": "D46D9669474909EF7348F29A8E198DFEA1461E333C0DDB8CA13623E31535EB93"
+    },
+    "wall-verified-tests.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-verified-tests.log",
+      "sha256": "7B1CF2088645A80E5FDD8842D2D45D1DE1D1E1C957A28455F0A05FF926F8FB3C"
+    },
+    "wall-production-pixels.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-production-pixels.log",
+      "sha256": "B670D5714CC42E562BB071E42DD5ED003B2F53C370FA7744DB727695EDBB8325"
+    },
+    "wall-coexistence-final.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-coexistence-final.log",
+      "sha256": "FDE2FD92BFF3C276BC5E78E9AB0EE6C1C464F0F0848C260DE69A154D2F2229A2"
+    },
+    "final-normal-generation.log": {
+      "path": ".codex-build/native-95-push-20261209/final-normal-generation.log",
+      "sha256": "3F8D8490B9CBB9DC1E3D256228CCC2A5830709ABA66D3FA956ABA72D6CB7074F"
+    },
+    "sandship-dma-bankwrap.log": {
+      "path": ".codex-build/native-95-push-20261209/sandship-dma-bankwrap.log",
+      "sha256": "8D6E22CD6C8656CCD7871210A2AF8365E7C6BCB840B404B07EFD815D794D2D47"
+    },
+    "sandship-bg2-regression.log": {
+      "path": ".codex-build/native-95-push-20261209/sandship-bg2-regression.log",
+      "sha256": "D949A6BEC5B07C6DD86490A8650E26BD12429E696B96339C8B62ADAB46A8B031"
+    },
+    "wall-geometry-all.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-geometry-all.log",
+      "sha256": "4B760E5071FE3304ACBEAF3EFE6264C9F1617DD38C2C0DB840ABBA6A89612B2E"
+    },
+    "wall-config5-runtime/Wall-260-88-pcall.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-config5-runtime/Wall-260-88-pcall.log",
+      "sha256": "583784A2983BD689958BB46688249902E0DA3E6BCA05C95569ABF79EA149148A"
+    },
+    "wall-native-runs/Wall-260-97.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-260-97.log",
+      "sha256": "AF40E5FF6829CFEB0B858AE2640329AE16035CFE79B5550309DA3CE4FD893C3A"
+    },
+    "wall-native-runs/Wall-46-88.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-46-88.log",
+      "sha256": "8C19B8168E98BEC072F225AA7BB22104FE523271528709C34206804FBF70E57D"
+    },
+    "wall-native-runs/Wall-347-88.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-347-88.log",
+      "sha256": "CC16104E888951104C33287B98A717D66E4EA042B79775576618EA368B27337B"
+    },
+    "wall-native-runs/Wall-317-97.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-317-97.log",
+      "sha256": "CBF3835B11DAA607416EEB2479D340DDD7C5F1144922012111C22BE0D34F03EA"
+    },
+    "wall-native-runs/Wall-143-97.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-143-97.log",
+      "sha256": "67FC0E21D74E43A3981E25E459C7CBAFEDF680AEB30B2535FD322B91983FEF92"
+    },
+    "wall-native-runs/Wall-72-88-Route3.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-72-88-Route3.log",
+      "sha256": "3CBDC65A1B5F034E13C3DB3D07035E01C0F7683EA8E195A023D10EBEDC6D64E0"
+    },
+    "wall-native-runs/Wall-434-97-Fix7.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-434-97-Fix7.log",
+      "sha256": "EC117CCFCFE4A8283E8C8B53C373EA972DA04DB5F149E576863F400809607EF1"
+    },
+    "wall-native-runs/Wall-100-88-Route4.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-100-88-Route4.log",
+      "sha256": "C8701F9006F39DEB5A6AB289E41FA3BC548E597C5611F51D4D2330F53ECB1C42"
+    },
+    "wall-native-runs/Wall-340-97-Route4.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-340-97-Route4.log",
+      "sha256": "49B0B518BA15575A8CC5028826753E8C9790B9E05DAEB897EFBFBCE4FAA6B145"
+    },
+    "wall-native-runs/Wall-277-97-Final-wall-config5-runtime.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-277-97-Final-wall-config5-runtime.log",
+      "sha256": "5E5C29D6588B9311CF24351288D6E095D96B97C04D54ABE4A95107F6AF4029D2"
+    },
+    "wall-native-runs/Wall-488-97-Final-wall-config5-runtime.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-488-97-Final-wall-config5-runtime.log",
+      "sha256": "CDF16342299DA484C42B78366147B8A5879DAF9AB164D4D3122A9005BD94414F"
+    },
+    "wall-native-runs/Wall-143-88-Final-wall-config5-runtime-tight.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-143-88-Final-wall-config5-runtime-tight.log",
+      "sha256": "79518836C3794CB141A5101F90511B095A637D6B36E1E25A67654BF0366D4087"
+    },
+    "wall-native-runs/Wall-434-88-Final-wall-config7-runtime-tight.log": {
+      "path": ".codex-build/native-95-push-20261209/wall-native-runs/Wall-434-88-Final-wall-config7-runtime-tight.log",
+      "sha256": "382924532686140CB64C6CA5886E546C7AB3F875D9F3AF44AB564EB46402CF50"
+    }
+  }
+}

@@ -13,7 +13,7 @@ namespace SoMRandomizer.processing.common
         {
             // Metal and Dread retain their accepted native-priority recipes.
             // Fix5b's complete-body override was reviewed only for these scenes.
-            var walls=scenes.Where(p=>(p.Key==489||p.Key==364)&&NativeSlimeArenaRendering.IsWall(context,p.Key))
+            var walls=scenes.Where(p=>(p.Key==489||p.Key==364||NativeWallArenaPlacements.Has(context,p.Key))&&NativeSlimeArenaRendering.IsWall(context,p.Key))
                 .ToDictionary(p=>p.Key,p=>p.Value.Definitions);
             if(walls.Count==0)return;
             WallForegroundPriority.Install(rom,context,walls,true,true);

@@ -16,8 +16,8 @@ public sealed class NativeSlimeArenaScene
     public byte[] Bg,Fg,Ids,Definitions,Collisions,ForegroundCollisions,Graphics,Palettes;
     // Kettle Kin animates native colour slots 6/14 in BG1. Preserve its
     // original banks and every native colour index instead of relocating it.
-    int paletteBaseOverride;
-    public int PaletteBase {get{return paletteBaseOverride==1||Map==46||Map==495?1:2;}}
+    int paletteBaseOverride,paletteLimitOverride;
+    public int PaletteBase {get{return paletteLimitOverride>0?2:paletteBaseOverride==1||Map==46||Map==495?1:2;}}
     public ushort[] Pixels;
     public ushort Backdrop;
     ushort[] ColorSources;
@@ -42,7 +42,7 @@ public sealed class NativeSlimeArenaScene
     static int Pixel(byte[] raw,ushort tile,int x,int y){return Index(raw,tile&1023,(tile&0x4000)!=0?7-x:x,(tile&0x8000)!=0?7-y:y);}
     static string Key(IEnumerable<ushort> a){return String.Join(",",a.OrderBy(v=>v).Select(v=>v.ToString("X4")).ToArray());}
     static byte[] Encode(byte[] indices){var b=new byte[32];for(int y=0;y<8;y++)for(int x=0;x<8;x++)for(int bit=0;bit<4;bit++)b[y*2+bit/2*16+bit%2]|=(byte)(((indices[y*8+x]>>bit)&1)<<(7-x));return b;}
-    public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3,bool nativeInitialTiles=false,int paletteBase=0)
+    public static NativeSlimeArenaScene Create(byte[] r,int map,int flag34=3,bool nativeInitialTiles=false,int paletteBase=0,int paletteLimit=0)
     {
         // Preserve the existing Undine floor edits made by the native slot
         // process. Apply that recipe to a private source copy, never to another
@@ -53,8 +53,9 @@ public sealed class NativeSlimeArenaScene
         if(map==325||map==408){r=(byte[])r.Clone();NativeAdditionalBg2Placements.PrepareLayers(r,map,0x57);}
         Check(NativeAdditionalBg2Placements.IsScene(map)||map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==488||map==489||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244,"Unknown native scene.");
         Check(paletteBase==0||paletteBase==1,"Unreviewed background palette base");
-        var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase};
-        if(map==325||map==408||map==143||map==430)s.Coverage=new bool[s.Width*16*s.Height*16];
+        Check(paletteLimit==0||paletteLimit==4,"Unreviewed native wall palette budget");
+        var s=new NativeSlimeArenaScene{Map=map,Width=WidthFor(r,map),Height=HeightFor(r,map),paletteBaseOverride=paletteBase,paletteLimitOverride=paletteLimit};
+        if(paletteLimit>0||map==325||map==408||map==143||map==430)s.Coverage=new bool[s.Width*16*s.Height*16];
         s.Bg=Layer(r,map,false,flag34);s.Fg=Layer(r,map,true,flag34);s.Pixels=new ushort[s.Width*16*s.Height*16];if(map==237||map==244||map==46)s.ColorSources=new ushort[s.Pixels.Length];
         if(NativeAdditionalBg2Placements.IsScene(map)||map==434||map==226||map==495||map==72||map==260||map==79||map==377||map==46||map==277||map==317||map==347||map==364||map==100||map==237||map==244){
             int header=VanillaMapUtil.getObjectOffset(r,map),tileset=r[header+2]&63;
@@ -93,11 +94,11 @@ public sealed class NativeSlimeArenaScene
                 if(s.Coverage!=null)s.Coverage[y*s.Width*16+x]=foreground||ac!=0;
                 if(s.ColorSources!=null)s.ColorSources[y*s.Width*16+x]=(ushort)(foreground?((b>>10)&7)*16+bc:ac!=0?((a>>10)&7)*16+ac:0);
             }
-            if(NativeAdditionalBg2Placements.IsScene(map)){
+            if(NativeAdditionalBg2Placements.IsScene(map)||paletteLimit>0){
                 // Reuse Fire's nearest native scenery-colour mapping, and the
                 // fixed-bank packer used by Kettle/fortress palette ownership.
                 // No boss, OBJ or gameplay resources enter this compilation.
-                s.retainedBanks=Enumerable.Range(1,7).OrderByDescending(bank=>tiles.Tiles.Sum(tile=>tile.Tiles.Count(q=>((q.ToBinary()>>10)&7)==bank))).ThenBy(bank=>bank).Take(5).ToArray();
+                s.retainedBanks=Enumerable.Range(1,7).OrderByDescending(bank=>tiles.Tiles.Sum(tile=>tile.Tiles.Count(q=>((q.ToBinary()>>10)&7)==bank))).ThenBy(bank=>bank).Take(paletteLimit>0?paletteLimit:5).ToArray();
                 s.ColorSources=new ushort[s.Pixels.Length];
                 for(int ty=0;ty<s.Height*16;ty+=8)for(int tx=0;tx<s.Width*16;tx+=8){
                     long best=long.MaxValue;int chosen=0;
@@ -154,6 +155,10 @@ public sealed class NativeSlimeArenaScene
                     if(group==0){for(int y=0;y<8;y++){output[dest++]=(byte)((token&0x4000)!=0?255:0);output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
                     else{for(int y=0;y<8;y++){output[dest++]=rom[source+16+y];output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
                 }
+                // Native 4bpp/8bpp descriptors use one hardware DMA. Its
+                // source offset wraps within the selected 64KiB bank (the
+                // Sandship descriptor crosses $DF:FFFF); it never reads the
+                // randomizer's expanded-ROM data in the following bank.
                 source=group>=6?(source&0xFF0000)|((source+bytes)&0xFFFF):source+bytes;
             }
         }
@@ -182,7 +187,7 @@ public sealed class NativeSlimeArenaScene
     }
     void ReduceDecorativeTiles(byte[] original,NativeSlimeArenaScene scene,ushort[] words)
     {
-        if(Map!=325&&Map!=408&&Map!=143&&Map!=430)return;
+        if(paletteLimitOverride==0&&Map!=325&&Map!=408&&Map!=143&&Map!=430)return;
         int header=VanillaMapUtil.getObjectOffset(original,Map),first=(original[header+2]&63)*384+((original[header+2]&64)!=0?192:0);
         var variants=new Dictionary<string,DecorativeTile>();var cells=new DecorativeTile[Width*Height];
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
@@ -255,7 +260,8 @@ public sealed class NativeSlimeArenaScene
                     bool fits=true;var trial=new byte[64];
                     for(int yy=0;yy<8&&fits;yy++)for(int xx=0;xx<8;xx++){
                         int pixelAt=(y*8+yy)*width+x*8+xx,source=scene.ColorSources[pixelAt],index;
-                        if((Map==46&&source!=0)||(source&15)>=12){index=source&15;if(source/16!=nativeBanks[candidate]){fits=false;break;}}
+                        if(scene.Coverage!=null&&!scene.Coverage[pixelAt])index=0;
+                        else if((Map==46&&source!=0)||(source&15)>=12){index=source&15;if(source/16!=nativeBanks[candidate]){fits=false;break;}}
                         else{int colourFirst=scene.Coverage!=null&&scene.Coverage[pixelAt]?1:0;index=Array.IndexOf(colors[candidate],scene.Pixels[pixelAt],colourFirst,12-colourFirst);if(index<0){fits=false;break;}}
                         trial[yy*8+xx]=(byte)index;
                     }
@@ -264,7 +270,7 @@ public sealed class NativeSlimeArenaScene
                 Check(bank>=0,"Tile combines incompatible native colour-cycle groups.");
             }
             ushort flip=0;byte[] data=Encode(indices);
-            if(Map==143||Map==325||Map==408||Map==430){for(int variant=1;variant<4;variant++){var mirrored=new byte[64];for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)mirrored[yy*8+xx]=indices[((variant&2)!=0?7-yy:yy)*8+((variant&1)!=0?7-xx:xx)];var candidate=Encode(mirrored);int order=0;for(int n=0;n<32&&order==0;n++)order=candidate[n].CompareTo(data[n]);if(order<0){data=candidate;flip=(ushort)(((variant&1)!=0?0x4000:0)|((variant&2)!=0?0x8000:0));}}}
+            if(paletteLimitOverride>0||Map==143||Map==325||Map==408||Map==430){for(int variant=1;variant<4;variant++){var mirrored=new byte[64];for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)mirrored[yy*8+xx]=indices[((variant&2)!=0?7-yy:yy)*8+((variant&1)!=0?7-xx:xx)];var candidate=Encode(mirrored);int order=0;for(int n=0;n<32&&order==0;n++)order=candidate[n].CompareTo(data[n]);if(order<0){data=candidate;flip=(ushort)(((variant&1)!=0?0x4000:0)|((variant&2)!=0?0x8000:0));}}}
             string key=Convert.ToBase64String(data);int id;
             if(!lookup.TryGetValue(key,out id)){id=glyphs.Count/32;lookup.Add(key,id);glyphs.AddRange(data);}
             words[y*Width*2+x]=(ushort)(id|flip|((bank+PaletteBase)<<10)); // low BG1 priority leaves native high BG2 wall visible
@@ -273,7 +279,7 @@ public sealed class NativeSlimeArenaScene
         scene.Definitions=new byte[1536];scene.Collisions=new byte[768];scene.Ids=new byte[128*Height];var tiles=new Dictionary<string,int>();
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
             ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
-            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string collisionKey=(Map==325||Map==408||Map==143||Map==430)?String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n])):collision.ToString();string key=collisionKey+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
+            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string collisionKey=(paletteLimitOverride>0||Map==325||Map==408||Map==143||Map==430)?String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n])):collision.ToString();string key=collisionKey+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
             if(!tiles.TryGetValue(key,out id)){
                 id=tiles.Count;Check(id<192,"Composition exceeds native 192 BG tile IDs.");tiles.Add(key,id);
                 for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);

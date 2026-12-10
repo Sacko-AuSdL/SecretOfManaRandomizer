@@ -48,7 +48,7 @@ namespace SoMRandomizer.processing.common
             foreach(var scene in scenes){int map=scene.Key;byte[] bg1Definitions=scene.Value;
             if (coherentWeapons && !completeBody)
                 throw new InvalidOperationException("Coherent weapon rendering requires complete body priority.");
-            if (map != 489 && map != 364)
+            if (map != 489 && map != 364 && !NativeWallArenaPlacements.Has(context,map))
                 throw new InvalidOperationException("Wall foreground scene has not been reviewed.");
             if (bg1Definitions == null || bg1Definitions.Length != 1536 ||
                 Enumerable.Range(0, bg1Definitions.Length / 2).Any(i => (bg1Definitions[i * 2 + 1] & 0x20) != 0))
@@ -146,7 +146,7 @@ namespace SoMRandomizer.processing.common
         public static int InstallEyeTargets(byte[] rom,RandoContext context,IEnumerable<int> maps)
         {
             int[] reviewed=maps.ToArray();
-            if (reviewed.Length==0 || reviewed.Any(map=>map != 489 && map != 364)) throw new InvalidOperationException("Unreviewed wall target scene.");
+            if (reviewed.Length==0 || reviewed.Any(map=>map != 489 && map != 364 && !NativeWallArenaPlacements.Has(context,map))) throw new InvalidOperationException("Unreviewed wall target scene.");
             const int hook = 0x21E12;
             if (!rom.Skip(hook).Take(5).SequenceEqual(new byte[] { 0xB7, 0x79, 0x9D, 0xC8, 0 }))
                 throw new InvalidOperationException("Native target rectangle decoder is already owned.");
@@ -156,8 +156,18 @@ namespace SoMRandomizer.processing.common
             c.E(0xC9, 9, 0x80); c.If(0xD0, "done"); c.Mark("eye");
             c.E(0xBD, 0xCA, 0, 0xC9, 8, 8); c.If(0xD0, "done");
             c.E(0xA3, 1, 0xC9, 16, 0); c.If(0xD0, "done");
-            c.E(0xBC, 0xB0, 0, 0xC0, 0, 0xE6); c.If(0xF0, "parent");
-            c.E(0xC0, 0, 0xE8); c.If(0xF0, "parent"); c.E(0xC0, 0, 0xEA); c.If(0xD0, "done"); c.Mark("parent");
+            c.E(0xBC, 0xB0, 0);
+            if(reviewed.Any(map=>NativeWallArenaPlacements.Has(context,map))){
+                // Native destinations may retain objects before the boss. The
+                // helper must point to an aligned enemy slot, then pass the
+                // existing wall-driver/species checks below; never a player.
+                c.E(0x98,0x38,0xE9,0,0xE6,0xC9,0,0x12);c.If(0xB0,"done");
+                c.E(0x29,0xFF,1);c.If(0xD0,"done");
+            }else{
+                c.E(0xC0, 0, 0xE6); c.If(0xF0, "parent");
+                c.E(0xC0, 0, 0xE8); c.If(0xF0, "parent"); c.E(0xC0, 0, 0xEA); c.If(0xD0, "done");
+            }
+            c.Mark("parent");
             c.E(0xB9, 0x8E, 0, 0xC9, 0xF4, 0x7A); c.If(0xD0, "done");
             c.E(0xB9, 0x80, 1, 0x29, 0xFF, 0, 0xC9, 0x58, 0); c.If(0xF0, "shift");
             c.E(0xC9, 0x61, 0); c.If(0xD0, "done"); c.Mark("shift");
