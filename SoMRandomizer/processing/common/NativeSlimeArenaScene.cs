@@ -154,7 +154,7 @@ public sealed class NativeSlimeArenaScene
                     if(group==0){for(int y=0;y<8;y++){output[dest++]=(byte)((token&0x4000)!=0?255:0);output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
                     else{for(int y=0;y<8;y++){output[dest++]=rom[source+16+y];output[dest++]=(byte)((token&0x2000)!=0?255:0);}}
                 }
-                source+=bytes;
+                source=group>=6?(source&0xFF0000)|((source+bytes)&0xFFFF):source+bytes;
             }
         }
         if(map==237||map==244||nativeInitialTiles){
