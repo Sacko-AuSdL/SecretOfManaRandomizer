@@ -5,7 +5,7 @@ namespace SoMRandomizer.processing.common {
 public static class NativeWallArenaPlacements {
  public sealed class Layout {public readonly int X,Y,Limit;public Layout(int x,int y,int limit){X=x;Y=y;Limit=limit;}public int FaceEnd {get{return Math.Max(0x170,Limit+0x90);}}}
  public static readonly Dictionary<int,Layout> Layouts=new Dictionary<int,Layout>{
- {260,new Layout(15,9,224)},{79,new Layout(20,15,320)},{347,new Layout(16,10,224)},{46,new Layout(11,7,192)},
+ {361,new Layout(11,10,224)},{260,new Layout(15,9,224)},{79,new Layout(20,15,320)},{347,new Layout(16,10,224)},{46,new Layout(11,7,192)},
  {310,new Layout(13,7,192)},{111,new Layout(14,8,224)},{60,new Layout(15,8,224)},{213,new Layout(19,16,352)},
  {418,new Layout(15,14,320)},{119,new Layout(14,8,224)},{377,new Layout(15,13,224)},{317,new Layout(18,18,352)},
  {237,new Layout(16,14,320)},{100,new Layout(12,17,352)},{340,new Layout(18,10,256)},{488,new Layout(12,8,224)},
@@ -14,7 +14,7 @@ public static class NativeWallArenaPlacements {
  {244,new Layout(16,11,288)},{143,new Layout(17,34,640)},
  {430,new Layout(23,22,448)},{325,new Layout(18,11,288)},{408,new Layout(14,14,320)},};
  static readonly HashSet<int> Enabled=new HashSet<int>(Layouts.Keys.SelectMany(map=>new byte[]{0x58,0x61}.Where(boss=>Reviewed(map,boss)).Select(boss=>map*256+boss)));
- public static bool Reviewed(int map,byte boss){return Layouts.ContainsKey(map)&&(boss==0x58||boss==0x61)&&!(map==377&&boss==0x61)&&!((map==488||map==364)&&boss==0x58);}
+ public static bool Reviewed(int map,byte boss){return Layouts.ContainsKey(map)&&(boss==0x58||boss==0x61)&&!(map==361&&boss==0x58)&&!(map==377&&boss==0x61)&&!((map==488||map==364)&&boss==0x58);}
  public static bool Supports(int map,byte boss){return Reviewed(map,boss)&&Enabled.Contains(map*256+boss);}
  public static byte[] Candidates(int map){return new byte[]{0x58,0x61}.Where(b=>Supports(map,b)).ToArray();}
  public static bool Pilot(RandoContext c,int map,byte boss){return c!=null&&Reviewed(map,boss)&&(c.nativeSlimeArenaManualMask&NativeSlimeArenaRendering.ArenaBit(map))!=0;}
@@ -26,7 +26,7 @@ public static class NativeWallArenaPlacements {
   NativeAdditionalBurrowPlacements.RequireScene(expected,rom,c,map);if(c.generatedMaps.ContainsKey(map))throw new InvalidOperationException("Native wall map already owned.");
   NativeAdditionalBg2Placements.PrepareLayers(rom,map,NativeSlimeArenaRendering.Species(c,map));
   if(map==434)VanillaBossMaps.HYDRA.process(rom,0x57);
-  var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int index=map==72?0:slot.originalObjNum;var objects=VanillaMapUtil.getObjects(rom,map);var target=objects[index];
+  var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int index=map==72||map==361?0:slot.originalObjNum;var objects=VanillaMapUtil.getObjects(rom,map);var target=objects[index];
   if(map==430){
    // These are unused vanilla story-party stand-ins, not the post-victory
    // Watermelon travel NPC (record 3). Open World starts flag41 at2.

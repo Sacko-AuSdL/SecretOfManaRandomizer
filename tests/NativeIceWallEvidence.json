@@ -1,0 +1,53 @@
+{
+  "admission": {
+    "map": 361,
+    "boss": 97,
+    "acceptance": "Automated acceptance; existing native wall renderer/anchors/descent and established single-actor Ice completion recipe"
+  },
+  "notAdmitted": {
+    "map": 361,
+    "boss": 88,
+    "reason": "Native melee/menu work; automated combat completion inconclusive, convenient manual prototype retained"
+  },
+  "nativeEntry": {
+    "event": "669",
+    "door": "2C2",
+    "death": "66A",
+    "permanentCompletion": "26=3",
+    "nativeReturnMap": 360,
+    "temporaryCounter": "25 is not the permanent cleared-state flag",
+    "startup": "Existing control-lock-aware60-frame boss group delay; native automatic walking and switches retained"
+  },
+  "resources": "Parent plus six helpers; two original extra actors remain hidden by accepted Ice single-boss setup; nine-slot guard retained. Both native collision planes unchanged. Four-bank scenery retains native mode/collision/menu ownership.",
+  "manualAcceptanceClaimed": false,
+  "runtime": "Natural incoming and outgoing damage, positive-HP-assisted actual final hit, native parent terminal, rewards/return and permanent cleared reentry passed. No raw HP-zero callback.",
+  "productionTotals": {
+    "allowed": 1383,
+    "blocked": 61,
+    "directSubstitutions": 1327,
+    "nativeIdentities": 38,
+    "redirects": 18
+  },
+  "logs": {
+    "ice-production-build.log": {
+      "path": ".codex-build\\native-remaining-20261210\\ice-production-build.log",
+      "sha256": "758A9C2A53BA33DADBA11B78BBFDA9C114238FE2CF71655093ACCDEFAFF7F87B"
+    },
+    "ice-production-tests.log": {
+      "path": ".codex-build\\native-remaining-20261210\\ice-production-tests.log",
+      "sha256": "957B5BF45AC914D9DB238994664D99835B4D46730453946E79EA59A8632815AC"
+    },
+    "ice-normal-generation.log": {
+      "path": ".codex-build\\native-remaining-20261210\\ice-normal-generation.log",
+      "sha256": "13D36B8B4F43CF2F7D20ACDA48CDB350210000502C77141BF5A445F68EB625C8"
+    },
+    "ice-mixed-final2.log": {
+      "path": ".codex-build\\native-remaining-20261210\\ice-mixed-final2.log",
+      "sha256": "BC25A021A7849A2312A790763A474A01CA19BA044BADBA6D3DE2D903EB260120"
+    },
+    "ice-native-97.log": {
+      "path": ".codex-build\\native-remaining-20261210\\ice-native-97.log",
+      "sha256": "8284E8ED9AE4BA477752CEDB0AD071BEB9F4A10853A8A2C55BD8EAEBD6009257"
+    }
+  }
+}
