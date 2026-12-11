@@ -248,7 +248,7 @@ namespace SoMRandomizer.processing.common
             }
             else if (NativeBlackSlimePlacements.Supports(slot.originalMapNum,boss)||NativeBlackSlimePlacements.Has(context,slot.originalMapNum)) {
                 adapter="NativeBlackSlimePlacements";kind=BossExecutionKind.Direct;physical=template=slot.originalMapNum;
-                var room=NativeBlackSlimePlacements.Rooms[physical];entries=new List<int>{room.Entry};doors=new List<int>{room.Door};
+                var room=NativeBlackSlimePlacements.Rooms[physical];entries=room.Entry<0?new List<int>():new List<int>{room.Entry};doors=new List<int>{room.Door};
                 condition=NativeBlackSlimePlacements.NativePresentation(physical)?"Native Mode7 parent death0F -> unchanged crystal destination callback and original pre-reward return":"Native Mode7 parent death0F -> original guarded destination callback -> existing neutral reward stage";
                 continuation="Original destination Orb/prize/flags and native return; no donor combat map";
                 resources.Add("Native Mode7 resources; original layer1 collision/map pieces/doors; six native helpers within nine slots; bounded independent owner maps");
