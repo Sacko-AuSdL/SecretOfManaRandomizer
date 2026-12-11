@@ -1,0 +1,18 @@
+using System;using System.Linq;using System.Reflection;using SoMRandomizer.processing.common;
+public static class NativeBlackSlimeExpansionChecks {
+ static void Check(bool v,string s){if(!v)throw new Exception(s);}
+ public static string Run(byte[] o,byte[] r,SpellShuffleTestGenerator g,byte[] control,SpellShuffleTestGenerator cg,int map,byte boss){
+  var c=g.LastContext;var q=NativeBlackSlimePlacements.Rooms[map];var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);var a=VanillaMapUtil.getObjects(r,map)[slot.originalObjNum];var old=VanillaMapUtil.getObjects(control,map)[slot.originalObjNum];
+  var bind=c.bossEncounters.Bindings.Single(b=>b.DestinationMap==map);Check(bind.PhysicalMap==map&&bind.Execution==BossExecutionKind.Direct,"Not native destination execution");Check(a.getSpecies()==boss&&a.getEvent()==old.getEvent()&&a.getEventVisFlag()==old.getEventVisFlag()&&a.getEventVisMinimum()==old.getEventVisMinimum()&&a.getEventVisMaximum()==old.getEventVisMaximum(),"Location ownership changed");
+  int id=a.getEvent();var expected=cg.LastContext.replacementEvents.ContainsKey(id)?cg.LastContext.replacementEvents[id]:VanillaEventUtil.getVanillaEvent(o,id);
+  if(NativeBlackSlimePlacements.NativePresentation(map))Check(expected.SequenceEqual(c.replacementEvents[id]),"Native crystal completion tail changed");
+  else{var got=c.replacementEvents[id].ToArray();var stage=new SoMRandomizer.processing.common.structure.EventScript();stage.SetFlag(0x0B,2);stage.Door(LimeSlimeBossArenaRedirect.LIME_REWARD_STAGING_DOOR);var guard=new SoMRandomizer.processing.common.structure.EventScript();guard.Logic((byte)q.Flag,(byte)q.Completed,15,SoMRandomizer.processing.common.structure.EventScript.GetJumpCmd(0));var tail=got.Skip(guard.Count).ToList();int at=-1;for(int j=0;j<=tail.Count-stage.Count;j++)if(tail.Skip(j).Take(stage.Count).SequenceEqual(stage)){at=j;break;}Check(at>=0,"Missing neutral reward presentation");tail.RemoveRange(at,stage.Count);Check(tail.SequenceEqual(expected),"Native progression/reward/return tail changed");Check(got.Take(guard.Count).SequenceEqual(guard),"Missing clear guard");}
+  Check(c.workingData.getInt("NativeBlackSlimeMaximumActors"+map)<=9,"Actor capacity exceeded");
+  int init=0x10000+(o[0x20046+boss*2]|o[0x20047+boss*2]<<8);Check(r.Skip(init).Take(64).SequenceEqual(o.Skip(init).Take(64)),"Native slime initializer changed");Check(r.Skip(0xAEEF2).Take(48).SequenceEqual(o.Skip(0xAEEF2).Take(48)),"Native Mode7 packet interpreter changed");
+  ConfiguredWallGenerator.Owners[map]=new[]{q.Flag,q.Completed-1,q.Completed};var load=typeof(ConfiguredWallGeometryChecks).GetMethod("Load",BindingFlags.NonPublic|BindingFlags.Static);var black=(ArenaVramCapture)load.Invoke(null,new object[]{r,map,q.Completed-1});var native=(ArenaVramCapture)load.Invoke(null,new object[]{control,map,q.Completed-1});int w=native.Cpu.Read(0x7E00C0,2)/16,h=native.Cpu.Read(0x7E00C2,2)/16;
+  Check(w==black.Cpu.Read(0x7E00C0,2)/16&&h==black.Cpu.Read(0x7E00C2,2)/16,"Camera bounds changed");
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){int now=black.Cpu.Read(0x7F0000+y*128+x,1),before=native.Cpu.Read(0x7F0000+y*128+x,1);for(int k=0;k<4;k++)Check(black.Cpu.Read(0x7FB800+now*4+k,1)==native.Cpu.Read(0x7FB800+before*4+k,1),"Native primary collision changed");}
+  int approaches=0;foreach(int dx in new[]{-2,-1,0,1,2})foreach(int dy in new[]{1,2,3})if(AdditionalBg2Checks.Walk(black.Cpu,q.X+dx,q.Y+dy,2))approaches++;Check(approaches>=6,"Insufficient native walkable approach floor");
+  return "PASS native black slime "+map+":"+boss.ToString("X2")+" native resources, exact destination events, actor capacity, camera and complete primary collision equivalence; "+approaches+" walkable approach tiles";
+ }
+}

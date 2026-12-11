@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-11",
+  "acceptance": "Automated acceptance reusing previously manually accepted native Mode-7 combat, growth, collision and destination-owned completion; no new individual manual passes claimed",
+  "manualReferences": ["NativeBlackSlimeAcceptance.json: fully accepted Lime / Spikey, SHA256 83FC1B636B4277EFFEE159F59750CB6506BB490242B7B9F62D39FCD24CD3910C", "fe20625: fully accepted repeated native Dread combat, growth, collision and saved ownership"],
+  "newAdmissions": [
+    {"map":310,"arena":"Spikey Tiger","boss":"Dread Slime"},
+    {"map":488,"arena":"Dread Slime","boss":"Lime Slime"},
+    {"map":489,"arena":"Lime Slime","boss":"Dread Slime"},
+    {"map":79,"arena":"Boreal Face","boss":"Lime Slime"},
+    {"map":79,"arena":"Boreal Face","boss":"Dread Slime"},
+    {"map":317,"arena":"Kilroy","boss":"Lime Slime"},
+    {"map":317,"arena":"Kilroy","boss":"Dread Slime"},
+    {"map":340,"arena":"Sandship","boss":"Lime Slime"},
+    {"map":340,"arena":"Sandship","boss":"Dread Slime"}
+  ],
+  "entry": "Boreal's real door belongs to delegated event37F, reached by the original380/382 guards. Sandship binds after its late28A/2A1 events are finalized. Original doors and clear-entry branches remain owned by the destination.",
+  "completion": "Native crystal destinations retain their original completion scripts unchanged, including their return before rewards. Other reviewed rooms use the accepted neutral reward-presentation stage before the first Orb or return. Removing only the guard/staging prefix reconstructs the exact original generated destination script.",
+  "geometry": "All ten supported non-native pairs pass native-loader primary collision/camera comparison, native actor ownership and six-helper capacity checks. Each has at least ten native walkable approach tiles. Foreground scratch remains Mode-7-owned; only reviewed layer1 rooms are enabled.",
+  "runtime": ["Boreal/Lime: native Mode-7 updates, movement, native callback/return; fullscreen weapon-status return and continued combat, natural player damage observed;75 primary-floor and zero foreground-floor calls", "Sandship/Dread: three party members' weapon-status returns, continued combat and natural player damage;1600 Mode-7 updates,587 primary-floor and zero foreground-floor calls", "Kilroy/Lime: real native entry, original return287, cleared entry317 with no parent, flag1B=5, native autosave door1C3 and actual reset/Continue preserving completion"],
+  "limits": "Existing Random singleton/repetition and Plando validation rules retained. New black rooms do not gain unreviewed duplicate-species permissions. Existing two-owner direct ceiling, legacy repeated-slime capacity and joint two-object-prefix guard remain intact.",
+  "excludedEvidence": "Direct callback injection into a still-live slime and raw HP0 probes are not treated as natural combat/completion acceptance. Runtime destination callback probes are explicitly debug-assisted; accepted native lifecycle equivalence and natural damage evidence provide the separate combat basis.",
+  "tests": ["NativeBlackSlimeExpansion.Tests.ps1", "NativeBlackSlimeProduction.Tests.ps1", "NativeBlackSlimeRuntime.Tests.ps1"],
+  "redirects": "No combat-arena redirect added or converted; these are nine new direct Random/Plando admissions"
+}

@@ -89,6 +89,7 @@ namespace SoMRandomizer.processing.openworld.events
             // This adapter needs the final destination scripts, including Meria's
             // independent prize. SupportingEvents runs too early to bind Sandship.
             TripleTonpoleBossArenaRedirect.patchSandshipEvents(context);
+            NativeBlackSlimePlacements.PatchSandshipEvents(context);
             return true;
         }
 

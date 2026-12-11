@@ -12,8 +12,16 @@ public static class NativeBlackSlimePlacements {
   public readonly int Map,X,Y,Flag,Completed,Entry,Door;
   public Room(int map,int x,int y,int flag,int completed,int entry,int door){Map=map;X=x;Y=y;Flag=flag;Completed=completed;Entry=entry;Door=door;}
  }
- public static readonly Dictionary<int,Room> Rooms=new Dictionary<int,Room>{{310,new Room(310,13,13,0x17,6,0x1E7,0x13A)}};
- static readonly HashSet<int> Enabled=new HashSet<int>{310*256+0x6A};
+ public static readonly Dictionary<int,Room> Rooms=new Dictionary<int,Room>{{310,new Room(310,13,13,0x17,6,0x1E7,0x13A)},
+  {488,new Room(488,12,12,0x4E,4,0x424,0x152)},
+  {489,new Room(489,12,12,0x38,6,0x543,0x03A)},
+  {79,new Room(79,16,22,0x27,4,0x37F,0x14D)},
+  {317,new Room(317,16,16,0x1B,4,0x36B,0x19F)},
+  {340,new Room(340,15,12,0x28,15,0x28A,0x193)}};
+ static readonly HashSet<int> Enabled=new HashSet<int>{310*256+0x6A,310*256+0x7C,
+  488*256+0x6A,489*256+0x7C,79*256+0x6A,79*256+0x7C,
+  317*256+0x6A,317*256+0x7C,340*256+0x6A,340*256+0x7C};
+ public static bool NativePresentation(int map){return map==488||map==489;}
  const string Plan="NativeBlackSlimeMaps",SpeciesKey="NativeBlackSlimeSpecies",PilotKey="NativeBlackSlimePilot";
  public const int DirectCapacityPerSpecies=2;
  public static bool Supports(int map,byte boss){return Enabled.Contains(map*256+boss);}
@@ -50,13 +58,20 @@ public static class NativeBlackSlimePlacements {
   b.AddRange(new byte[]{0x7A,0xFA,0x68,0x28,0x6B});CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Count);int at=c.workingOffset;b.CopyTo(r,at);c.workingOffset+=b.Count;c.workingData.setInt("NativeBlackSlimeFinish",at+0xC00000);r[0xBC46]=(byte)at;r[0xBC47]=(byte)(at>>8);r[0xBC48]=(byte)(0xC0+(at>>16));
  }
  static EventScript Script(RandoContext c,int id){if(!c.replacementEvents.ContainsKey(id))c.replacementEvents[id]=VanillaEventUtil.getVanillaEvent(c.originalRom,id);var result=new EventScript();result.AddRange(c.replacementEvents[id]);return result;}
- internal static void PatchEvents(RandoContext c){foreach(int map in Maps(c)){
+ internal static void PatchEvents(RandoContext c){foreach(int map in Maps(c).Where(m=>m!=340))PatchRoomEvents(c,map);}
+ internal static void PatchSandshipEvents(RandoContext c){if(Has(c,340))PatchRoomEvents(c,340);}
+ static void PatchRoomEvents(RandoContext c,int map){
   var q=Rooms[map];var entry=Script(c,q.Entry);int at=-1;for(int n=0;n+1<entry.Count;n++)if(entry[n]==0x18+(q.Door>>8)&&entry[n+1]==(byte)q.Door){if(at>=0)throw new InvalidOperationException("Ambiguous black slime entrance.");at=n;}
   if(at<0)throw new InvalidOperationException("Native black slime entry door missing.");entry.InsertRange(at+2,new byte[]{0x30,0x0B,15});c.replacementEvents[q.Entry]=entry;
+  // Original crystal destinations already leave Mode7 before presenting rewards.
+  // Keep their destination-owned completion scripts byte-for-byte unchanged.
+  if(NativePresentation(map))return;
   var slot=BossEncounterRegistry.Destinations().Single(s=>s.originalMapNum==map);int id=VanillaMapUtil.getObjects(c.originalRom,map)[slot.originalObjNum].getEvent();var death=Script(c,id);int boundary=-1;
-  for(int n=0;n+1<death.Count;n++)if(death[n]==0x25&&death[n+1]<=7){boundary=n;break;}
+  // Leave the native Mode7 display before the first reward OR native return,
+  // whichever occurs first. Never insert a staging door after the real return.
+  for(int n=0;n+1<death.Count;n++)if(death[n]==0x25&&death[n+1]<=7||death[n]>=0x18&&death[n]<=0x1B){boundary=n;break;}
   if(boundary<0)throw new InvalidOperationException("Native black slime has no reviewed fixed-orb presentation boundary.");
   death.InsertRange(boundary,LimeSlimeBossArenaRedirect.getNeutralRewardStagingTransition());var guard=new EventScript();guard.Logic((byte)q.Flag,(byte)q.Completed,15,EventScript.GetJumpCmd(0));death.InsertRange(0,guard);c.replacementEvents[id]=death;
- }}
+ }
 }
 }
