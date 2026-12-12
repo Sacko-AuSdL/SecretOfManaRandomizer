@@ -9,8 +9,8 @@ namespace SoMRandomizer.processing.common {
 // only reviewed layer1 destinations may opt in.
 public static class NativeBlackSlimePlacements {
  public sealed class Room {
-  public readonly int Map,X,Y,Flag,Completed,Entry,Door;public readonly bool RestoreOnClear;
-  public Room(int map,int x,int y,int flag,int completed,int entry,int door,bool restoreOnClear=false){RestoreOnClear=restoreOnClear;Map=map;X=x;Y=y;Flag=flag;Completed=completed;Entry=entry;Door=door;}
+  public readonly int Map,X,Y,Flag,Completed,Entry,Door;public readonly bool InPlace,RestoreOnClear;
+  public Room(int map,int x,int y,int flag,int completed,int entry,int door,bool inPlace=false,bool restoreOnClear=false){Map=map;X=x;Y=y;Flag=flag;Completed=completed;Entry=entry;Door=door;InPlace=inPlace;RestoreOnClear=inPlace||restoreOnClear;}
  }
  public static readonly Dictionary<int,Room> Rooms=new Dictionary<int,Room>{{310,new Room(310,13,13,0x17,6,0x1E7,0x13A)},
   {488,new Room(488,12,12,0x4E,4,0x424,0x152)},
@@ -18,11 +18,19 @@ public static class NativeBlackSlimePlacements {
   {79,new Room(79,16,22,0x27,4,0x37F,0x14D)},
   {317,new Room(317,16,16,0x1B,4,0x36B,0x19F)},
   {340,new Room(340,15,12,0x28,15,0x28A,0x193)},
-  {111,new Room(111,14,14,0x37,2,-1,0x124,true)},
-  {119,new Room(119,14,14,0x37,5,-1,0x125,true)}};
+  {60,new Room(60,15,10,0x21,3,-1,0x1E3,true)},
+  {111,new Room(111,14,14,0x37,2,-1,0x124,false,true)},
+  {119,new Room(119,14,14,0x37,5,-1,0x125,false,true)},
+  {277,new Room(277,19,12,0xA0,1,-1,0x144,true)},
+  {347,new Room(347,16,17,0x2C,3,-1,0x151,true)},
+  {230,new Room(230,12,16,0x46,2,-1,0x37F,true)},
+  {213,new Room(213,19,21,0x46,3,-1,0x38B,true)},
+  {231,new Room(231,12,16,0x46,4,-1,0x395,true)},
+  {232,new Room(232,12,16,0x46,6,-1,0x3AD,true)}};
  static readonly HashSet<int> Enabled=new HashSet<int>{310*256+0x6A,310*256+0x7C,
   488*256+0x6A,489*256+0x7C,79*256+0x6A,79*256+0x7C,
-  317*256+0x6A,317*256+0x7C,340*256+0x6A,340*256+0x7C,111*256+0x6A,111*256+0x7C,119*256+0x6A,119*256+0x7C};
+  317*256+0x6A,317*256+0x7C,340*256+0x6A,340*256+0x7C,
+  111*256+0x6A,111*256+0x7C,119*256+0x6A,119*256+0x7C,60*256+0x6A,60*256+0x7C,277*256+0x6A,277*256+0x7C,347*256+0x6A,347*256+0x7C,230*256+0x6A,230*256+0x7C,213*256+0x6A,213*256+0x7C,231*256+0x6A,231*256+0x7C,232*256+0x6A,232*256+0x7C};
  public static bool NativePresentation(int map){return map==488||map==489;}
  const string Plan="NativeBlackSlimeMaps",SpeciesKey="NativeBlackSlimeSpecies",PilotKey="NativeBlackSlimePilot";
  public const int DirectCapacityPerSpecies=2;
@@ -46,7 +54,7 @@ public static class NativeBlackSlimePlacements {
   int index=slot.originalObjNum;var objects=VanillaMapUtil.getObjects(r,map);var target=objects[index];
   int active=objects.Count(a=>a.getEventVisFlag()==0?a.getEventVisMinimum()==0:a.getEventVisFlag()!=target.getEventVisFlag()||a.getEventVisMinimum()<=target.getEventVisMaximum()&&a.getEventVisMaximum()>=target.getEventVisMinimum());
   if(active+6>9||target.getLayer2Collision())throw new InvalidOperationException("Native black slime actor or collision ownership exceeds reviewed capacity.");
-  if(q.RestoreOnClear)NativeBlackSlimeClearPresentation.Prepare(r,c,map,index);
+  if(q.InPlace)NativeBlackSlimeAftermath.Prepare(r,c,map,index);else if(q.RestoreOnClear)NativeBlackSlimeClearPresentation.Prepare(r,c,map,index);
   var source=VanillaMapUtil.getObjects(original,Species(c,map)==0x6A?489:488)[0];source.setXpos((byte)q.X);source.setYpos((byte)q.Y);source.setEvent(target.getEvent());source.setEventVisFlag(target.getEventVisFlag());source.setEventVisMinimum(target.getEventVisMinimum());source.setEventVisMaximum(target.getEventVisMaximum());source.setLayer2Collision(false);VanillaMapUtil.putObject(r,source,map,index);
   int h=VanillaMapUtil.getObjectOffset(r,map);r[h+3]=(byte)((r[h+3]&7)|0xF8);r[h+1]=0x2F;r[h+5]=0x0E;
   c.workingData.setInt("NativeBlackSlimeMaximumActors"+map,active+6);
@@ -57,8 +65,8 @@ public static class NativeBlackSlimePlacements {
   // covers raw native doors, Continue and status-screen object reloads.
   if(r[0xBC45]!=0x22||r[0xBC49]!=0xEA)throw new InvalidOperationException("Unknown native black slime finish owner.");
   int prior=r[0xBC46]|r[0xBC47]<<8|r[0xBC48]<<16;var b=new List<byte>{0x22,(byte)prior,(byte)(prior>>8),(byte)(prior>>16),8,0xC2,0x30,0x48,0xDA,0x5A};
-  foreach(int map in maps){var q=Rooms[map];b.AddRange(new byte[]{0xAF,0xDC,0,0x7E,0xC9,(byte)map,(byte)(map>>8),0xD0,22,0xAF,(byte)q.Flag,0xCF,0x7E,0x29,15,0,0xC9,(byte)q.Completed,0,0xB0,10,0xE2,0x20,0xA9,15,0x8F,0x0B,0xCF,0x7E,0xC2,0x30});}
-  b.AddRange(new byte[]{0x7A,0xFA,0x68,0x28,0x6B});CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Count);int at=c.workingOffset;b.CopyTo(r,at);c.workingOffset+=b.Count;c.workingData.setInt("NativeBlackSlimeFinish",at+0xC00000);r[0xBC46]=(byte)at;r[0xBC47]=(byte)(at>>8);r[0xBC48]=(byte)(0xC0+(at>>16));NativeBlackSlimeClearPresentation.Install(r,c);
+  foreach(int map in maps.Where(m=>!Rooms[m].InPlace)){var q=Rooms[map];b.AddRange(new byte[]{0xAF,0xDC,0,0x7E,0xC9,(byte)map,(byte)(map>>8),0xD0,22,0xAF,(byte)q.Flag,0xCF,0x7E,0x29,15,0,0xC9,(byte)q.Completed,0,0xB0,10,0xE2,0x20,0xA9,15,0x8F,0x0B,0xCF,0x7E,0xC2,0x30});}
+  b.AddRange(new byte[]{0x7A,0xFA,0x68,0x28,0x6B});CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,b.Count);int at=c.workingOffset;b.CopyTo(r,at);c.workingOffset+=b.Count;c.workingData.setInt("NativeBlackSlimeFinish",at+0xC00000);r[0xBC46]=(byte)at;r[0xBC47]=(byte)(at>>8);r[0xBC48]=(byte)(0xC0+(at>>16));NativeBlackSlimeClearPresentation.Install(r,c);NativeBlackSlimeAftermath.Install(r,c);
  }
  static EventScript Script(RandoContext c,int id){if(!c.replacementEvents.ContainsKey(id))c.replacementEvents[id]=VanillaEventUtil.getVanillaEvent(c.originalRom,id);var result=new EventScript();result.AddRange(c.replacementEvents[id]);return result;}
  internal static void PatchEvents(RandoContext c){foreach(int map in Maps(c).Where(m=>m!=340))PatchRoomEvents(c,map);}
@@ -74,7 +82,7 @@ public static class NativeBlackSlimePlacements {
   // whichever occurs first. Never insert a staging door after the real return.
   for(int n=0;n+1<death.Count;n++)if(death[n]==0x25&&death[n+1]<=7||death[n]>=0x18&&death[n]<=0x1B){boundary=n;break;}
   if(boundary<0)throw new InvalidOperationException("Native black slime has no reviewed fixed-orb presentation boundary.");
-  death.InsertRange(boundary,LimeSlimeBossArenaRedirect.getNeutralRewardStagingTransition());var guard=new EventScript();guard.Logic((byte)q.Flag,(byte)q.Completed,15,EventScript.GetJumpCmd(0));death.InsertRange(0,guard);c.replacementEvents[id]=death;
+  var cleanup=LimeSlimeBossArenaRedirect.getNeutralRewardStagingTransition();if(q.InPlace){cleanup=new EventScript();cleanup.SetFlag(0x0B,13);cleanup.Door(q.Door);}death.InsertRange(boundary,cleanup);var guard=new EventScript();guard.Logic((byte)q.Flag,(byte)q.Completed,15,EventScript.GetJumpCmd(0));death.InsertRange(0,guard);c.replacementEvents[id]=death;
  }
 }
 }
