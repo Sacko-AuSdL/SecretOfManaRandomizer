@@ -4,8 +4,9 @@
 
 | Key | Values/default |
 | --- | --- |
-| `spellRemoval` | `off` (default), `fixed`, `random` |
-| `spellRemovalAmount` | 1–63; default6; fixed count or inclusive random maximum |
+| `spellRemoval` | `off` (default), `fixed`, `random`, `percentage` |
+| `spellRemovalAmount` | 1â€“63; default6; fixed count or inclusive random maximum |
+| `spellRemovalPercent` | 0–100; default25; eligible-pool percentage, nearest integer with halves upward |
 | `spellRemovalDistribution` | `random` (default), `balanced` |
 | `spellRemovalManaMagic` | `yes` (default), `no` |
 
@@ -37,6 +38,8 @@ Native cursors store spell **bit indices**, not compact menu ordinals. Invalid c
 - Mesen controller test: actual surviving Fireball in a normal field and Snow Dragon BG2 fight; removed learned bits stay absent; fullscreen weapon-status return plus continued gameplay; native autosave/reset/Continue retains availability. No learned-byte or cast-queue writes were used to force those results.
 - The older broad SpellShuffle/Party allocation assertion assumes the pre-palette8KiB total runtime budget; `SpellShuffle.Tests` fails that assertion identically on the pre-feature baseline. This historical test was left unchanged. Off-ROM parity and the focused new native confirm/cursor tests establish the relevant regression coverage.
 
-Local logs: `.codex-build/spell-removal-20261212/`. Representative manual acceptance uses `Spell-Removal-Party-Level20-Fix2.sfc` (SHA256 `EA3B8EC58D0BC27521CE579C973B0925FFD92E2803CEE189898EBA9F516514FC`). Exact remaining/removed entries and short directions are in `Manual-Spell-Removal-Checklist.md` beside the ROM. Manual acceptance is pending; automated Mesen checks are not labelled as user gameplay acceptance.
+Local logs: `.codex-build/spell-removal-20261212/`. Representative manual acceptance uses `Spell-Removal-Party-Level20-Fix2.sfc` (SHA256 `EA3B8EC58D0BC27521CE579C973B0925FFD92E2803CEE189898EBA9F516514FC`). Exact remaining/removed entries and short directions are in `Manual-Spell-Removal-Checklist.md` beside the ROM. Fix2 was fully manually accepted on2026-12-12: both surviving Girl spells, empty spirits, Sprite Ice Saber, removed entries unavailable, synchronization/palettes, repeated menus, fullscreen status return, and save/reset/Continue. Percentage reuses this accepted runtime.
 
 The established1,444 individual boss pairs, existing18 redirects and repeated-encounter capacity guards are unchanged. Diagnostic supplies, assignments and travel NPCs are test helpers only. EXP balancing, expanded Canoni Shuffle and Weapon Crafting are untouched.
+
+Percentage uses the eligible pool after physical roles, effective assignments and Mana Magic protection. For example,50% of21 entries removes11;50% of40 protected entries removes20. Zero percent and an empty eligible pool remove0 without removal-selection RNG. Fixed/Random Amount behavior is unchanged.

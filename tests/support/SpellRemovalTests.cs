@@ -6,6 +6,17 @@ public static class SpellRemovalTests {
  static OpenWorldSettings Settings(string shuffle="party",string removal="fixed",int amount=12,string distribution="random",bool mana=true){var common=new CommonSettings();common.set("mode","open");var s=new OpenWorldSettings(common);s.set("spellShuffle",shuffle);s.set("spellRemoval",removal);s.set("spellRemovalAmount",amount.ToString());s.set("spellRemovalDistribution",distribution);s.setBool("spellRemovalManaMagic",mana);return s;}
  static RandoContext Context(int seed,string[] roles,bool[] exists=null){var c=new RandoContext();c.randomFunctional=new DotNet110Random(seed);for(int i=0;i<3;i++){c.workingData.set(SpellAvailability.Slots[i]+"Class",roles[i]);c.workingData.setBool(SpellAvailability.Slots[i]+"Exists",exists==null||exists[i]);}return c;}
  static byte[] Copy(byte[] o){var r=new byte[0x400000];Array.Copy(o,r,o.Length);return r;}
+ public static string Percentage(byte[] o){count=0;
+  foreach(string shuffle in new[]{"off","perCharacter","party"})foreach(string distribution in new[]{"random","balanced"})foreach(bool mana in new[]{false,true})foreach(string[] roles in new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGboy","OGboy"}})foreach(int percent in new[]{0,1,25,50,99,100}){
+   var s=Settings(shuffle,"percentage",1,distribution,mana);s.set("spellRemovalPercent",percent.ToString());var c=Context(77,roles);Apply(new SpellAvailability(),o,Copy(o),s,c);var all=SpellAvailability.Entries(c,true);int eligible=all.Count(e=>mana||!e.RequiresManaMagicUnlock);int expected=(eligible*percent+50)/100;
+   Check(c.workingData.getInt(SpellAvailability.Count)==expected&&all.Count-SpellAvailability.Entries(c).Count==expected,"Percentage actual eligible pool/rounding");
+   if(!mana)Check(all.Where(e=>e.RequiresManaMagicUnlock).All(e=>SpellAvailability.IsAvailable(c,e.CharacterSlot,e.DestinationId)),"Percentage removed protected Mana Magic");
+  }
+  Check(SpellAvailability.PercentageCount(21,50)==11&&SpellAvailability.PercentageCount(63,50)==32&&SpellAvailability.PercentageCount(40,100)==40,"Half-up rounding/endpoints");
+  foreach(int bad in new[]{-1,101}){bool rejected=false;try{SpellAvailability.PercentageCount(42,bad);}catch(ArgumentException){rejected=true;}Check(rejected,"Invalid percentage silently clamped");}
+  var zero=Context(1,new[]{"OGboy","OGboy","OGboy"});var settings=Settings("off","percentage");settings.set("spellRemovalPercent","100");Apply(new SpellAvailability(),o,Copy(o),settings,zero);Check(zero.workingData.getInt(SpellAvailability.Count)==0,"Empty eligible percentage pool");
+  return "PASS Percentage Spell Removal: "+count+" focused pool, distribution, protection and rounding assertions";
+ }
  public static string Run(byte[] o){count=0;var normal=new[]{"OGboy","OGgirl","OGsprite"};var off=Settings("off","off");Check(off.getDefault("spellRemoval")=="off"&&off.getDefaultBool("spellRemovalManaMagic"),"Setting defaults");var c=Context(21,normal);var r=Copy(o);Check(!Apply(new SpellAvailability(),o,r,off,c)&&r.SequenceEqual(Copy(o))&&c.workingOffset==0x200000,"Off mutated ROM/state");Check(c.randomFunctional.Next()==new DotNet110Random(21).Next(),"Off consumed RNG");
  foreach(string shuffle in new[]{"off","perCharacter","party"})foreach(string distribution in new[]{"random","balanced"})foreach(bool mana in new[]{false,true})foreach(string[] roles in new[]{normal,new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGsprite","OGsprite"},new[]{"OGgirl","OGboy","OGgirl"}}){
   for(int seed=1;seed<=5;seed++){

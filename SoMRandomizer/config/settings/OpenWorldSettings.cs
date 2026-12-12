@@ -76,6 +76,7 @@ namespace SoMRandomizer.config.settings
         public const string PROPERTYNAME_SPELL_SHUFFLE = "spellShuffle";
         public const string PROPERTYNAME_SPELL_REMOVAL = "spellRemoval";
         public const string PROPERTYNAME_SPELL_REMOVAL_AMOUNT = "spellRemovalAmount";
+        public const string PROPERTYNAME_SPELL_REMOVAL_PERCENT = "spellRemovalPercent";
         public const string PROPERTYNAME_SPELL_REMOVAL_DISTRIBUTION = "spellRemovalDistribution";
         public const string PROPERTYNAME_SPELL_REMOVAL_MANA = "spellRemovalManaMagic";
         public const string PROPERTYVALUE_SPELL_SHUFFLE_OFF = "off";
@@ -129,8 +130,9 @@ namespace SoMRandomizer.config.settings
             setInitial(PROPERTYNAME_FLAMMIE_DRUM_IN_LOGIC, false); // have to find flammie drum
 
             // enumerations
-            setInitial(PROPERTYNAME_SPELL_REMOVAL, new string[] { "off", "fixed", "random" }, new string[] { "Off", "Fixed Amount", "Random Amount" }, "off");
+            setInitial(PROPERTYNAME_SPELL_REMOVAL, new string[] { "off", "fixed", "random", "percentage" }, new string[] { "Off", "Fixed Amount", "Random Amount", "Percentage" }, "off");
             setInitial(PROPERTYNAME_SPELL_REMOVAL_AMOUNT, 6.0, 1, 63, 0);
+            setInitial(PROPERTYNAME_SPELL_REMOVAL_PERCENT, 25.0, 0, 100, 0);
             setInitial(PROPERTYNAME_SPELL_REMOVAL_DISTRIBUTION, new string[] { "random", "balanced" }, new string[] { "Random", "Balanced" }, "random");
             setInitial(PROPERTYNAME_SPELL_REMOVAL_MANA, true);
             setInitial(PROPERTYNAME_SPELL_SHUFFLE,

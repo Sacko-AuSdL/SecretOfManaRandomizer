@@ -1,0 +1,18 @@
+{
+  "Date": "2026-12-12",
+  "Commit": "354b6ab",
+  "Rom": "Spell-Removal-Party-Level20-Fix2.sfc",
+  "SHA256": "EA3B8EC58D0BC27521CE579C973B0925FFD92E2803CEE189898EBA9F516514FC",
+  "Status": "fully-manually-accepted",
+  "Checks": [
+    "Girl Fireball",
+    "Girl Air Blast",
+    "Empty spirits safe",
+    "Sprite single Ice Saber",
+    "Removed spells unavailable",
+    "Summon synchronization and palettes",
+    "Repeated magic menu transitions",
+    "Fullscreen weapon-status return",
+    "Save/reset/Continue"
+  ]
+}

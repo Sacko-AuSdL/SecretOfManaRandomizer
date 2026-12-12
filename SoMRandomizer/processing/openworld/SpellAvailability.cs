@@ -46,19 +46,27 @@ namespace SoMRandomizer.processing.openworld
         {return Entries(c).Any(e=>e.CharacterSlot==slot&&e.Element==element&&ownedSpirits.Contains(e.UnlockSpirit)&&(!e.RequiresManaMagicUnlock||manaMagicUnlocked));}
         public static byte LearnedMask(RandoContext c,int slot,int spirit)
         {return (byte)Entries(c).Where(e=>e.CharacterSlot==slot&&SpellShuffleAssignments.getSpiritIndex(e.DestinationId)==spirit).Aggregate(0,(mask,e)=>mask|SpellShuffleAssignments.getLearnedMask(e.DestinationId));}
+        // Integer nearest rounding, with exact halves upward; no RNG or floating point.
+        public static int PercentageCount(int eligible,int percent){if(eligible<0||eligible>63||percent<0||percent>100)throw new ArgumentException("Spell Removal percentage must be an integer from 0 through 100.");return (eligible*percent+50)/100;}
         protected override string getName(){return "Seeded individual Spell Removal";}
         protected override bool process(byte[] original,byte[] output,string seed,RandoSettings s,RandoContext c)
         {
             if(!Enabled(s))return false;
             if(HasRemoval(c))return false;
             string mode=s.get(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL),distribution=s.get(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_DISTRIBUTION);
-            if(mode!="fixed"&&mode!="random")throw new ArgumentException("Unknown Spell Removal mode.");
+            if(mode!="fixed"&&mode!="random"&&mode!="percentage")throw new ArgumentException("Unknown Spell Removal mode.");
             if(distribution!="random"&&distribution!="balanced")throw new ArgumentException("Unknown Spell Removal distribution.");
             SpellShuffleAssignments.resolveAndStore(s,c,output);
             var candidates=Entries(c,true).Where(e=>s.getBool(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_MANA)||!e.RequiresManaMagicUnlock).ToList();
-            int maximum=s.getInt(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_AMOUNT);
-            if(maximum<1||maximum>63||maximum>candidates.Count)throw new ArgumentException("Spell Removal amount/max "+maximum+" exceeds this party's eligible pool of "+candidates.Count+" spell entries (Mana Magic protection included). Choose a smaller amount or different party roles.");
-            int count=mode=="random"?1+c.randomFunctional.Next(maximum):maximum;
+            int count;
+            if(mode=="percentage"){
+                int percent=s.getInt(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_PERCENT);
+                count=PercentageCount(candidates.Count,percent);
+            }else{
+                int maximum=s.getInt(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_AMOUNT);
+                if(maximum<1||maximum>63||maximum>candidates.Count)throw new ArgumentException("Spell Removal amount/max "+maximum+" exceeds this party's eligible pool of "+candidates.Count+" spell entries (Mana Magic protection included). Choose a smaller amount or different party roles.");
+                count=mode=="random"?1+c.randomFunctional.Next(maximum):maximum;
+            }
             var removed=new List<Entry>();var perSpirit=new int[8];
             for(int n=0;n<count;n++){
                 var eligible=candidates;
