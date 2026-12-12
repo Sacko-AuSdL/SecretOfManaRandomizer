@@ -517,6 +517,7 @@ namespace SoMRandomizer.processing
                     // There is no Magic default to repair, but forced Magic must still fail.
                     if(shuffledOrbElements.Count > 0)
                         crystalOrbColorMap[map] = shuffledOrbElements[r.Next() % shuffledOrbElements.Count];
+                    else crystalOrbColorMap[map] = preserveOrbsWithoutMagic ? (byte)0x81 : (byte)0xFF;
                 }
             }
 

@@ -22,18 +22,19 @@ namespace SoMRandomizer.processing.hacks.openworld
             string boyClass = context.workingData.get(OpenWorldClassSelection.BOY_CLASS);
             string girlClass = context.workingData.get(OpenWorldClassSelection.GIRL_CLASS);
             string spriteClass = context.workingData.get(OpenWorldClassSelection.SPRITE_CLASS);
-            if(boyClass == "OGboy" && girlClass == "OGgirl" && spriteClass == "OGsprite")
+            if(boyClass == "OGboy" && girlClass == "OGgirl" && spriteClass == "OGsprite" && !SpellAvailability.HasRemoval(context))
             {
                 // no changes; skip
                 return false;
             }
 
+            SpellRemovalRuntime.Install(outRom,context);
             CharacterMenuState.Install(origRom, outRom, context);
 
             // MOPPLE: this hack should include changes to mana magic to allow casting it on a "boy" type character
             // holding the mana sword.  there is a ton of stuff hardcoded to look specifically for the boy that needs
             // to be changed for it to work.
-            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, 800);
+            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, SpellAvailability.HasRemoval(context)?8192:800);
 
             // if i remember right, this is some kind of spell menu loader for the girl/sprite in vanilla,
             // and we modify it here to call the existing loaders based on which character got which role
@@ -1148,6 +1149,7 @@ namespace SoMRandomizer.processing.hacks.openworld
 
         private void makeElementSub(byte[] outRom, RandoContext context, int charId, string charClass)
         {
+            SpellRemovalRuntime.EmitElementGuard(outRom,context,charId);
             // menu element icons loader
             if(charClass == "OGboy")
             {
@@ -1298,6 +1300,7 @@ namespace SoMRandomizer.processing.hacks.openworld
 
         private void makeSpellLoadSub(byte[] outRom, RandoContext context, int charId, string charClass)
         {
+            SpellRemovalRuntime.EmitSanitize(outRom,context);
             // TXA
             outRom[context.workingOffset++] = 0x8A;
             if (charClass == "OGgirl")

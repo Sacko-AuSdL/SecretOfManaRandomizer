@@ -39,7 +39,7 @@ namespace SoMRandomizer.processing.common
         // byte in 8-bit mode, and native flags other than LDA's N/Z result.
         static int Reader(byte[] rom, RandoContext c, int address, bool packed, bool eight)
         {
-            var a = new Code(); a.E(0x08, 0xC2, 0x30, 0xDA, 0x48, 0xAD, 8, 0x18, 0x29, 0xFF, 0);
+            var a = new Code(); if((address==Spells||address==Elements)&&SoMRandomizer.processing.openworld.SpellAvailability.HasRemoval(c))a.Long(0x22,c.workingData.getInt(SoMRandomizer.processing.hacks.openworld.SpellRemovalRuntime.SanitizeRoutine));a.E(0x08, 0xC2, 0x30, 0xDA, 0x48, 0xAD, 8, 0x18, 0x29, 0xFF, 0);
             if (packed) a.E(0x0A, 0x0A, 0x0A, 0x48, 0x8A, 0x18, 0x63, 1, 0xAA, 0x68);
             else a.E(0xAA);
             if (eight) a.E(0xE2, 0x20);

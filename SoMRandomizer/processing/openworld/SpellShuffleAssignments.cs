@@ -52,7 +52,7 @@ namespace SoMRandomizer.processing.openworld
 
         public static void resolveAndStore(RandoSettings settings, RandoContext context, byte[] rom)
         {
-            if (!isEnabled(settings) || hasAssignments(context)) return;
+            if ((!isEnabled(settings)&&!SpellAvailability.Enabled(settings)) || hasAssignments(context)) return;
             // D0:DA75 chooses enemy records from bit 7. D0:DB32 explicitly admits species $55.
             // C0:3FAA notifies special targets before spell effects; damage is not required.
             // Analyze has a separate Sylphid-only access rule, regardless of its ring.
@@ -67,6 +67,7 @@ namespace SoMRandomizer.processing.openworld
                 string role = context.workingData.get(Slots[slot] + "Class");
                 int[] pool = getRoleSpellIds(role);
                 if (pool.Length == 0) continue;
+                if(!isEnabled(settings)){context.workingData.setIntArray(ROW_PREFIX+slot,Enumerable.Range(0,SPELL_COUNT).ToArray());continue;}
                 int pinned = role == "OGgirl" ? 0x23 : 0x20;
                 int[] destinations = pool.Where(id => id != pinned).ToArray();
                 int[] shuffled = (int[])destinations.Clone();
@@ -80,6 +81,7 @@ namespace SoMRandomizer.processing.openworld
                 context.workingData.setIntArray(ROW_PREFIX + slot, row);
             }
             context.workingData.setInt(RESOLVED, 1);
+            if(!isEnabled(settings))return;
             Logging.log("Spell Shuffle: " + (isParty(settings) ? "Party Shuffle" : "Per Character") + " (Mana Magic pinned)", "spoiler");
             for (int slot = 0; slot < 3; slot++)
             {
@@ -165,6 +167,7 @@ namespace SoMRandomizer.processing.openworld
                 // Mana Magic is excluded both by targeting and by its late unlock.
                 foreach(int id in getRoleSpellIds(role).Where(id => id != 0x20 && id != 0x23))
                 {
+                    if(!SpellAvailability.IsAvailable(context,slot,id))continue;
                     bool usable = row[id] == CrystalOrbAnalyze.ANALYZE_SPELL_ID
                         ? family == 0x85
                         : getSpiritFamily(id) == family && compatible.Contains(row[id]);

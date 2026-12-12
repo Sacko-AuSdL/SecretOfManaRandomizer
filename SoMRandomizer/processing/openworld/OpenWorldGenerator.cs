@@ -29,6 +29,7 @@ namespace SoMRandomizer.processing.openworld
             // process character class selection
             addModeSpecificHack(new OpenWorldClassSelection());
             addModeSpecificHack(new SpellShuffleAssignments());
+            addModeSpecificHack(new SpellAvailability());
             // randomize spell orb elements and publish them to the context
             addModeSpecificHack(new ElementSwaps());
             // apply resolved Crystal Orb requirements after ElementSwaps publishes Orb elements/events
