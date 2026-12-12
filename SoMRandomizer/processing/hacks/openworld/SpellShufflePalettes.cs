@@ -126,6 +126,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             rom[0x18D48]=0x5C;rom[0x18D49]=(byte)capture;rom[0x18D4A]=(byte)(capture>>8);rom[0x18D4B]=(byte)(capture>>16);rom[0x18D4C]=rom[0x18D4D]=0xEA;
             foreach(var pair in new[]{new[]{0x187C4,targetStart},new[]{0x187A1,casterStart}}){int at=pair[0],pc=pair[1];rom[at]=0x5C;rom[at+1]=(byte)pc;rom[at+2]=(byte)(pc>>8);rom[at+3]=(byte)(pc>>16);rom[at+4]=0xEA;}
             rom[0xEE7A]=0x5C;rom[0xEE7B]=(byte)cycle;rom[0xEE7C]=(byte)(cycle>>8);rom[0xEE7D]=(byte)(cycle>>16);rom[0xEE7E]=0xEA;context.workingData.setInt(PALETTE_CYCLE,cycle);
+            context.workingData.setInt("spellShufflePaletteEnd",context.workingOffset);
             Hook(rom,0xBC14,4,clear);context.workingData.setInt(CLEAR_ROUTINE,clear);
             context.workingData.setInt(PALETTE_ROUTINE,routine);context.workingData.setInt(PALETTE_CAPTURE,capture);context.workingData.setInt(PALETTE_TARGET_START,targetStart);context.workingData.setInt(PALETTE_CASTER_START,casterStart);context.workingData.setInt(PALETTE_TABLE,table);
         }

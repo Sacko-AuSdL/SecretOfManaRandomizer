@@ -104,9 +104,7 @@ public static class PartySpellShuffleTests
         Check(SpellShuffleAssignments.getShuffleableSpellIds("OGsprite").Count(id=>SpellShuffleAssignments.getRow(triple,2)[id]==freeze)==3,"Three Freeze copies not on one physical caster.");
         var rom=Copy(native); Apply(new CharacterClasses(),native,rom,s,triple);
         int start=triple.workingOffset; byte[] before=(byte[])rom.Clone(); Apply(new SpellShuffle(),native,rom,s,triple);
-        Check(triple.workingOffset<start+8192,"Party allocation exceeds reserved bank space.");
-        for(int i=0;i<rom.Length;i++) if(rom[i]!=before[i]) Check(i>=start && i<triple.workingOffset ||
-            new[] {0x10CEB2,0x10D074,0x10D080,0x10D089,0x3FAA,0xBC14,0x8E8A0,0x18741}.Any(at=>i>=at && i<at+(at==0x10D089 || at==0x8E8A0?7:at==0x3FAA || at==0x10CEB2?6:4)),"Party changed unrelated ROM "+i.ToString("X6"));
+        SpellRuntimeAllocationChecks.Verify(before,rom,triple,start);
         foreach(int dest in new[] {0,1,2}) Menu(triple,rom,native,2,dest);
         // Only the third learned position is present: union masks retain independent slots.
         var sparse=Machine(rom); sparse.Write(0x7EE1C8+0x400,4,1);
@@ -205,7 +203,12 @@ public static class PartySpellShuffleTests
         int source=SpellShuffleAssignments.getSpiritIndex(dest); bool girl=c.workingData.get(Slots[slot]+"Class")=="OGgirl";
         if(girl) m.Write(0x7EE1CE+slot*512,0,1);
         m.Write(0x7E1808,slot,1); m.Write(girl?0x7E1874:0x7E1875,girl && source==7?6:source,1);
-        m.Write(0x7E1878+source,girl ? (dest%6-3)<<4 : dest%6,1); m.Run(0xD0CE5D);
+        m.Write(0x7E1878+source,girl ? (dest%6-3)<<4 : dest%6,1);
+        if(c.workingData.hasSetting("SlotRingElement8")) {
+            m.Write(CharacterMenuState.Elements+slot,girl && source==7?6:source,1);
+            m.Write(CharacterMenuState.Spells+slot*8+source,girl ? (dest%6-3)<<4 : dest%6,1);
+        }
+        m.Run(0xD0CE5D);
         Check(m.Read(0x7E1839,1)==actual && m.Read(0x7E1846,1)==source,"Menu lost duplicate/cross-role position/source: slot "+slot+" dest "+dest+" expected "+actual+"/"+source+" got "+m.Read(0x7E1839,1)+"/"+m.Read(0x7E1846,1));
         Check(m.Read(0x7E1843,1)==native[0x102ADF+actual*64] && m.Read(0x7E1842,1)==native[0x102AD8+actual*64],"Actual MP/targeting changed.");
         m.P=0; m.Write(0x7E184F,dest,1); m.Run(c.workingData.getInt(SpellShuffle.ICON_ROUTINE));

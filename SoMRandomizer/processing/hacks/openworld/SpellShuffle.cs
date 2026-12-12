@@ -220,6 +220,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             context.workingData.setInt(SELECT_ROUTINE,select); context.workingData.setInt(ICON_ROUTINE,icon);
             context.workingData.setInt(METADATA_ROUTINE,metadata); context.workingData.setInt(CAPTURE_ROUTINE,capture);
             context.workingData.setInt(CLEAR_ROUTINE,clear);
+            context.workingData.setInt("spellShuffleCoreEnd",context.workingOffset);
             InstallSummonSynchronization(origRom,outRom,context);
             InstallElementPalettePrototype(outRom,context);
             // InitialValues runs among common hacks, before this processor. Initialization
@@ -240,6 +241,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             Require(rom,0x18741,0xBF,0xA0,0x2A,0xD0);
             CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset,4096);
             int masks=context.workingOffset;
+            context.workingData.setInt("spellShuffleAnimationStart",masks);
             byte[] membership=new byte[3*64*8];
             for(int slot=0;slot<3;slot++)
             {
@@ -278,6 +280,7 @@ namespace SoMRandomizer.processing.hacks.openworld
             Hook(rom,0x18741,4,routine);
             context.workingData.setInt(SYNCHRONIZATION_ROUTINE,routine);
             context.workingData.setInt("spellShuffleAnimationLookup",lookup);
+            context.workingData.setInt("spellShuffleAnimationEnd",context.workingOffset);
         }
 
         private static void EmitPartyActorLookup(Writer w,int masks)

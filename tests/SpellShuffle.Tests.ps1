@@ -12,6 +12,7 @@ foreach($reference in @($path, 'System.dll', 'System.Core.dll')) {
     [void]$parameters.ReferencedAssemblies.Add($reference)
 }
 $compiled = $compiler.CompileAssemblyFromFile($parameters, [string[]]@(
+    (Join-Path $PSScriptRoot 'support\SpellRuntimeAllocationChecks.cs'),
     (Join-Path $PSScriptRoot 'support\SpellShuffleMachine.cs'),
     (Join-Path $PSScriptRoot 'support\SpellShuffleTests.cs')))
 if($compiled.Errors.HasErrors) { throw ($compiled.Errors | Out-String) }

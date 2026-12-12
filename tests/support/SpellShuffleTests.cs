@@ -92,10 +92,7 @@ public static class SpellShuffleTests
         Apply(new CharacterClasses(),native,rom,settings,c);
         before=(byte[])rom.Clone(); int start=c.workingOffset;
         Check(Apply(new SpellShuffle(),native,rom,settings,c),"Runtime not installed.");
-        Check(c.workingOffset<start+8192 && start>>16==(c.workingOffset-1)>>16,"Allocation crosses code bank.");
-        var spans=new[] {new[] {0x10CEB2,6},new[] {0x10D074,4},new[] {0x10D080,4},new[] {0x10D089,7},new[] {0x3FAA,6},new[] {0xBC14,4},new[] {0x8E8A0,7},new[] {0x18741,4}};
-        for(int i=0;i<rom.Length;i++) if(rom[i]!=before[i])
-            Check(i>=start && i<c.workingOffset || spans.Any(p=>i>=p[0] && i<p[0]+p[1]),"Unrelated ROM write at "+i.ToString("X6"));
+        SpellRuntimeAllocationChecks.Verify(before,rom,c,start);
         Check(Enumerable.Range(0x8E7EE,0x900).Where(i=>i<0x8E8A0 || i>=0x8E8A7).All(i=>native[i]==rom[i]),"Enemy effects/PlayerMagicDamage code touched outside affinity hook.");
         Check(native.Skip(0x102AD8).Take(42*64).SequenceEqual(rom.Skip(0x102AD8).Take(42*64)),"Global spell metadata changed.");
         Check(!c.replacementEvents.ContainsKey(0x42D),"Late Mana Magic unlock changed.");
@@ -105,8 +102,10 @@ public static class SpellShuffleTests
             int value=(int)field.GetValue(null);
             if(value>=0x7E0400 && value<0x7E0600)
             {
-                int length=field.Name=="SAVED_MUSIC_REQUEST" ? 3 : field.Name.Contains("16BIT") ? 2 : 1;
-                Check(value+length<=CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT,"Spell context overlaps "+field.Name);
+                int length=field.Name=="CHARACTER_RING_STATE" ? CharacterMenuState.Length : field.Name=="SAVED_MUSIC_REQUEST" ? 3 : field.Name.Contains("16BIT") ? 2 : 1;
+                Check(value+length<=CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT ||
+                    value>=CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT+CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT_LENGTH,
+                    "Spell context overlaps "+field.Name);
             }
         }
         Runtime(c,rom);
@@ -406,7 +405,10 @@ public static class SpellShuffleTests
             // Girl has no Shade slots; native menu counts only learned spirits.
             m.Write(0x7EE1CE+slot*512,0,1);
             m.Write(0x7E1808,slot,1); m.Write(0x7E1874,spirit==7?6:spirit,1);
-            m.Write(0x7E1878+spirit,(dest%6-3)<<4,1); m.Run(0xD0CE5D);
+            m.Write(0x7E1878+spirit,(dest%6-3)<<4,1);
+            m.Write(CharacterMenuState.Elements+slot,spirit==7?6:spirit,1);
+            m.Write(CharacterMenuState.Spells+slot*8+spirit,(dest%6-3)<<4,1);
+            m.Run(0xD0CE5D);
             Check(m.Read(0x7E1839,1)==SpellShuffleAssignments.getRow(c,slot)[dest],"Three-Girl menu leaked slot/layout.");
             Check(m.Read(0x7E1846,1)==spirit,"Girl menu source spirit index incorrect: slot "+slot+" destination "+dest+" expected "+spirit+" got "+m.Read(0x7E1846,1));
         }
