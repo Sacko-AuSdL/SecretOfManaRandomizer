@@ -14,7 +14,7 @@ public static class NativeWallArenaPlacements {
  {244,new Layout(16,11,288)},{143,new Layout(17,34,640)},
  {430,new Layout(23,22,448)},{325,new Layout(18,11,288)},{408,new Layout(14,14,320)},};
  static readonly HashSet<int> Enabled=new HashSet<int>(Layouts.Keys.SelectMany(map=>new byte[]{0x58,0x61}.Where(boss=>Reviewed(map,boss)).Select(boss=>map*256+boss)));
- public static bool Reviewed(int map,byte boss){return Layouts.ContainsKey(map)&&(boss==0x58||boss==0x61)&&!(map==361&&boss==0x58)&&!(map==377&&boss==0x61)&&!((map==488||map==364)&&boss==0x58);}
+ public static bool Reviewed(int map,byte boss){return Layouts.ContainsKey(map)&&(boss==0x58||boss==0x61)&&!(map==377&&boss==0x61)&&!((map==488||map==364)&&boss==0x58);}
  public static bool Supports(int map,byte boss){return Reviewed(map,boss)&&Enabled.Contains(map*256+boss);}
  public static byte[] Candidates(int map){return new byte[]{0x58,0x61}.Where(b=>Supports(map,b)).ToArray();}
  public static bool Pilot(RandoContext c,int map,byte boss){return c!=null&&Reviewed(map,boss)&&(c.nativeSlimeArenaManualMask&NativeSlimeArenaRendering.ArenaBit(map))!=0;}

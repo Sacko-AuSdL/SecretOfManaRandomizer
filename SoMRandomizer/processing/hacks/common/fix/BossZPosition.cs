@@ -155,6 +155,7 @@ namespace SoMRandomizer.processing.hacks.common.fix
             // RTL
             outRom[context.workingOffset++] = 0x6B;
 
+            IcePalaceWallPlane.Install(outRom,context);
             return true;
         }
     }
