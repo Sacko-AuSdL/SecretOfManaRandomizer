@@ -11,7 +11,7 @@ namespace SoMRandomizer.processing.common
         const string Plan = "AcceptedNativeDoomBoss";
         public static readonly byte[] Bosses = { 0x57, 0x5B, 0x62, 0x6D, 0x5A, 0x5E, 0x60, 0x65, 0x71, 0x79, 0x64, 0x72, 0x66, 0x63, 0x78, 0x74, 0x7D, 0x80, 0x81, 0x70, 0x5F, 0x59, 0x68, 0x69, 0x7B, 0x5D, 0x76, 0x5C, 0x6B, 0x6F, 0x73, 0x75, 0x77, 0x6E };
         public static readonly int[] GateEvents = { 0x6BC, 0x6BD, 0x6BE };
-        public static bool Supports(byte boss) { return Bosses.Contains(boss); }
+        public static bool Supports(byte boss) { return Bosses.Contains(boss) || boss==0x6A || boss==0x7C; }
         public static int Boss(RandoContext c) { return c.workingData.hasSetting(Plan) ? c.workingData.getInt(Plan) : -1; }
         public static bool Has(RandoContext c) { return Boss(c) >= 0; }
         internal static void Prepare(RandoContext c, IDictionary<VanillaBossMaps.VanillaBossMap, byte> assignments)

@@ -10,7 +10,8 @@ public static class NativeBlackSlimeClearPresentation {
  }
  public static void Prepare(byte[] r,RandoContext c,int map,int boss,bool transientAftermath=false){
   int first=VanillaMapUtil.getObjectOffset(r,map),end=VanillaMapUtil.getObjectOffset(r,map+1);var data=r.Skip(first).Take(end-first).ToArray();
-  if(data.Length!=16||boss!=0)throw new InvalidOperationException("Native cleared presentation requires a reviewed single-object destination");
+  int expected=map==430?7:map==418||map==246||map==361||map==72||map==408?3:map==46||map==434?4:1;
+  if(data.Length!=8+expected*8||boss!=NativeBlackSlimePlacements.ObjectIndex(map))throw new InvalidOperationException("Native cleared presentation object ownership changed");
   if(boss<0||8+boss*8+8>data.Length)throw new InvalidOperationException("Invalid aftermath object owner");
   data[8+boss*8]=0;data[9+boss*8]=255;
   CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,data.Length);int at=c.workingOffset;data.CopyTo(r,at);c.workingOffset+=data.Length;c.workingData.setInt(Start+map,at+0xC00000);c.workingData.setInt(End+map,(at+data.Length)&65535);if(transientAftermath)c.workingData.setInt("BlackSlimeTransient"+map,1);

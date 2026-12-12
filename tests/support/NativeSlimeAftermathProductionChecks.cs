@@ -6,6 +6,18 @@ public static class NativeSlimeAftermathProductionChecks {
   string core=NativeBlackSlimeExpansionChecks.Run(o,r,g,control,cg,map,boss);var q=NativeBlackSlimePlacements.Rooms[map];Check(q.InPlace&&NativeBlackSlimePlacements.Supports(map,boss),"Not publicly enabled in-place execution");
   int copy=g.LastContext.workingData.getInt("BlackSlimeClearStart"+map)-0xC00000;int native=VanillaMapUtil.getObjectOffset(control,map);
   Check(r.Skip(copy).Take(8).SequenceEqual(control.Skip(native).Take(8)),"Aftermath header differs from native destination");
+  var objects=VanillaMapUtil.getObjects(control,map);int owner=NativeBlackSlimePlacements.ObjectIndex(map);
+  int end=g.LastContext.workingData.getInt("BlackSlimeClearEnd"+map);
+  Check(((copy+8+objects.Count*8)&65535)==end,"Aftermath object block truncated");
+  for(int n=0;n<objects.Count;n++)for(int k=0;k<8;k++){
+   // The defeated owner's species/position were already selected by BossSwaps
+   // before this snapshot; only its guaranteed invisibility matters afterward.
+   if(n==owner&&k>=2)continue;
+   byte expected=control[native+8+n*8+k];
+   if((map==325||map==408||map==434)&&k==4)expected&=0xF7;
+   if(n==owner||map==430&&n>=4){if(k==0)expected=0;if(k==1)expected=255;}
+   Check(r[copy+8+n*8+k]==expected,"Aftermath NPC/object record changed: "+n+":"+k);
+  }
   foreach(int state in new[]{q.Completed-1,q.Completed,15})foreach(int type in new[]{2,13,15}){
    var a=Load(control,map,q.Flag,state,type);var b=Load(r,map,q.Flag,state,type);bool restored=state>=q.Completed||type==13;
    Check(b.Cpu.Read(0x7ECF0B,1)==(type==13?2:state<q.Completed?15:type),"Death policy/transition ownership differs");

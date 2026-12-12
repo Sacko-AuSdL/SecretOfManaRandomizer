@@ -205,7 +205,7 @@ namespace SoMRandomizer.processing.common
                 // Static assessments describe the production contract, not the
                 // retained historical donor harness. Capture below additionally
                 // records the actual immutable per-seed construction binding.
-                if (context == null && reverse && (DoppelgangerEncounterExpansion.JehkBosses.Contains(boss) || NativeWallArenaPlacements.Supports(72,boss)))
+                if (context == null && reverse && (DoppelgangerEncounterExpansion.JehkBosses.Contains(boss) || NativeBlackSlimePlacements.Supports(72,boss) || NativeWallArenaPlacements.Supports(72,boss)))
                 {
                     kind = DoppelgangerEncounterExpansion.IsDirectJehk(boss) ? BossExecutionKind.Direct : BossExecutionKind.DonorCopy;
                     physical = kind == BossExecutionKind.Direct ? MAPNUM_DOPPEL_ARENA : DoppelgangerBossArenaRedirect.MANTIS_MAP;

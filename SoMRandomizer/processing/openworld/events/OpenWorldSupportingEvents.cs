@@ -1040,6 +1040,7 @@ namespace SoMRandomizer.processing.openworld.events
             TripleTonpoleBossArenaRedirect.patchEvents(context);
             NativeBlackSlimePlacements.PatchEvents(context);
             DoppelgangerBossArenaRedirect.patchEvents(context);
+            NativeBlackSlimePlacements.PatchJehkEvents(context);
 
             return true;
         }

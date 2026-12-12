@@ -442,6 +442,7 @@ namespace SoMRandomizer.processing.common
                 AcceptedDirectBossPlacements.Prepare(context,newBossNums);
             if (randoMode == OpenWorldSettings.MODE_KEY)
                 DoppelgangerEncounterExpansion.Configure(outRom, context, newBossNums);
+            if(randoMode==OpenWorldSettings.MODE_KEY&&NativeBlackSlimePlacements.Maps(context).Length!=0)NativeBlackSlimePlacements.AllocateStage(outRom,context);
 
             foreach (VanillaBossMap testMap in swapMaps)
             {

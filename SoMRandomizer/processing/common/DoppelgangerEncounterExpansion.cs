@@ -89,7 +89,7 @@ namespace SoMRandomizer.processing.common
         // Reuse the accepted lower-floor single-actor trial and completion shell.
         public static readonly byte[] OrdinaryJehkBosses = { 0x57,0x5A,0x60,0x62,0x63,0x64,0x65,0x66,0x72,0x78 };
         public static bool IsDirectJehk(byte boss)
-        { return NativeWallArenaPlacements.Supports(72,boss) || boss==0x80 || NativeSlimeArenaRendering.IsBg2Boss(boss) || OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_AXEBEAK || boss == BOSSID_BLUESPIKE || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_DRAGONWORM || boss == BOSSID_HYDRA || boss == BOSSID_BOREAL || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
+        { return NativeBlackSlimePlacements.Supports(72,boss) || NativeWallArenaPlacements.Supports(72,boss) || boss==0x80 || NativeSlimeArenaRendering.IsBg2Boss(boss) || OrdinaryJehkBosses.Contains(boss) || boss == BOSSID_AXEBEAK || boss == BOSSID_BLUESPIKE || boss == BOSSID_FROSTGIGAS || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS || boss == BOSSID_SNAPDRAGON || boss == BOSSID_SPIKEY || boss == BOSSID_KETTLEKIN || boss == BOSSID_TONPOLE || boss == BOSSID_GREATVIPER || boss == BOSSID_DRAGONWORM || boss == BOSSID_HYDRA || boss == BOSSID_BOREAL || boss == BOSSID_SPRINGBEAK || boss == BOSSID_TROPICALLO || boss == BOSSID_HEXAS || boss == BOSSID_JABBER; }
 
         // Imported single-actor native geometry uses the SAME importer already
         // used by the Doom/Shade adapters, not guessed Jehk collision compatibility.
@@ -152,7 +152,7 @@ namespace SoMRandomizer.processing.common
             // separate historical Frost donor harness when explicitly selected.
             if ((foreign.Length == 0 || foreign[0] == VanillaBossMaps.MANTISANT)
                 && (boss == 0x81 || context.frostJehkManualPilot)) return;
-            if ((!JehkBosses.Contains(boss)&&!NativeWallArenaPlacements.Supports(72,boss)&&!NativeSlimeArenaRendering.IsManualPrototype(context,72,boss)) || (foreign.Length != 0 && !SupportsShadows(foreign[0])))
+            if ((!JehkBosses.Contains(boss)&&!NativeBlackSlimePlacements.Has(context,72)&&!NativeWallArenaPlacements.Supports(72,boss)&&!NativeSlimeArenaRendering.IsManualPrototype(context,72,boss)) || (foreign.Length != 0 && !SupportsShadows(foreign[0])))
                 throw new InvalidOperationException("No audited Doppelganger encounter contract for selection.");
             var binding = new DoppelgangerEncounterExpansion(foreign.FirstOrDefault(), boss);
             binding.configuredNativeWall = NativeWallArenaPlacements.Has(context,72);
