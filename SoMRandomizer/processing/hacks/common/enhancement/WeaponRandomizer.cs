@@ -1044,7 +1044,7 @@ namespace SoMRandomizer.processing.hacks.common.enhancement
                     Logging.log("  weapon " + weaponNum + " [" + statusWeapon + "] name = " + chosenName + "; iters = " + iters, "spoiler");
 
                     allWeaponNames[weaponType].Add(chosenName);
-                    String weaponDesc = chosenSpec.description;
+                    String weaponDesc = context.workingData.getBool("weaponCraftingPrototype") ? "" : chosenSpec.description;
                     int numSpaces = 62 - weaponDesc.Length;
                     // skip empty description
                     if (numSpaces != 62)
@@ -1144,7 +1144,7 @@ namespace SoMRandomizer.processing.hacks.common.enhancement
                         }
 
                         if(thisCond.weaponDescription != null && thisCond.weaponDescription != "" && !descConditions.Contains(thisCond)
-                            && !(context.workingData.getBool("weaponCraftingPrototype") && thisCond.boostStat >= 0))
+                            && !(context.workingData.getBool("weaponCraftingPrototype") && (thisCond.boostStat >= 0 || thisCond.element != 0)))
                         {
                             weaponDesc += thisCond.weaponDescription;
                             descConditions.Add(thisCond);
