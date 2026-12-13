@@ -1143,7 +1143,8 @@ namespace SoMRandomizer.processing.hacks.common.enhancement
                             statEffects.Add(thisCond.boostStat);
                         }
 
-                        if(thisCond.weaponDescription != null && thisCond.weaponDescription != "" && !descConditions.Contains(thisCond))
+                        if(thisCond.weaponDescription != null && thisCond.weaponDescription != "" && !descConditions.Contains(thisCond)
+                            && !(context.workingData.getBool("weaponCraftingPrototype") && thisCond.boostStat >= 0))
                         {
                             weaponDesc += thisCond.weaponDescription;
                             descConditions.Add(thisCond);
