@@ -10,7 +10,7 @@ namespace SoMRandomizer.processing.openworld
     public static class WeaponCraftingRules
     {
         public const int WeaponCount=8, AttributeCount=5, PointLimit=5;
-        public const int InfusionPrice=5000, ResetPrice=1000, AttributeCap=99;
+        public const int InfusionPrice=5000, AttributeCap=99;
         public const int PayloadLength=48, SaveOffset=0x2D0, SaveLength=64;
         public static int AttributePrice(int alreadyAllocated)
         {
@@ -27,14 +27,21 @@ namespace SoMRandomizer.processing.openworld
         }
         // Call only from the opt-in runtime stage, after WeaponRandomizer has
         // published its optional permanent-element table. Preserve type flags,
-        // species damage, power, accuracy, status and every other table byte.
+        // species damage, power, accuracy, unrelated status and other table bytes.
         public static void PrepareNativeTables(byte[] rom,int generatedElementTable=-1)
         {
             const int start=0x101000,length=8*9*12;
             if(rom==null||rom.Length<start+length||generatedElementTable < -1 ||
                 generatedElementTable>=0&&(generatedElementTable<0x200000||generatedElementTable>rom.Length-72))
                 throw new ArgumentException("Invalid crafting table ownership.");
-            for(int form=0;form<72;form++){int at=start+form*12;rom[at+1]=0;rom[at+2]&=0xFC;}
+            for(int form=0;form<72;form++){
+                int at=start+form*12;rom[at+1]=0;rom[at+2]&=0xFC;
+                // Native weapon status payload, not the temporary Saber status.
+                // Remove elemental slow/stun/stone/snowman/poison/engulf only.
+                // Confusion and independent weapon accuracy/species/type fields survive.
+                int status=(rom[at+9]|rom[at+10]<<8)&~0x6454;
+                rom[at+9]=(byte)status;rom[at+10]=(byte)(status>>8);
+            }
             if(generatedElementTable>=0)Array.Clear(rom,generatedElementTable,72);
         }
         public static ushort WorldFingerprint(ushort nativeChecksum,byte slotGeneration,byte latestGeneration)
@@ -64,12 +71,6 @@ namespace SoMRandomizer.processing.openworld
                 if(!survivingJoinedSpell)return Result.NoSurvivingSpell;
                 if(gold<InfusionPrice)return Result.InsufficientGold;
                 Element=element;gold-=InfusionPrice;return Result.Success;
-            }
-            public Result Reset(ref int gold)
-            {
-                if(Allocated==0)return Result.NothingToReset;
-                if(gold<ResetPrice)return Result.InsufficientGold;
-                Array.Clear(points,0,points.Length);gold-=ResetPrice;return Result.Success;
             }
             public int Apply(int freshlyCalculatedAttribute,int attribute){return Math.Max(1,Math.Min(AttributeCap,freshlyCalculatedAttribute+Points(attribute)));}
             public byte AttackElement(byte temporarySaber){return temporarySaber!=0?temporarySaber:ElementBit(Element);}
