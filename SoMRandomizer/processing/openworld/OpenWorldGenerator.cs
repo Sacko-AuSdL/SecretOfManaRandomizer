@@ -115,6 +115,8 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new AcceptedDirectBossPlacements());
             // Arm enemies on map load; release after entry control and reaction time.
             addModeSpecificHack(new BossEntryDelay());
+            // Install accepted crafting after spell roles, save owners and native menu patches.
+            addModeSpecificHack(new WeaponCrafting());
             // show the seed as part of the intro menu screen
             // this needs to be the LAST thing since it's printing the state of our rng
             addModeSpecificHack(new TitleMenuSeedHashDisplay());
@@ -129,6 +131,9 @@ namespace SoMRandomizer.processing.openworld
             outRom[context.workingOffset++] = 0;
             // extract plando string into individual properties for other hacks
             PlandoUtils.processPlandoSetting(settings, context);
+            // WeaponRandomizer runs in common hacks; omit replaced descriptions before it executes.
+            if (settings.getBool(OpenWorldSettings.PROPERTYNAME_WEAPON_CRAFTING))
+                context.workingData.setBool("weaponCraftingPrototype", true);
             applyHacks(origRom, outRom, seed, settings, context);
         }
     }

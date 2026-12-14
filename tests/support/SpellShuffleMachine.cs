@@ -200,12 +200,14 @@ public sealed class SpellShuffleMachine
             case 0x19: L(A|Read(Abs()+Y,W)); break;
             case 0x0F: L(A|Read(O(3),W)); break;
             case 0x49: L(A^O(W)); break;
+            case 0x4F: L(A^Read(O(3),W)); break;
             case 0x45: L(A^Read(DP+O(1),W)); break;
             case 0x5D: L(A^Read(Abs()+X,W)); break;
             case 0x05: L(A|Read(DP+O(1),W)); break;
             case 0x25: L(A&Read(DP+O(1),W)); break;
             case 0x31: L(A&Read(DB*65536+Read(DP+O(1),2)+Y,W)); break; // AND (dp),Y: native palette fade
             case 0x3D: L(A&Read(Abs()+X,W)); break;
+            case 0x39: L(A&Read(Abs()+Y,W)); break;
             case 0x18: P&=~1; break;
             case 0x38: P|=1; break;
             case 0x69: Math(O(W),false); break;

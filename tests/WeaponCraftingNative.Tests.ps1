@@ -1,0 +1,18 @@
+param([string]$AssemblyPath='.codex-build/crafting-fix6-20261214/bin/SoMRandomizer.exe',[switch]$WriteRom,[switch]$Matrix,[string]$OutputRom='.codex-build/crafting-fix6-20261214/Weapon-Crafting-Native-Level20-Fix6-Final.sfc',[string]$ArtifactDirectory='.codex-build/crafting-production-20261214/native')
+$ErrorActionPreference='Stop';New-Item -ItemType Directory -Path $ArtifactDirectory -Force|Out-Null;$a=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath).Path);$refs=@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)+@($a.Location)
+Add-Type -Path @('SpellShuffleTestGenerator.cs','WeaponCraftingDiagnostic.cs','DoppelgangerManualProfile.cs','DirectDiagnosticProfile.cs'|ForEach-Object{Join-Path (Join-Path $PSScriptRoot 'support') $_}) -ReferencedAssemblies $refs
+$native=[IO.File]::ReadAllBytes('D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc');$o=[byte[]]::new(0x400000);[Array]::Copy($native,$o,$native.Length)
+$common=[SoMRandomizer.config.settings.CommonSettings]::new();$common.set('mode','open');$common.set('testOnly','yes');$s=[SoMRandomizer.config.settings.OpenWorldSettings]::new($common);[DirectDiagnosticProfile]::Configure($s);$s.set('opStartGold','65535')
+foreach($p in @(@('opBosses','random'),@('opGoal','vshort'),@('opFlammieDrumInLogic','yes'),@('opDisableHints','yes'),@('opBoyRole','OGgirl'),@('opGirlRole','OGsprite'),@('opSpriteRole','OGgirl'),@('spellShuffle','party'),@('opDifficulty','easy'),@('spellRemoval','percentage'),@('spellRemovalPercent','50'),@('spellRemovalDistribution','balanced'),@('opAllWeaponOrbs','no'))){$s.set($p[0],$p[1])}
+$plan='P_fireGigas:Snow-Dragon;';foreach($item in @('Glove','Sword','Axe','Spear','Whip','Bow','Boomerang','Javelin','Undine','Gnome','Sylphid','Salamando','Lumina','Shade','Luna','Dryad','Flammie-Drum')){$plan+='p_(Start-with):'+$item+';'};$s.set('plandoSettings',$plan)
+$g=[WeaponCraftingDiagnostic]::new();$r=[byte[]]$o.Clone();$seed='Weapon-Crafting-Native-20261213';if(-not$g.generate($o,$r,$seed,$s)){throw (([SoMRandomizer.logging.Logging]::specificMessageTypeLoggers['general'].logMessages|Select-Object -Last 3)-join ' ')}
+Add-Type -Path @('SpellShuffleMachine.cs','WeaponCraftingNativeChecks.cs','WeaponCraftingNativeMatrixChecks.cs','WeaponCraftingUiChecks.cs'|ForEach-Object{Join-Path (Join-Path $PSScriptRoot 'support') $_}) -ReferencedAssemblies $refs
+[WeaponCraftingNativeChecks]::Run($r,$g.LastContext,$seed)
+[WeaponCraftingUiChecks]::Run($r,$g.LastContext)
+if($Matrix){[WeaponCraftingNativeMatrixChecks]::Run($native)}
+$path=Join-Path $pwd $OutputRom;if($WriteRom){if(Test-Path $path){throw 'Preserving existing ROM'};[IO.File]::WriteAllBytes($path,$r);Get-FileHash $path -Algorithm SHA256}
+$g.LastContext.workingData.keysStartingWith('weaponCrafting')|ForEach-Object{$_+'='+$g.LastContext.workingData.get($_)}|Set-Content (Join-Path $ArtifactDirectory 'hooks.txt')
+@{Seed=$seed;Entries=@([SoMRandomizer.processing.openworld.SpellAvailability]::Entries($g.LastContext)|ForEach-Object{@{Slot=$_.CharacterSlot;Destination=$_.DestinationId;Element=$_.Element;Name=$g.LastContext.namesOfThings.getOriginalName([SoMRandomizer.processing.hacks.common.util.NamesOfThings]::INDEX_SPELLS_START+$_.SpellId)}})}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $ArtifactDirectory 'spells.json')
+'PASS complete diagnostic generation; owners='+$g.LastContext.bossEncounters.Bindings.Count
+
+$diagnosticHash=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($r))).Replace('-','');if($diagnosticHash-ne'C6506F38C9AE3059E3A2BC2041C378B80F1A429B99F866E7319B9A4932AEDD1F'){throw 'Accepted Fix6 diagnostic changed'};'PASS byte-identical accepted Fix6 diagnostic: '+$diagnosticHash

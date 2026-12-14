@@ -1,0 +1,16 @@
+[
+  {
+    "Case": 0,
+    "Enabled": false,
+    "Hash": "FBCE8D85EDCEA110963B523621B32B8EF3F03495F66C474F4F05F703C02D38AC",
+    "Installed": false,
+    "Owners": 38
+  },
+  {
+    "Case": 1,
+    "Enabled": false,
+    "Hash": "A3B7FD803542B362B39EFCC4524691D9C0295B3261B16A927D1A483E51260CBF",
+    "Installed": false,
+    "Owners": 38
+  }
+]

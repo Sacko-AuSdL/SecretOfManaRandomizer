@@ -74,6 +74,7 @@ namespace SoMRandomizer.config.settings
         public const string PROPERTYVALUE_SHOW_UPPER_LAND_ORB_REQUIREMENT_ON = "on";
         public const string PROPERTYNAME_CRYSTAL_ORB_WEAPON_BREAKING = "crystalOrbWeaponBreaking";
         public const string PROPERTYNAME_SPELL_SHUFFLE = "spellShuffle";
+        public const string PROPERTYNAME_WEAPON_CRAFTING = "weaponCrafting";
         public const string PROPERTYNAME_SPELL_REMOVAL = "spellRemoval";
         public const string PROPERTYNAME_SPELL_REMOVAL_AMOUNT = "spellRemovalAmount";
         public const string PROPERTYNAME_SPELL_REMOVAL_PERCENT = "spellRemovalPercent";
@@ -135,6 +136,7 @@ namespace SoMRandomizer.config.settings
             setInitial(PROPERTYNAME_SPELL_REMOVAL_PERCENT, 25.0, 0, 100, 0);
             setInitial(PROPERTYNAME_SPELL_REMOVAL_DISTRIBUTION, new string[] { "random", "balanced" }, new string[] { "Random", "Balanced" }, "random");
             setInitial(PROPERTYNAME_SPELL_REMOVAL_MANA, true);
+            setInitial(PROPERTYNAME_WEAPON_CRAFTING, false);
             setInitial(PROPERTYNAME_SPELL_SHUFFLE,
                 new string[] { PROPERTYVALUE_SPELL_SHUFFLE_OFF, PROPERTYVALUE_SPELL_SHUFFLE_PER_CHARACTER, PROPERTYVALUE_SPELL_SHUFFLE_PARTY },
                 new string[] { "Off", "Per Character", "Party Shuffle" }, PROPERTYVALUE_SPELL_SHUFFLE_OFF);
