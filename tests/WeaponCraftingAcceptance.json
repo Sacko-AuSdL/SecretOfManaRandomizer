@@ -60,6 +60,25 @@
       "productionEnabled": false,
       "remainingAcceptance": "Fix6 cold-start reliability, presentation and revised purchase navigation",
       "source": "User Fix5 feedback in this chat"
+    },
+    {
+      "diagnostic": "Weapon-Crafting-Native-Level20-Fix6-Final.sfc",
+      "sha256": "C6506F38C9AE3059E3A2BC2041C378B80F1A429B99F866E7319B9A4932AEDD1F",
+      "reportedDate": "2026-12-14",
+      "reportedManualChecksPassed": 12,
+      "reportedManualChecksTotal": 13,
+      "status": "fully manually accepted for production, including explicit cosmetic compromise",
+      "accepted": [
+        "first-entry freeze resolved",
+        "native menu navigation and readable labels",
+        "framed purchase confirmation",
+        "repeated same-weapon attribute purchases",
+        "elemental infusion and return navigation",
+        "current weapon-status presentation as-is",
+        "all 24 previously accepted gameplay checks remain valid"
+      ],
+      "acceptedLimitation": "Minor remaining character sprite/palette imperfections are explicitly accepted as cosmetic. No further menu or weapon-status redesign requested.",
+      "source": "User final Weapon Crafting Fix6 acceptance in this chat"
     }
   ]
 }
