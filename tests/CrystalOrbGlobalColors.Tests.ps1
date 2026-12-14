@@ -1,0 +1,18 @@
+param([string]$AssemblyPath='.codex-build/orb-weapon-production-20261214/bin/SoMRandomizer.exe',[string]$ArtifactDirectory='.codex-build/orb-weapon-production-20261214/global',[switch]$RenderFixtures)
+$ErrorActionPreference='Stop';New-Item -ItemType Directory -Path $ArtifactDirectory -Force|Out-Null;$a=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath).Path);$refs=@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)+@($a.Location)
+Add-Type -Path @('SpellShuffleMachine.cs','CrystalOrbGlobalColorChecks.cs','SpellShuffleTestGenerator.cs','DirectDiagnosticProfile.cs','DoppelgangerManualProfile.cs'|ForEach-Object{Join-Path (Join-Path $PSScriptRoot 'support') $_}) -ReferencedAssemblies $refs
+$native=[IO.File]::ReadAllBytes('D:/views/tools/bots/Secret of Mana (US) (1993) (Action Role Playing Game) (Super Nes).sfc');[CrystalOrbGlobalColorChecks]::Run($native)
+if($RenderFixtures){foreach($enabled in @($true,$false)){
+ $common=[SoMRandomizer.config.settings.CommonSettings]::new();$common.set('mode','open');$common.set('testOnly','yes');$s=[SoMRandomizer.config.settings.OpenWorldSettings]::new($common);[DirectDiagnosticProfile]::Configure($s)
+ foreach($p in @(@('opBosses','random'),@('opGoal','vshort'),@('opFlammieDrumInLogic','yes'),@('opDisableHints','yes'),@('spellShuffle','party'),@('weaponCrafting','yes'),@('spellRemoval','percentage'),@('spellRemovalPercent','25'),@('crystalOrbWeaponBreaking','on'),@('opGPEleRando','yes'))){$s.set($p[0],$p[1])}
+ $plan='';foreach($item in @('Glove','Sword','Axe','Spear','Whip','Bow','Boomerang','Javelin','Undine','Gnome','Sylphid','Salamando','Lumina','Shade','Luna','Dryad','Flammie-Drum')){$plan+='p_(Start-with):'+$item+';'};$s.set('plandoSettings',$plan)
+ $g=[CrystalOrbGlobalColorGenerator]::new();$g.Colors=$enabled;$r=[byte[]]::new(0x400000);[Array]::Copy($native,$r,$native.Length);$o=[byte[]]$r.Clone();if(-not$g.generate($o,$r,'Orb-Global-Coverage-20261214',$s)){throw (([SoMRandomizer.logging.Logging]::specificMessageTypeLoggers['general'].logMessages|Select-Object -Last 3)-join ' ')}
+ $label=if($enabled){'weapon'}else{'control'};$path=Join-Path $ArtifactDirectory ($label+'.sfc');if(Test-Path $path){throw 'Preserving fixture'};[IO.File]::WriteAllBytes([IO.Path]::GetFullPath($path),$r)
+ $g.LastContext.workingData.keysStartingWith('orbGlobalEntry')|ForEach-Object{$_+'='+$g.LastContext.workingData.get($_)}|Set-Content (Join-Path $ArtifactDirectory ($label+'-entries.txt'))
+ [SoMRandomizer.processing.hacks.openworld.CrystalOrbRequirements]::getResolvedRequirements($g.LastContext).Values|ForEach-Object{[pscustomobject]@{Map=$_.MapNumber;Site=$_.RouteName;Type=$_.Type.ToString();Value=$_.Value}}|ConvertTo-Json|Set-Content (Join-Path $ArtifactDirectory ($label+'-requirements.json'))
+ $g.LastContext.workingData.keysStartingWith('crystalOrbWeaponColors')|ForEach-Object{$_+'='+$g.LastContext.workingData.get($_)}|Set-Content (Join-Path $ArtifactDirectory ($label+'-hooks.txt'))
+ $entries=([CrystalOrbGlobalColorGenerator]::RenderMaps|ForEach-Object{'{'+$_+','+$g.LastContext.workingData.getInt('orbGlobalEntry'+$_)+','+[SoMRandomizer.processing.hacks.openworld.CrystalOrbRequirements]::getResolvedRequirements($g.LastContext)[$_].Value+'}'}) -join ','
+ $table=if($enabled){$g.LastContext.workingData.getInt([SoMRandomizer.processing.hacks.openworld.CrystalOrbWeaponColors]::OrbTable)}else{'nil'}
+ ('orbGlobalFixture={label="'+$label+'",table='+$table+',entries={'+$entries+'}}'+[Environment]::NewLine+[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'support/CrystalOrbGlobalColors.lua')))|Set-Content (Join-Path $ArtifactDirectory ($label+'.lua'))
+ 'PASS global '+$label+' fixture '+(Get-FileHash $path -Algorithm SHA256).Hash
+}}

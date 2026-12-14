@@ -1,0 +1,24 @@
+{
+  "Feature": "Crystal Orb Weapon Colors",
+  "AcceptedOn": "2026-12-14",
+  "AcceptedROM": "Crystal-Orb-Weapon-Colors-Level20-Visual-Prototype1-Final.sfc",
+  "SHA256": "DCC0A34DAA54FA306D5B98C9F46B9704D875F1A5B522D1B3A0204C0838C83B35",
+  "ManualVisualAcceptance": {
+    "EightWeaponIdentities": true,
+    "GrandPalaceRoomPalettes": true,
+    "StaticWeaponRoomPaletteCyclingAccepted": true
+  },
+  "RepresentativeManualGameplayPassed": true,
+  "EveryIndividualActivationCombinationManuallyTested": false,
+  "RequiresPaletteRedesign": false,
+  "WeaponIdentities": {
+    "Glove": "Rose quartz",
+    "Sword": "Steel / blue-grey",
+    "Axe": "Copper",
+    "Spear": "Crimson",
+    "Whip": "Indigo",
+    "Bow": "Turquoise",
+    "Boomerang": "Cobalt",
+    "Javelin": "Orchid"
+  }
+}
