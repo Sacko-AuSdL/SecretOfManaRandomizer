@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "diagnostic": "Weapon-Crafting-Native-Level20-Fix3.sfc",
+      "sha256": "EBEA3AB1BA01543D778EB02496E2929E05771674C5A8FA924B0C90FBB2E8620B",
+      "status": "partial; superseded by Fix4",
+      "accepted": ["basic attribute purchases", "independent weapon properties", "preservation through normal forging"],
+      "unresolvedAtThatTime": ["menu usability", "legacy elemental statuses/descriptions", "diagnostic Seed-state ambiguity"]
+    },
+    {
+      "diagnostic": "Weapon-Crafting-Native-Level20-Fix4.sfc",
+      "sha256": "C00F9344E6422A93E86BD354B549643E3925B9328D461F7767F21616D4679F77",
+      "reportedDate": "2026-12-14",
+      "reportedManualChecksPassed": 24,
+      "status": "all gameplay checks manually accepted; UI polish requested before production",
+      "accepted": [
+        "native weapon and crafting-ring navigation",
+        "elemental spirit selection",
+        "direct return to weapon selection after purchases",
+        "cancellation and back navigation",
+        "permanent attributes without reset",
+        "missing Seed and missing spell eligibility",
+        "prices and point limits",
+        "attributes and affinities retained through normal forging",
+        "legacy elemental affinity/status removal",
+        "actual elemental damage",
+        "temporary Saber precedence and restoration",
+        "equipment switching",
+        "save/reset/Continue",
+        "fullscreen weapon-status restoration during BG2 combat"
+      ],
+      "productionEnabled": false,
+      "remainingAcceptance": "Fix5 visual presentation and usability; no reopening of accepted mechanics",
+      "source": "User's Weapon Crafting Fix4 manual feedback in this chat"
+    }
+  ]
+}
