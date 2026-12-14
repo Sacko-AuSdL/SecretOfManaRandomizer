@@ -117,6 +117,8 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new BossEntryDelay());
             // Install accepted crafting after spell roles, save owners and native menu patches.
             addModeSpecificHack(new WeaponCrafting());
+            // Accepted weapon Orb identities; room tints remain Grand Palace-only.
+            addModeSpecificHack(new CrystalOrbWeaponColors());
             // show the seed as part of the intro menu screen
             // this needs to be the LAST thing since it's printing the state of our rng
             addModeSpecificHack(new TitleMenuSeedHashDisplay());

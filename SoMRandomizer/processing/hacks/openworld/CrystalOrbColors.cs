@@ -18,7 +18,8 @@ namespace SoMRandomizer.processing.hacks.openworld
         // Vanilla initializes $7E:A1CA to 0x1C before the target-name writer runs.
         internal const int MAX_TARGET_NAME_LENGTH = 28;
         // Analyzer-style $80 means no elemental family while retaining the Orb color effect.
-        // Use it for every SpecificWeapon requirement so weapon Orbs share one neutral palette.
+        // SpecificWeapon keeps this neutral Analyzer state; CrystalOrbWeaponColors
+        // supplies its accepted visible sprite palette without a magic-family tint.
         internal const byte SPECIFIC_WEAPON_ORB_COLOR = 0x80;
         protected override string getName()
         {

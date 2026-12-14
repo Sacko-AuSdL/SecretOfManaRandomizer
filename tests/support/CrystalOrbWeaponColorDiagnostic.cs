@@ -9,7 +9,7 @@ public sealed class CrystalOrbWeaponColorDiagnostic:SpellShuffleTestGenerator
   protected override string getName(){return "Diagnostic weapon Orb coverage";}
   protected override bool process(byte[] o,byte[] r,string seed,RandoSettings s,RandoContext c){CrystalOrbRequirements.resolveAndStore(s,c);for(int i=0;i<8;i++){c.workingData.setInt("crystalOrbRequirementType"+Maps[i],1);c.workingData.setInt("crystalOrbRequirementValue"+Maps[i],i);}return true;}
  }
- public CrystalOrbWeaponColorDiagnostic(){var steps=(List<RandoProcessor>)typeof(RomGenerator).GetField("modeSpecificHacks",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(this);steps.Insert(steps.FindIndex(x=>x is CrystalOrbWeaponBreaking),new Bind());}
+ public CrystalOrbWeaponColorDiagnostic(){var steps=(List<RandoProcessor>)typeof(RomGenerator).GetField("modeSpecificHacks",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(this);steps.RemoveAll(p=>p.GetType().Name=="CrystalOrbWeaponColors");steps.Insert(steps.FindIndex(x=>x is CrystalOrbWeaponBreaking),new Bind());}
  static void Guide(byte[] o,byte[] r,int map,int slot,int x,int y,int ev){var n=VanillaMapUtil.getObjects(o,91)[0];n.setAlwaysVisible();n.setFrozen(true);n.setLayer2Collision(false);n.setXpos((byte)x);n.setYpos((byte)y);n.setEvent((ushort)ev);VanillaMapUtil.putObject(r,n,map,slot);}
  protected override void generate(byte[] o,byte[] r,string seed,RandoSettings s,RandoContext c)
  {

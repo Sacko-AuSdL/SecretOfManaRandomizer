@@ -28,7 +28,7 @@ public static class CrystalOrbWeaponColorChecks
   // The actual per-word map palette loader preserves native indexing and flags
   // across all seven BG banks, excluding transparent entry gaps added by vanilla.
   foreach(int map in new[]{420,421,422,423,424,425,426,291}){int h=VanillaMapUtil.getObjectOffset(rom,map),baseIndex=rom[h+1]&127;Check((rom[h+1]&128)==0,"Weapon room animation overwrites tint");for(int n=0;n<210;n+=2){var m=new SpellShuffleMachine(rom){X=baseIndex*210+n,Y=0x22,P=0x41,DB=0};m.Write(0x7E00DC,map,2);m.Run(c.workingData.getInt(CrystalOrbWeaponColors.RoomHook));int expected=rom[rooms+reqs[map].Value*210+n]|rom[rooms+reqs[map].Value*210+n+1]<<8;Check(m.A==expected&&m.X==baseIndex*210+n&&m.Y==0x22&&(m.P&0x41)==0x41,"Room loader contract");}}
-  // No production activation; feature Off / no weapon routes changes zero bytes,
+  // Historical explicit diagnostic gate / no weapon routes change zero bytes,
   // no pointers, no events, no allocation and no RNG draws.
   var raw=(byte[])rom.Clone();var off=new RandoContext{workingOffset=0x200000};Check(!CrystalOrbWeaponColors.Install(raw,off)&&raw.SequenceEqual(rom)&&off.workingOffset==0x200000,"Gate Off modified ROM");off.workingData.setBool(CrystalOrbWeaponColors.Gate,true);Check(!CrystalOrbWeaponColors.Install(raw,off)&&raw.SequenceEqual(rom),"No-weapons changed native rendering");
   Console.WriteLine("PASS weapon Orb/room native instruction checks: "+checks+" assertions; fifteen-entry ownership; player/NPC/native fallbacks; gate Off exact");

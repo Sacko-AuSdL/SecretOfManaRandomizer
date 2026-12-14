@@ -1,0 +1,33 @@
+using System;using System.Linq;using System.Collections.Generic;using System.Reflection;
+using SoMRandomizer.processing;using SoMRandomizer.config.settings;using SoMRandomizer.processing.common;using SoMRandomizer.processing.hacks.openworld;using SoMRandomizer.processing.openworld;
+public sealed class CrystalOrbProductionGenerator:OpenWorldGenerator
+{
+ public RandoContext Context;
+ sealed class MagicOnly:RandoProcessor
+ {
+  protected override string getName(){return "Test Magic-only resolved requirements";}
+  protected override bool process(byte[] o,byte[] r,string seed,RandoSettings s,RandoContext c){var req=CrystalOrbRequirements.resolveAndStore(s,c);var elements=SoMRandomizer.processing.ElementSwaps.getCrystalOrbElementMap(c);foreach(int map in req.Keys){c.workingData.setInt("crystalOrbRequirementType"+map,0);c.workingData.setInt("crystalOrbRequirementValue"+map,elements[map]);}return true;}
+ }
+ public CrystalOrbProductionGenerator(bool omitColors,bool magicOnly){var steps=(List<RandoProcessor>)typeof(RomGenerator).GetField("modeSpecificHacks",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(this);if(omitColors)steps.RemoveAll(x=>x.GetType().Name=="CrystalOrbWeaponColors");if(magicOnly)steps.Insert(steps.FindIndex(x=>x is CrystalOrbWeaponBreaking),new MagicOnly());}
+ protected override void generate(byte[] o,byte[] r,string seed,RandoSettings s,RandoContext c){Context=c;base.generate(o,r,seed,s,c);}
+ public static string Compare(byte[] rom,RandoContext c,byte[] control,RandoContext cc,bool expectActive)
+ {
+  int count=0;Action<bool,string> check=(v,m)=>{count++;if(!v)throw new Exception(m);};var reqs=CrystalOrbRequirements.getResolvedRequirements(c);var others=CrystalOrbRequirements.getResolvedRequirements(cc);check(reqs.Count==others.Count,"Requirement count changed");foreach(var pair in reqs){var b=others[pair.Key];check(pair.Value.Type==b.Type&&pair.Value.Value==b.Value,"Requirement changed");}
+  var weapons=reqs.Values.Where(x=>x.Type==CrystalOrbRequirementType.SpecificWeapon).ToArray();check(c.workingData.hasSetting(CrystalOrbWeaponColors.OrbHook)==expectActive,"Production colour gate");check(expectActive==(weapons.Length>0),"Unexpected test weapon count");check(!c.workingData.hasSetting(CrystalOrbWeaponColors.Gate),"Diagnostic gate leaked into production");
+  foreach(string prefix in new[]{"orbDiagnostic","orbGlobalEntry","crystalOrbWeaponRoom","craftingDiagnostic"})check(c.workingData.keysStartingWith(prefix).Count==0,"Diagnostic state in production: "+prefix);
+  check(c.randomFunctional.Next()==cc.randomFunctional.Next(),"Functional RNG changed");check(c.replacementEvents.Count==cc.replacementEvents.Count,"Event count changed");foreach(var p in c.replacementEvents)check(p.Value.SequenceEqual(cc.replacementEvents[p.Key]),"Destination/progression event changed: "+p.Key);
+  check(c.replacementMapPieces.Count==cc.replacementMapPieces.Count,"Map-piece ownership changed");foreach(var p in c.replacementMapPieces)check(p.Value.SequenceEqual(cc.replacementMapPieces[p.Key]),"Map/collision piece changed");check(c.generatedMaps.Count==cc.generatedMaps.Count&&c.replacementDoors.Count==cc.replacementDoors.Count,"Diagnostic maps/doors in production");
+  foreach(var pair in reqs){int at=VanillaMapUtil.getObjectOffset(rom,pair.Key);var b=control.Skip(at).Take(8).ToArray();if(expectActive&&pair.Value.Type==CrystalOrbRequirementType.SpecificWeapon&&pair.Key>=420&&pair.Key<=426)b[1]&=127;check(rom.Skip(at).Take(8).SequenceEqual(b),"Unexpected environment change on map "+pair.Key);}
+  foreach(int at in new[]{0x185B1,0xEE7A,0x1FFE4})check(rom.Skip(at).Take(5).SequenceEqual(control.Skip(at).Take(5)),"Accepted spell/fullscreen hook changed");foreach(var range in new[]{new[]{0x81000,0x2000},new[]{0xC8000,119*210}})check(rom.Skip(range[0]).Take(range[1]).SequenceEqual(control.Skip(range[0]).Take(range[1])),"Shared native palette table changed");
+  if(!expectActive)check(rom.SequenceEqual(control),"No-weapons production output is not byte-identical");
+  foreach(var req in weapons){var m=new SpellShuffleMachine(rom){X=0x600,Y=0x456,P=0x20,DB=0x7E,EmulateMathHardware=true};m.Write(0x7E00DC,req.MapNumber,2);m.Write(0x7EE780,0x55,1);m.Write(0x7EE6F8,0xA2,2);m.Run(0xC1E022,true);for(int n=0;n<15;n++){int at=0x81000+0x55*30+n*2;check(m.Read(0x7E07A2+n*2,2)==CrystalOrbWeaponColors.Tint((ushort)(rom[at]|rom[at+1]<<8),req.Value),"Final production Orb hook/data overwritten");}}
+  check(c.bossEncounters.Bindings.Count==38,"Boss encounter ownership changed");return "PASS production equivalence: "+count+" checks; weapons="+weapons.Length+" installed="+expectActive;
+ }
+ public static string Scope(byte[] native)
+ {
+  var r=new byte[0x400000];Array.Copy(native,r,native.Length);var common=new CommonSettings();var s=new OpenWorldSettings(common);s.set("crystalOrbWeaponBreaking","on");var c=new RandoContext{workingOffset=0x300000};c.workingData.setInt("crystalOrbRequirementsResolved",1);foreach(int map in new[]{291,420}){c.workingData.setInt("crystalOrbRequirementType"+map,1);c.workingData.setInt("crystalOrbRequirementValue"+map,2);}c.workingData.setBool("crystalOrbWeaponRoom291",true);
+  bool installed=(bool)typeof(CrystalOrbWeaponColors).GetMethod("process",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(new CrystalOrbWeaponColors(),new object[]{native,r,"scope",s,c});if(!installed)throw new Exception("Production installation requires diagnostic gate");int h=VanillaMapUtil.getObjectOffset(r,291),x=(r[h+1]&127)*210;var m=new SpellShuffleMachine(r){P=0,X=x,Y=0x22};m.Write(0x7E00DC,291,2);m.Run(c.workingData.getInt(CrystalOrbWeaponColors.RoomHook));if(m.A!=(native[0xC8000+x]|native[0xC8001+x]<<8))throw new Exception("Diagnostic room marker affected production");
+  var pRom=new byte[0x400000];Array.Copy(native,pRom,native.Length);var dRom=(byte[])pRom.Clone();var pc=new RandoContext{workingOffset=0x300000};var dc=new RandoContext{workingOffset=0x300000};foreach(var ctx in new[]{pc,dc}){ctx.workingData.setInt("crystalOrbRequirementsResolved",1);foreach(int map in new[]{41,420}){ctx.workingData.setInt("crystalOrbRequirementType"+map,1);ctx.workingData.setInt("crystalOrbRequirementValue"+map,7);}}dc.workingData.setBool(CrystalOrbWeaponColors.Gate,true);typeof(CrystalOrbWeaponColors).GetMethod("process",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(new CrystalOrbWeaponColors(),new object[]{native,pRom,"scope",s,pc});CrystalOrbWeaponColors.Install(dRom,dc);if(!pRom.SequenceEqual(dRom))throw new Exception("Production differs from accepted installer core");
+  return "PASS production room scope ignores diagnostic eighth-room marker; accepted/production emitted core identical";
+ }
+}

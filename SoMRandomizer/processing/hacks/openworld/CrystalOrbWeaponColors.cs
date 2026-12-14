@@ -1,3 +1,4 @@
+using SoMRandomizer.config.settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +9,7 @@ namespace SoMRandomizer.processing.hacks.openworld
 {
     // Accepted visual installer. No RNG, requirement, activation or save changes.
     // The explicit Install gate is retained for reproducing historical diagnostics.
-    public static class CrystalOrbWeaponColors
+    public sealed class CrystalOrbWeaponColors : RandoProcessor
     {
         public const string Gate = "crystalOrbWeaponColorsPrototype";
         public const string OrbHook = "crystalOrbWeaponColorsOrbHook";
@@ -49,9 +50,20 @@ namespace SoMRandomizer.processing.hacks.openworld
             for(int c=0;c<3;c++)result|=((((a>>(c*5))&31)*(31-part)+((z>>(c*5))&31)*part+15)/31)<<(c*5);
             return (ushort)result;
         }
+        protected override string getName(){return "Crystal Orb weapon colors";}
+        protected override bool process(byte[] original,byte[] output,string seed,RandoSettings settings,RandoContext context)
+        {
+            if(!CrystalOrbRequirements.isEnabled(settings))return false;
+            return InstallResolved(output,context,false);
+        }
+        // Historical diagnostic entry point, including its eighth test-only room.
         public static bool Install(byte[] rom,RandoContext c)
         {
             if(!c.workingData.hasSetting(Gate)||!c.workingData.getBool(Gate))return false;
+            return InstallResolved(rom,c,true);
+        }
+        private static bool InstallResolved(byte[] rom,RandoContext c,bool diagnosticRooms)
+        {
             if(c.workingData.hasSetting(OrbHook))throw new InvalidOperationException("Orb colors already installed");
             var requirements=CrystalOrbRequirements.getResolvedRequirements(c).Values
                 .Where(x=>x.Type==CrystalOrbRequirementType.SpecificWeapon).OrderBy(x=>x.MapNumber).ToArray();
@@ -81,7 +93,7 @@ namespace SoMRandomizer.processing.hacks.openworld
                 w.Label("value");w.B(0x7A,0xFA,0x28);w.W(0x09,0);w.L(0x5C,0xC1E05E);
             });
             Hook(rom,0x1E05A,0x5C,orb);c.workingData.setInt(OrbHook,orb);
-            var rooms=requirements.Where(x=>x.MapNumber>=420&&x.MapNumber<=426||c.workingData.hasSetting("crystalOrbWeaponRoom"+x.MapNumber)).ToArray();
+            var rooms=requirements.Where(x=>x.MapNumber>=420&&x.MapNumber<=426||(diagnosticRooms&&c.workingData.hasSetting("crystalOrbWeaponRoom"+x.MapNumber))).ToArray();
             if(rooms.Length==0)return true;
             int palettes=c.workingOffset;
             for(int weapon=0;weapon<8;weapon++)for(int n=0;n<210;n+=2){int at=0xC8000+92*210+n;ushort v=Tint((ushort)(rom[at]|rom[at+1]<<8),weapon);rom[c.workingOffset++]=(byte)v;rom[c.workingOffset++]=(byte)(v>>8);}
