@@ -4,8 +4,16 @@
       "diagnostic": "Weapon-Crafting-Native-Level20-Fix3.sfc",
       "sha256": "EBEA3AB1BA01543D778EB02496E2929E05771674C5A8FA924B0C90FBB2E8620B",
       "status": "partial; superseded by Fix4",
-      "accepted": ["basic attribute purchases", "independent weapon properties", "preservation through normal forging"],
-      "unresolvedAtThatTime": ["menu usability", "legacy elemental statuses/descriptions", "diagnostic Seed-state ambiguity"]
+      "accepted": [
+        "basic attribute purchases",
+        "independent weapon properties",
+        "preservation through normal forging"
+      ],
+      "unresolvedAtThatTime": [
+        "menu usability",
+        "legacy elemental statuses/descriptions",
+        "diagnostic Seed-state ambiguity"
+      ]
     },
     {
       "diagnostic": "Weapon-Crafting-Native-Level20-Fix4.sfc",
@@ -32,6 +40,26 @@
       "productionEnabled": false,
       "remainingAcceptance": "Fix5 visual presentation and usability; no reopening of accepted mechanics",
       "source": "User's Weapon Crafting Fix4 manual feedback in this chat"
+    },
+    {
+      "diagnostic": "Weapon-Crafting-Native-Level20-Fix5.sfc",
+      "sha256": "D2769C944D043BA6FBF06B26AF9615CD332CE51DCADF1EAC71104F24D4F80596",
+      "reportedDate": "2026-12-14",
+      "status": "partial UI improvement; not accepted for production",
+      "accepted": [
+        "text-based attribute ring direction",
+        "Fix4 24 gameplay acceptances remain valid"
+      ],
+      "unresolvedAtThatTime": [
+        "first Craft entry freeze",
+        "party overlap obscuring labels",
+        "inconsistent label colours and actor palette presentation",
+        "malformed Okay confirmation frame"
+      ],
+      "requestedNavigationChange": "Keep current weapon and selected attribute after a point purchase; return from infusion to the same weapon attribute ring",
+      "productionEnabled": false,
+      "remainingAcceptance": "Fix6 cold-start reliability, presentation and revised purchase navigation",
+      "source": "User Fix5 feedback in this chat"
     }
   ]
 }
