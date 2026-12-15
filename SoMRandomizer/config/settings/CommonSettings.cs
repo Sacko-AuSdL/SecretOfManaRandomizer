@@ -86,6 +86,8 @@ namespace SoMRandomizer.config.settings
 
         public CommonSettings()
         {
+            // Parsed option values are settings; their original textual envelope is not.
+            setApplicationLocal(PROPERTYNAME_ALL_ENTERED_OPTIONS, "");
             // default common settings
 
             // boolean settings
@@ -153,6 +155,7 @@ namespace SoMRandomizer.config.settings
             // enumerations
             setInitial(PROPERTYNAME_VERSION, new string[] { }, new string[] { }, RomGenerator.VERSION_NUMBER );
             setInitial(PROPERTYNAME_BUILD_DATE, new string[] { }, new string[] { }, "unknown");
+            setApplicationLocal(PROPERTYNAME_BUILD_DATE, "unknown");
             // selected game mode
             setInitial(PROPERTYNAME_MODE, new string[] {
                 // keys
@@ -183,6 +186,7 @@ namespace SoMRandomizer.config.settings
 
             // progress of longer running generation modes like ancient cave
             setInitial(PROPERTYNAME_CURRENT_PROGRESS, 0);
+            setApplicationLocal(PROPERTYNAME_CURRENT_PROGRESS, "0");
         }
     }
 }

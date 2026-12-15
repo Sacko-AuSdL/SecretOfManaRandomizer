@@ -25,6 +25,32 @@ namespace SoMRandomizer.config.settings
         private Dictionary<string, string> currents = new Dictionary<string, string>();
         private Dictionary<string, StringEnumEntrySettings> stringEnumEntrySettings = new Dictionary<string, StringEnumEntrySettings>();
         private Dictionary<string, DecimalEntrySettings> decimalValueEntrySettings = new Dictionary<string, DecimalEntrySettings>();
+        // Request wrappers, paths and UI progress are not Randomizer options.
+        // All other registered and dynamically supplied options are included.
+        private readonly HashSet<string> applicationLocal = new HashSet<string>(StringComparer.Ordinal);
+
+        public void setApplicationLocal(string key, string value)
+        { applicationLocal.Add(key); set(key, value); }
+
+        public bool isApplicationLocal(string key) { return applicationLocal.Contains(key); }
+
+        public Dictionary<string, string> canonicalValues()
+        {
+            return currents.Where(p => !applicationLocal.Contains(p.Key))
+                .ToDictionary(p => p.Key, p => canonicalValue(p.Key, p.Value), StringComparer.Ordinal);
+        }
+
+        public string canonicalValue(string key, string value)
+        {
+            StringEnumEntrySettings enumeration;
+            if (stringEnumEntrySettings.TryGetValue(key, out enumeration) &&
+                enumeration.optionValues.SequenceEqual(new[] { "yes", "no" }))
+                return boolToString(stringToBool(value));
+            if (decimalValueEntrySettings.ContainsKey(key))
+                return decimal.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture)
+                    .ToString("G29", CultureInfo.InvariantCulture);
+            return value;
+        }
 
         public bool hasSetting(string key)
         {

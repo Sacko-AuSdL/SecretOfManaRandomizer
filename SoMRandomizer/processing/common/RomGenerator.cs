@@ -259,8 +259,8 @@ namespace SoMRandomizer.processing.common
             }
 
             // this is just for logging later
-            commonSettings.set("SourceROMName", sourcePath);
-            commonSettings.set("TargetROMName", destPath);
+            commonSettings.setApplicationLocal("SourceROMName", sourcePath);
+            commonSettings.setApplicationLocal("TargetROMName", destPath);
 
             try
             {
@@ -298,6 +298,7 @@ namespace SoMRandomizer.processing.common
         public bool generate(byte[] origRom, byte[] outRom, String seed, RandoSettings settings)
         {
             RandoContext context = new RandoContext();
+            context.checksumSettings = SeedChecksum.Serialize(settings);
             string mode = settings.get(CommonSettings.PROPERTYNAME_MODE);
 
             // https://github.com/dotnet/coreclr/blob/release/1.1.0/src/mscorlib/src/System/Random.cs/

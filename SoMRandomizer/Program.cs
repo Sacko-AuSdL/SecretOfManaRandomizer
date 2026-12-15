@@ -132,7 +132,7 @@ namespace SoMRandomizer
                     OpenWorldSettings openWorldSettings = new OpenWorldSettings(commonSettings);
                     // set a few common options for the log that the UI normally sets
                     commonSettings.set(CommonSettings.PROPERTYNAME_MODE, OpenWorldSettings.MODE_KEY);
-                    commonSettings.set(CommonSettings.PROPERTYNAME_ALL_ENTERED_OPTIONS, cmdArgsProcessed["options"]);
+                    commonSettings.setApplicationLocal(CommonSettings.PROPERTYNAME_ALL_ENTERED_OPTIONS, cmdArgsProcessed["options"]);
                     commonSettings.set(CommonSettings.PROPERTYNAME_VERSION, RomGenerator.VERSION_NUMBER);
 
                     openWorldSettings.processNewSettings(allEntriesMap);

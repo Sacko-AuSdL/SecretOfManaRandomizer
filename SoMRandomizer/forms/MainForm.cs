@@ -495,7 +495,7 @@ namespace SoMRandomizer.forms
             p.romType = commonSettings.get(CommonSettings.PROPERTYNAME_MODE);
             
             // this is just for the log
-            commonSettings.set(CommonSettings.PROPERTYNAME_ALL_ENTERED_OPTIONS, txtOptions.Text);
+                commonSettings.setApplicationLocal(CommonSettings.PROPERTYNAME_ALL_ENTERED_OPTIONS, txtOptions.Text);
             commonSettings.set(CommonSettings.PROPERTYNAME_VERSION, RomGenerator.VERSION_NUMBER);
             propertyManager.closeAll();
             generalOptionsCategory.Hide();

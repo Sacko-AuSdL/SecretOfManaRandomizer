@@ -12,6 +12,7 @@ namespace SoMRandomizer.config.settings
     public abstract class RandoSettings : StringValueSettings
     {
         protected CommonSettings commonSettings;
+        internal CommonSettings Common { get { return commonSettings; } }
 
         public RandoSettings(CommonSettings commonSettings)
         {

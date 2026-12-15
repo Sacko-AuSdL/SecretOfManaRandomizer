@@ -7,10 +7,8 @@ using System.Collections.Generic;
 namespace SoMRandomizer.processing.hacks.openworld
 {
     /// <summary>
-    /// Display a hash of the seed on the file select screen.
-    /// This should always be the last hack applied for any mode it's used on, since it uses the same rng as the
-    /// rest of the rando generation, and it's intended to be a representation of the state of rando generation
-    /// at completion of the processing.
+    /// Display the canonical settings/seed fingerprint plus the existing final RNG verification.
+    /// Keep last: exactly the same eight RNG draws as the legacy implementation.
     /// </summary>
     /// 
     /// <remarks>Author: Moppleton</remarks>
@@ -31,12 +29,8 @@ namespace SoMRandomizer.processing.hacks.openworld
                 hash |= (r.Next() % 16);
             }
 
-            string hashString = "";
-            if (settings.getBool(CommonSettings.PROPERTYNAME_RACE_MODE))
-            {
-                hashString += "r";
-            }
-            hashString += hash.ToString("X").ToUpper();
+            string hashString = SeedChecksum.Compute(seed,
+                context.checksumSettings ?? SeedChecksum.Serialize(settings), (uint)hash);
 
             string seedShortened = seed;
             if (seedShortened.Length > 20)

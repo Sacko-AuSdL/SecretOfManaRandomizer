@@ -15,6 +15,8 @@ namespace SoMRandomizer.processing.common
     {
         // random used for functional stuff
         public Random randomFunctional;
+        // Canonical request snapshot, captured before generation resolves any values.
+        public string checksumSettings;
         // random used for cosmetic stuff; separate so that changing cosmetics will not impact functional rando
         public Random randomCosmetic;
         // vanilla rom
