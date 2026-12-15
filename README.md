@@ -1,6 +1,20 @@
 # Secret of Mana Randomizer
 It's a multi-mode randomizer for the SNES game Secret of Mana.
 
+## Alpha 0.1 Update 4
+
+The next community-test candidate includes all 1,444 individual Open World
+boss/location pairings, bounded repeated encounters, Todo/Southtown/Random starts,
+element-aware Spell Shuffle animations and palettes, Spell Removal, optional
+Weapon Crafting and weapon-colored Crystal Orbs. Crafting remains off by default.
+See the [Update 4 changelog](docs/releases/Alpha-0.1-Update-4.md),
+[player settings guide](docs/releases/Update-4-Player-Guide.md) and
+[known limitations](docs/releases/Update-4-Known-Issues.md).
+The settings-string schema remains `version=1.49`; the application release is
+`0.1.0-alpha.4`. Existing options can be imported, but identical ROMs across
+different application releases are not promised. Use the same binary and settings
+to reproduce a seed. Generated ROMs and saves are never distributed in the package.
+
 Features:
 - Open world randomizer - the current most popular mode. Grants Flammie Drum early, and randomly distributes spells, mana seeds, characters, etc. to various locations.
 - Vanilla randomizer - randomly swaps enemies, bosses, spells, etc. for a full vanilla run
@@ -17,9 +31,10 @@ I'll be posting releases, so unless you're actively working on the project, you 
 
 # Using
 
-The current verified production scope and deferred investigations are recorded in
-[ProjectClosure.json](tests/ProjectClosure.json). Historical Alpha preparation files
-remain available as release history; they are not current development gates.
+The current release scope is documented in the Update 4 links above.
+[ProjectClosure.json](tests/ProjectClosure.json) is a dated consolidation snapshot,
+not the current compatibility count. Historical Alpha preparation files remain
+available as release history; they are not current development gates.
 
 Instructions will be here eventually for how to use the rando.  For now join the discord and ask if you have questions.
 

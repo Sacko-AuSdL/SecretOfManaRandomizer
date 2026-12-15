@@ -97,6 +97,7 @@ namespace SoMRandomizer.forms
         public MainForm()
         {
             InitializeComponent();
+            Text += " - " + RomGenerator.RELEASE_NAME;
 
             commonSettings = new CommonSettings();
 

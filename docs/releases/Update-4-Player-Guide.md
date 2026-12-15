@@ -1,0 +1,59 @@
+# Update 4 player settings guide
+
+Extract the entire ZIP into a writable folder and run `SoMRandomizer.exe` on
+Windows with .NET Framework 4.6.2 or compatible later Framework installed. Supply
+your own unmodified US Secret of Mana ROM. No game ROM, music pack or save is
+included. Optional external music remains separate.
+
+Save the seed, full options string, generator version/hash and original generated
+ROM before playing. Share these privately with a savestate when reporting issues.
+Do not overwrite existing ROMs/saves. Default equipment, level, MP and supplies
+remain normal; this is not a diagnostic build.
+
+## Settings added or completed
+
+- **Boss Randomization**: Random and Plando support every individual boss/location
+  pair. Whole-seed repeated/resource protections still apply. Legacy Pairwise Swap
+  options are explicitly rejected by the UI; change `opBosses=swap` to
+  `opBosses=random` before importing. Other still-supported legacy options retain
+  the `version=1.49` schema.
+- **Starting Location** (`opStartingLocation`): `default`, `kakkara`, `iceCountry`,
+  `southtown`, `random`. Random resolves deterministically among valid existing
+  starts, subject to Flammie/goal restrictions. The resolved location is recorded
+  in seed/spoiler information.
+- **Spell Shuffle** (`spellShuffle`): `off`, `perCharacter`, `party`. Effective
+  elements determine accepted summon animations and spell colors automatically;
+  there is no separate color checkbox. Gameplay spell identity remains intact.
+- **Spell Removal** (`spellRemoval`): `off`, `fixed`, `random`, `percentage`.
+  `spellRemovalAmount` is the Fixed Amount; `spellRemovalPercent` is 0-100 and
+  rounds nearest with halves upward. Distribution is `random` or `balanced`.
+  `spellRemovalManaMagic` controls whether the two Mana Magic entries may be
+  removed. Requirements use actual surviving party spells and effective elements.
+- **Weapon Crafting** (`weaponCrafting=yes`): optional, **default `no`**. Visit
+  Watts for Forge Weapon / Customize Weapon / Leave. Crafted properties belong
+  to each weapon type, survive upgrades and saves, and use forged-rank points
+  capped at five. Purchases are permanent; replacement/eligibility and displayed
+  prices follow the accepted crafting rules. Temporary Saber overrides permanent
+  infusion, then restores it. Ordinary forge-cost settings do not set craft prices.
+- **Crystal Orb Shuffle** (`crystalOrbWeaponBreaking`): `off`, `on` (Mixed),
+  `weaponOnly`. All weapon Orbs receive their requirement color automatically.
+  Glove: pink; Sword: blue-grey; Axe: copper; Spear: crimson; Whip: indigo;
+  Bow: turquoise; Boomerang: cobalt; Javelin: magenta. Only Grand Palace also
+  recolors rooms. Elemental Orb/room colors are unchanged.
+
+Settings strings retain `version=1.49 mode=open`; Update 4 is application release
+`0.1.0-alpha.4`. Importing an old string does not guarantee an identical ROM to an
+older release. The starter options are ordinary randomized configurations, not
+fixed boss/item assignments or diagnostic grants.
+
+Report failures with reproducible details. The known-issues document distinguishes
+accepted cosmetic compromises from unconfirmed gameplay reports.
+
+## Building the bundled source
+
+Extract `Source/Alpha-0.1-Update-4-source.zip`, install a current .NET SDK on
+Windows and run `dotnet restore SoMRandomizer/SoMRandomizer.csproj --locked-mode`,
+then `dotnet build SoMRandomizer/SoMRandomizer.csproj -c Release --no-restore`.
+The package lock pins the reviewed graph; NuGet access is required unless those
+packages are already cached. Settings schema 1.49 is intentionally separate from
+assembly/file version 1.0.0.4 and public release 0.1.0-alpha.4.
