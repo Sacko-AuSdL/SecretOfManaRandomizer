@@ -36,7 +36,7 @@ public static class SeedChecksumChecks
         var baselineValues = SeedChecksum.Values(Settings());
         var covered = new HashSet<string>(StringComparer.Ordinal);
         foreach (var registry in SeedChecksum.Registries())
-        foreach (var pair in registry.canonicalValues())
+        foreach (var pair in registry.registeredDefaults())
         {
             Check(covered.Add(pair.Key), "Ambiguous duplicate setting: " + pair.Key);
             var changed = Settings(); changed.set(pair.Key, Alternate(registry, pair.Key, baselineValues[pair.Key]));
@@ -47,6 +47,9 @@ public static class SeedChecksumChecks
         }
         Check(Hash(Settings(), "different-seed") != baseline, "Seed absent");
         Check(Hash(Settings(), rng: 0x1234ABCE) != baseline, "Existing RNG verification absent");
+        bool rejected = false;
+        try { new CommonSettings().setApplicationLocal("spoilerLog", "no"); } catch (InvalidOperationException) { rejected = true; }
+        Check(rejected, "Registered option could be silently exempted from checksum");
         var c1 = new CommonSettings(); var c2 = new CommonSettings(); c1.set("mode", "open"); c2.set("mode", "open");
         var a = new OpenWorldSettings(c1); var b = new OpenWorldSettings(c2);
         a.set("weaponCrafting", "yes"); b.set("weaponCrafting", "true");
@@ -62,7 +65,7 @@ public static class SeedChecksumChecks
         c1.setApplicationLocal("allOptions", "acMusic=no");
         Check(Hash(a) != baseline, "Inactive-mode serialized option excluded");
         c1.setApplicationLocal("allOptions", "weaponCrafting=yes");
-        Check(Hash(a) == baseline, "Stale envelope overrode actual active setting");
+        Check(Hash(a) != baseline, "Conflicting serialized value silently excluded");
         c1.setApplicationLocal("allOptions", "mode=open version=1.49");
         foreach (string path in new[] { "SourceROMName", "TargetROMName", "WindowLeft" }) c1.setApplicationLocal(path, "local-a");
         c1.set("buildDate", "local timestamp"); c1.setInt("currentGenerateProgress", 88);
@@ -94,7 +97,7 @@ public static class SeedChecksumChecks
         var method = typeof(TitleMenuSeedHashDisplay).GetMethod("process", BindingFlags.Instance | BindingFlags.NonPublic);
         foreach (bool race in new[] { false, true })
         {
-            var s = Settings(); s.setBool("raceMode", race);
+            var s = Settings(); s.set("raceMode", race ? "yes" : "no");
             var context = new RandoContext { randomFunctional = new DotNet110Random(123), checksumSettings = SeedChecksum.Serialize(s) };
             var oracle = new DotNet110Random(123); uint component = 0; for (int i = 0; i < 8; i++) component = (component << 4) | (uint)(oracle.Next() % 16);
             var output = new byte[0x10000];

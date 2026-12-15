@@ -64,6 +64,32 @@ coexistence checks are rerun on RC2; their within-pool requests preserve RC1 ROM
 bytes. The RC1 package remains untouched. Follow-up evidence is under
 `.codex-build/alpha-update4-removal-cap-20261215/`.
 
+## RC3 complete settings checksum
+
+RC2 was manually accepted before this focused verification change. RC3 discovers
+and includes all 169 registered settings across every mode, plus extra serialized
+parameters. The registry-driven test passes 701 assertions covering per-setting
+mutations, inactive/cosmetic/spoiler values, full seed, Plando, order/default/alias
+equivalence, future options, application-local exclusions, rendered hash bytes and
+the unchanged eight RNG draws. Two additional actual UI checks confirm that
+nondefault inactive values serialize and round-trip correctly. No manually curated
+setting inclusion list exists.
+
+Release CLI integration and RC2/RC3 byte comparisons verify that gameplay bytes
+outside the title hash area are unchanged. Real Crafting Off/On checksums differ;
+reordered equivalent options produce identical ROMs. Previously accepted Crafting,
+spell, palette and menu behavior is reused rather than investigated again. See
+`Update-4-Checksum.md` for collision limits and
+`.codex-build/alpha-update4-checksum-rc3/` for focused evidence.
+
+Seven RC2/RC3 ROM comparisons passed outside offsets 0x33F0-0x348B, covering all
+six release CLI fixtures and the additional Crafting counterpart. Default Off
+checks as `482A3B92`, while the same seed with Crafting On checks as `83CE7B69`.
+Only the title area changes from RC2. The reordered/default-alias counterpart is
+fully byte-identical to the ordinary RC3 Crafting-On ROM. RC3 reuses RC2's unchanged
+feature coexistence and settings logs, explicitly marked as reused evidence;
+no complete individual-feature regression campaign was repeated.
+
 ## Acceptance evidence reused
 
 Existing manual gameplay/visual evidence is retained for boss families, repeated

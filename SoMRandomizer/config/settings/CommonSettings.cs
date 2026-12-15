@@ -154,7 +154,6 @@ namespace SoMRandomizer.config.settings
 
             // enumerations
             setInitial(PROPERTYNAME_VERSION, new string[] { }, new string[] { }, RomGenerator.VERSION_NUMBER );
-            setInitial(PROPERTYNAME_BUILD_DATE, new string[] { }, new string[] { }, "unknown");
             setApplicationLocal(PROPERTYNAME_BUILD_DATE, "unknown");
             // selected game mode
             setInitial(PROPERTYNAME_MODE, new string[] {
@@ -185,7 +184,6 @@ namespace SoMRandomizer.config.settings
                 "40");
 
             // progress of longer running generation modes like ancient cave
-            setInitial(PROPERTYNAME_CURRENT_PROGRESS, 0);
             setApplicationLocal(PROPERTYNAME_CURRENT_PROGRESS, "0");
         }
     }

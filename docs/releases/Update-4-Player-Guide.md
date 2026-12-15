@@ -10,6 +10,12 @@ ROM before playing. Share these privately with a savestate when reporting issues
 Do not overwrite existing ROMs/saves. Default equipment, level, MP and supplies
 remain normal; this is not a diagnostic build.
 
+RC3's Hash check includes all settings, including inactive/cosmetic/spoiler
+options, the full seed and existing RNG verification. Key ordering and equivalent
+legacy defaults are normalized. The eight hex characters are a short 32-bit
+fingerprint with possible collisions; full ROM SHA-256 identifies exact bytes.
+See the checksum document for details. RC2 and RC3 Hash checks intentionally differ.
+
 ## Settings added or completed
 
 - **Boss Randomization**: Random and Plando support every individual boss/location

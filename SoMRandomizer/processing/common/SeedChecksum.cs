@@ -24,8 +24,13 @@ namespace SoMRandomizer.processing.common
         }
 
         public static SortedDictionary<string, string> Values(RandoSettings settings)
+        { SortedDictionary<string, string> conflicts; return Resolve(settings, out conflicts); }
+
+        static SortedDictionary<string, string> Resolve(RandoSettings settings, out SortedDictionary<string, string> conflicts)
         {
+            conflicts = new SortedDictionary<string, string>(StringComparer.Ordinal);
             var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            var requested = new Dictionary<string, string>(StringComparer.Ordinal);
             var owners = new Dictionary<string, StringValueSettings>(StringComparer.Ordinal);
             foreach (var registry in Registries())
             foreach (var p in registry.canonicalValues())
@@ -47,13 +52,26 @@ namespace SoMRandomizer.processing.common
                 if (settings.Common.isApplicationLocal(key) || settings.isApplicationLocal(key)) continue;
                 string value = token.Substring(equals + 1);
                 StringValueSettings owner;
-                result[key] = owners.TryGetValue(key, out owner) ? owner.canonicalValue(key, value) : value;
+                result[key] = requested[key] = owners.TryGetValue(key, out owner) ? owner.canonicalValue(key, value) : value;
             }
             // Effective active/common values are authoritative if an API caller
             // retained a stale request string. Inactive-mode values come from
             // the complete serialized UI request above.
-            foreach (var p in settings.canonicalValues()) result[p.Key] = p.Value;
-            foreach (var p in settings.Common.canonicalValues()) result[p.Key] = p.Value;
+            var actual = settings.canonicalValues();
+            foreach (var p in settings.Common.canonicalValues()) actual[p.Key] = p.Value;
+            foreach (var p in actual)
+            {
+                StringValueSettings owner;
+                string value = owners.TryGetValue(p.Key, out owner) ? owner.canonicalValue(p.Key, p.Value) : p.Value;
+                string input;
+                if (requested.TryGetValue(p.Key, out input))
+                {
+                    string a = p.Key == OpenWorldSettings.PROPERTYNAME_PLANDO ? CanonicalPlando(input) : input;
+                    string b = p.Key == OpenWorldSettings.PROPERTYNAME_PLANDO ? CanonicalPlando(value) : value;
+                    if (a != b) conflicts[p.Key] = a;
+                }
+                result[p.Key] = value;
+            }
             foreach (string key in result.Keys.ToArray())
             {
                 StringValueSettings owner;
@@ -92,7 +110,16 @@ namespace SoMRandomizer.processing.common
         }
 
         public static string Serialize(RandoSettings settings)
-        { return Pack(w => { foreach (var p in Values(settings)) { w.Write(p.Key); w.Write(p.Value); } }); }
+        {
+            SortedDictionary<string, string> conflicts;
+            var values = Resolve(settings, out conflicts);
+            return Pack(w => {
+                w.Write(values.Count); foreach (var p in values) { w.Write(p.Key); w.Write(p.Value); }
+                // Inconsistent API requests still cover BOTH the effective value
+                // and every serialized value; nothing is silently exempted.
+                w.Write(conflicts.Count); foreach (var p in conflicts) { w.Write(p.Key); w.Write(p.Value); }
+            });
+        }
 
         public static string Compute(string seed, string canonicalSettings, uint rngVerification)
         {

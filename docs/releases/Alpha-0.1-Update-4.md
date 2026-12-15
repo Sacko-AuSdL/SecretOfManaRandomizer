@@ -39,6 +39,10 @@ historical working-tree experiments as released features.
   The exact failing combined-feature seed now passes the standalone application.
 - The pending reviewed System.Text.Json 8.0.6 dependency correction and package
   lock are committed (`8ab8415`); build inputs no longer depend on a dirty project.
+- RC3's eight-character Hash check covers the seed, all canonical settings and
+  Plando, plus the existing RNG verification. All 169 registered options are
+  mutation-tested automatically. No gameplay or additional RNG use is introduced;
+  see the checksum document for normalization and 32-bit collision limitations.
 - Pairwise Swap was retired from Open World; Random and Plando use the current
   compatibility model. Existing resource, singleton and encounter-capacity
   protections remain effective.

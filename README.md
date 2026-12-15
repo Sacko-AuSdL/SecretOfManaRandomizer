@@ -15,6 +15,11 @@ The settings-string schema remains `version=1.49`; the application release is
 different application releases are not promised. Use the same binary and settings
 to reproduce a seed. Generated ROMs and saves are never distributed in the package.
 
+RC3's eight-character [Hash check](docs/releases/Update-4-Checksum.md) includes the
+seed, all canonical Randomizer settings (including cosmetics, inactive options
+and Plando) and the existing RNG verification component. Its 32-bit collision
+limitations are documented; use full SHA-256 for exact ROM/package identity.
+
 Features:
 - Open world randomizer - the current most popular mode. Grants Flammie Drum early, and randomly distributes spells, mana seeds, characters, etc. to various locations.
 - Vanilla randomizer - randomly swaps enemies, bosses, spells, etc. for a full vanilla run

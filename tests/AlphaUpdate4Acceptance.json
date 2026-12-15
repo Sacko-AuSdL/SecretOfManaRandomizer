@@ -1,0 +1,9 @@
+{
+  "Release": "Alpha 0.1 Update 4",
+  "Candidate": "RC2",
+  "SHA256": "1134AE8B091437924EE0A786DBD8B1589427FD1404C5F66A1287583111CF5F16",
+  "ManuallyAccepted": true,
+  "UserReport": "RC2 has been manually tested and is accepted.",
+  "IndividualCheckCountsProvided": false,
+  "RC3Scope": "Canonical settings Hash check only; no gameplay changes. No new manual gameplay pass is claimed."
+}

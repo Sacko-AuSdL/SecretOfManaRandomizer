@@ -45,6 +45,12 @@ def main():
     assert len(results['Cases']) == 6 and all(c['Logic'] == 'passed' and c['CLIExit'] == 0 for c in results['Cases'])
     assert results['Cases'][2]['SHA256'] == results['Cases'][5]['SHA256']
     assert (base / 'framework-regression/results.json').exists()
+    checksum = None
+    if (source / 'SoMRandomizer/processing/common/SeedChecksum.cs').exists():
+        checksum = json.loads((base / 'checksum-coverage/results.json').read_text(encoding='utf-8-sig'))
+        assert checksum['SettingsCount'] == len(set(checksum['Settings'])) and checksum['SettingsCount'] > 0
+        equivalence = json.loads((base / 'gameplay-equivalence.json').read_text(encoding='utf-8-sig'))
+        assert equivalence['GameplayUnchanged'] and equivalence['OrderEquivalent'] and equivalence['CraftingHashesDiffer']
     for log in ['coexistence.log', 'crafting-settings.log', 'removal-settings.log']:
         text = (base / log).read_text(encoding='utf-8-sig')
         assert 'PASS' in text and not re.search(r'(?m)^\s*(Exception:|.*\.ps1:.*Error|FAIL)', text), log
@@ -88,8 +94,13 @@ def main():
             'docs/releases/Update-4-Known-Issues.md': 'KnownIssues.md',
             'docs/releases/Update-4-Player-Guide.md': 'PlayerGuide.md',
             'docs/releases/Update-4-Verification.md': 'Verification.md'}
+    if checksum:
+        docs['docs/releases/Update-4-Checksum.md'] = 'Checksum.md'
     for source_name, dest_name in docs.items():
         package[dest_name] = committed.read(source_name)
+    # Player ZIP uses flat document names; the source README retains repo links.
+    for source_name, dest_name in docs.items():
+        package['README.md'] = package['README.md'].replace(source_name.encode(), dest_name.encode())
     assets = json.loads((source / 'SoMRandomizer/obj/project.assets.json').read_text(encoding='utf-8-sig'))
     cache = Path(next(iter(assets['packageFolders'])))
     assert 'System.Text.Json/8.0.6' in assets['libraries']
@@ -128,6 +139,11 @@ def main():
                'Verification': 'See Verification.md; native Windows CLI plus reused manual acceptance',
                'DependencyRestore': 'Locked offline cache restore; no fresh online vulnerability audit claimed'}
     package['RELEASE.json'] = (json.dumps(release, indent=2) + '\n').encode()
+    if checksum:
+        release['ChecksumSettingsCovered'] = checksum['SettingsCount']
+        release['HashCheck'] = '8 uppercase hex digits; canonical seed/settings/Plando plus existing RNG verification; 32-bit collisions possible'
+        package['RELEASE.json'] = (json.dumps(release, indent=2) + '\n').encode()
+        package['ChecksumCoverage.json'] = (json.dumps(checksum, indent=2) + '\n').encode()
     for name, data in package.items():
         assert not any(x in {'tests', '.git', 'obj', 'bin', '.codex-build'} for x in Path(name).parts), name
         assert Path(name).suffix.lower() not in BLOCKED, name

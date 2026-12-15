@@ -248,12 +248,12 @@ namespace SoMRandomizer.config.ui
                 else
                 {
                     // The fixed magic percentage is meaningful only in Fixed mode. Include it
-                    // there even when it is the 75% default so saved/generated options fully
-                    // describe the selection; never serialize it as a Random-mode result.
+                    // there even at its default for legacy Fixed-mode strings.
+                    // Every nondefault setting is serialized, including inactive values.
                     bool fixedMagicPercentage = propertyName == CommonSettings.PROPERTYNAME_PLAYER_MAGIC_DAMAGE_PERCENT;
                     bool includeFixedMagicPercentage = fixedMagicPercentage &&
                         settings.get(CommonSettings.PROPERTYNAME_PLAYER_MAGIC_DAMAGE) == "fixed";
-                    if((!fixedMagicPercentage && value != defaultValue) || includeFixedMagicPercentage)
+                    if(value != defaultValue || includeFixedMagicPercentage)
                     {
                         opStr += propertyName + "=" + value + " ";
                     }

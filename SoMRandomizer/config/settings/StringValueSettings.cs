@@ -30,7 +30,13 @@ namespace SoMRandomizer.config.settings
         private readonly HashSet<string> applicationLocal = new HashSet<string>(StringComparer.Ordinal);
 
         public void setApplicationLocal(string key, string value)
-        { applicationLocal.Add(key); set(key, value); }
+        {
+            if (defaults.ContainsKey(key)) throw new InvalidOperationException("Registered Randomizer options cannot be application-local: " + key);
+            applicationLocal.Add(key); set(key, value);
+        }
+
+        public Dictionary<string, string> registeredDefaults()
+        { return new Dictionary<string, string>(defaults, StringComparer.Ordinal); }
 
         public bool isApplicationLocal(string key) { return applicationLocal.Contains(key); }
 
