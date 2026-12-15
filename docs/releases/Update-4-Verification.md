@@ -8,8 +8,10 @@ No release tag or publication has been performed.
 
 - Isolated **Release/net462** build: **0 errors, 25 existing compiler warnings**.
   Build source is exported committed code plus explicitly reviewed release
-  metadata, verified against the final commit before packaging. The dirty
-  development tree is not a build input.
+  metadata, verified against the final commit before packaging. Git's Windows
+  export may convert LF to CRLF; only that byte transformation is permitted.
+  The source archive contains the exact compiled bytes, and the manifest records
+  both exported and committed hashes. The dirty tree is not a build input.
 - Locked dependency restore passed from the existing package cache, resolving
   System.Text.Json 8.0.6. Embedded and loose JSON DLLs match that package.
   This is not a new live vulnerability audit; the initial sandbox feed attempt

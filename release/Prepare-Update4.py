@@ -33,6 +33,7 @@ def archive(entries):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--candidate', required=True)
+    p.add_argument('--check-only', action='store_true', help='Validate inputs without writing a candidate ZIP')
     args = p.parse_args()
     base = Path(args.candidate).resolve()
     assert base.is_relative_to(ROOT / '.codex-build'), 'Keep the candidate inside the workspace'
@@ -46,21 +47,31 @@ def main():
         text = (base / log).read_text(encoding='utf-8-sig')
         assert 'PASS' in text and not re.search(r'(?m)^\s*(Exception:|.*\.ps1:.*Error|FAIL)', text), log
     head = git('rev-parse', 'HEAD').decode().strip()
+    committed = zipfile.ZipFile(io.BytesIO(git('-c', 'core.autocrlf=false', 'archive', '--format=zip', 'HEAD')))
     tracked = git('ls-files', '-z', '--', 'SoMRandomizer', 'SoMRandomizer.sln', 'LICENSE', 'README.md', 'docs/releases').decode().split('\0')
     inputs = {}
+    canonical = {}
     for name in filter(None, tracked):
         assert not any(part in {'bin', 'obj', '.git', '.codex-build'} for part in Path(name).parts), name
-        data = git('show', 'HEAD:' + name)
+        data = committed.read(name)
+        canonical[name] = sha(data)
         # Compare actual compiler inputs, not the dirty development tree.
         if name.startswith('SoMRandomizer/') or name == 'SoMRandomizer.sln':
-            assert (source / name).read_bytes() == data, 'Built source differs from committed source: ' + name
+            built = (source / name).read_bytes()
+            if built != data:
+                assert Path(name).suffix.lower() in {'.cs', '.csproj', '.sln', '.resx', '.config', '.xml', '.txt', '.json', '.md'}, name
+                assert built.replace(b'\r\n', b'\n') == data.replace(b'\r\n', b'\n'), 'Built source differs from committed source: ' + name
+            # Bundle the exact bytes that were compiled, including Git's Windows
+            # archive line-ending conversion. No feature or binary substitutions.
+            data = built
         assert Path(name).suffix.lower() not in BLOCKED, name
         if Path(name).suffix.lower() in {'.cs', '.md', '.json', '.csproj', '.sln', '.config'}:
             assert not PRIVATE.search(data), 'Private path in source: ' + name
         inputs[name] = data
     manifest = {'Release': 'Alpha 0.1 Update 4', 'Version': '0.1.0-alpha.4',
                 'SettingsSchema': '1.49', 'SourceCommit': head,
-                'Files': [{'Path': n, 'SHA256': sha(b)} for n, b in sorted(inputs.items())]}
+                'ExportPolicy': 'Exact compiled bytes; CRLF/LF-only Git export conversion allowed and both hashes recorded',
+                'Files': [{'Path': n, 'SHA256': sha(b), 'CommittedSHA256': canonical[n]} for n, b in sorted(inputs.items())]}
     manifest_bytes = (json.dumps(manifest, indent=2) + '\n').encode()
     src_entries = dict(inputs)
     src_entries['RELEASE-SOURCE-MANIFEST.json'] = manifest_bytes
@@ -76,7 +87,7 @@ def main():
             'docs/releases/Update-4-Player-Guide.md': 'PlayerGuide.md',
             'docs/releases/Update-4-Verification.md': 'Verification.md'}
     for source_name, dest_name in docs.items():
-        package[dest_name] = git('show', 'HEAD:' + source_name)
+        package[dest_name] = committed.read(source_name)
     assets = json.loads((source / 'SoMRandomizer/obj/project.assets.json').read_text(encoding='utf-8-sig'))
     cache = Path(next(iter(assets['packageFolders'])))
     assert 'System.Text.Json/8.0.6' in assets['libraries']
@@ -121,6 +132,9 @@ def main():
         if Path(name).suffix.lower() in {'.md', '.json', '.txt'}:
             assert not PRIVATE.search(data), 'Private path in player package: ' + name
     package['SHA256SUMS.txt'] = (''.join(sha(b).lower() + '  ' + n + '\n' for n, b in sorted(package.items()))).encode()
+    if args.check_only:
+        print('PASS package preflight:', len(package), 'files;', len(inputs), 'verified committed/exported source inputs; dependency licenses and private-file exclusions')
+        return
     out = base / 'artifacts'
     out.mkdir(exist_ok=True)
     target = out / 'SecretOfManaRandomizer-Alpha-0.1-Update-4-RC1.zip'

@@ -34,7 +34,9 @@ comparison normalized BOM/EOL for review only; it did not rewrite those files.
   legacy test harness updates, ROMs, saves and generated diagnostics remain local.
   They are not swept into either a release commit or the player archive.
 
-The final application source is verified against the committed build snapshot.
+The final application source is verified against the committed build snapshot,
+allowing only Git's LF/CRLF export conversion. Exact compiled bytes and committed
+hashes are retained in the source package manifest.
 Only selected owned hunks are staged where release files share a dirty file.
 The original experimental changes, accepted diagnostic ROMs and player saves are
 preserved. There is no reset, stash, clean, merge, worktree, push, tag or release.
