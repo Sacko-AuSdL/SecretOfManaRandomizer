@@ -34,7 +34,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--candidate', required=True)
     p.add_argument('--check-only', action='store_true', help='Validate inputs without writing a candidate ZIP')
+    p.add_argument('--candidate-number', type=int, default=1)
     args = p.parse_args()
+    assert 1 <= args.candidate_number <= 99
     base = Path(args.candidate).resolve()
     assert base.is_relative_to(ROOT / '.codex-build'), 'Keep the candidate inside the workspace'
     build, source = base / 'build-release', base / 'source'
@@ -137,7 +139,7 @@ def main():
         return
     out = base / 'artifacts'
     out.mkdir(exist_ok=True)
-    target = out / 'SecretOfManaRandomizer-Alpha-0.1-Update-4-RC1.zip'
+    target = out / ('SecretOfManaRandomizer-Alpha-0.1-Update-4-RC' + str(args.candidate_number) + '.zip')
     assert not target.exists(), 'Never overwrite an existing candidate'
     data = archive(package)
     target.write_bytes(data)

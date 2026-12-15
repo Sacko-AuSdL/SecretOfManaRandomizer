@@ -36,10 +36,29 @@ public static class SpellRemovalTests {
  foreach(string shuffle in new[]{"off","perCharacter","party"}){
   var s=Settings(shuffle,"fixed",42);c=Context(37,normal);Apply(new SpellAvailability(),o,Copy(o),s,c);Check(SpellAvailability.Entries(c).Count==0&&SpellShuffleAssignments.getValidOrbElements(c).Count==0,"Full removal left castable entries/Orbs");
  }
- var bad=Settings("party","fixed",43);bool rejected=false;try{Apply(new SpellAvailability(),o,Copy(o),bad,Context(1,normal));}catch(ArgumentException){rejected=true;}Check(rejected,"Overlarge count silently reduced");
- bad=Settings("party","fixed",1);rejected=false;try{Apply(new SpellAvailability(),o,Copy(o),bad,Context(1,new[]{"OGboy","OGboy","OGboy"}));}catch(ArgumentException){rejected=true;}Check(rejected,"No-caster impossible configuration ignored");
+ var capped=Context(1,normal);Apply(new SpellAvailability(),o,Copy(o),Settings("party","fixed",43),capped);Check(capped.workingData.getInt(SpellAvailability.Count)==42,"Overlarge fixed count not capped");
+ var empty=Context(1,new[]{"OGboy","OGboy","OGboy"});Apply(new SpellAvailability(),o,Copy(o),Settings("party","fixed",1),empty);Check(empty.workingData.getInt(SpellAvailability.Count)==0,"Empty fixed pool did not remove zero");
  var absent=Context(3,normal,new[]{true,false,true});Apply(new SpellAvailability(),o,Copy(o),Settings("off","fixed",21),absent);Check(SpellAvailability.Entries(absent).Count==0&&SpellAvailability.Entries(absent,true).All(e=>e.CharacterSlot==2),"Absent character pool mismatch");
  Runtime(o);return "PASS Spell Removal: "+count+" model/native-runtime assertions";
+ }
+ public static string Amounts(byte[] o){count=0;
+  var parties=new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGboy","OGboy"},new[]{"OGboy","OGboy","OGboy"}};
+  foreach(string shuffle in new[]{"off","perCharacter","party"})foreach(string distribution in new[]{"random","balanced"})foreach(bool mana in new[]{false,true})foreach(string mode in new[]{"fixed","random"})foreach(var roles in parties){
+   var s=Settings(shuffle,mode,63,distribution,mana);var a=Context(91,roles);var b=Context(91,roles);var oracle=Context(91,roles);
+   SpellShuffleAssignments.resolveAndStore(s,oracle,o);var all=SpellAvailability.Entries(oracle,true);int eligible=all.Count(e=>mana||!e.RequiresManaMagicUnlock);
+   int expected=eligible==0?0:mode=="fixed"?eligible:1+oracle.randomFunctional.Next(eligible);
+   Apply(new SpellAvailability(),o,Copy(o),s,a);Apply(new SpellAvailability(),o,Copy(o),s,b);
+   Check(a.workingData.getInt(SpellAvailability.Count)==expected,"Capped amount or seeded random bound");
+   Check(all.Count-SpellAvailability.Entries(a).Count==expected,"Actual removed entry count");
+   for(int slot=0;slot<3;slot++)Check(SpellAvailability.RemovedSlots(a,slot).SequenceEqual(SpellAvailability.RemovedSlots(b,slot)),"Capped removal nondeterministic");
+   if(!mana)Check(all.Where(e=>e.RequiresManaMagicUnlock).All(e=>SpellAvailability.IsAvailable(a,e.CharacterSlot,e.DestinationId)),"Cap removed protected Mana Magic");
+   if(eligible==0)Check(a.randomFunctional.Next()==oracle.randomFunctional.Next(),"Empty amount consumed removal RNG");
+  }
+  foreach(string mode in new[]{"fixed","random"}){
+   var absent=Context(19,new[]{"OGboy","OGgirl","OGsprite"},new[]{true,false,false});Apply(new SpellAvailability(),o,Copy(o),Settings("off",mode,63),absent);Check(absent.workingData.getInt(SpellAvailability.Count)==0,"Absent casters counted");
+   foreach(int invalid in new[]{0,64}){bool rejected=false;try{Apply(new SpellAvailability(),o,Copy(o),Settings("off",mode,invalid),Context(1,parties[0]));}catch(ArgumentException){rejected=true;}Check(rejected,"Invalid configured range accepted");}
+  }
+  return "PASS capped Fixed/Random Amounts: "+count+" eligible-pool, protection, empty-pool RNG and deterministic assertions";
  }
  static void Runtime(byte[] o){
   foreach(string[] roles in new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGsprite","OGgirl"}})foreach(int amount in new[]{1,20,roles.Count(v=>v!="OGboy")*21}){

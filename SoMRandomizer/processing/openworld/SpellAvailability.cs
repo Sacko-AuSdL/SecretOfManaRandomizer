@@ -64,8 +64,9 @@ namespace SoMRandomizer.processing.openworld
                 count=PercentageCount(candidates.Count,percent);
             }else{
                 int maximum=s.getInt(OpenWorldSettings.PROPERTYNAME_SPELL_REMOVAL_AMOUNT);
-                if(maximum<1||maximum>63||maximum>candidates.Count)throw new ArgumentException("Spell Removal amount/max "+maximum+" exceeds this party's eligible pool of "+candidates.Count+" spell entries (Mana Magic protection included). Choose a smaller amount or different party roles.");
-                count=mode=="random"?1+c.randomFunctional.Next(maximum):maximum;
+                if(maximum<1||maximum>63)throw new ArgumentException("Spell Removal amount/max must be an integer from 1 through 63.");
+                int limit=Math.Min(maximum,candidates.Count);
+                count=limit==0?0:mode=="random"?1+c.randomFunctional.Next(limit):limit;
             }
             var removed=new List<Entry>();var perSpirit=new int[8];
             for(int n=0;n<count;n++){

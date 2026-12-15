@@ -48,6 +48,22 @@ No release tag or publication has been performed.
   and the final full combined-case repeat. The correction does not change order,
   scenery data, native collision or boss eligibility.
 
+## RC2 Spell Removal amount correction
+
+The original planner rejected a valid configured amount above the eligible pool.
+RC2 caps Fixed Amount at that pool and uses an inclusive Random Amount range of
+1 through the capped maximum. Empty pools remove zero with no count-selection
+RNG draw. Percentage rounding/calculation, Mana Magic protection, surviving-spell
+Orb eligibility and the downstream progression solver are unchanged.
+
+Targeted verification passed 558 capped-amount/protection/determinism assertions,
+328 Percentage assertions and 15,779 existing model/native-runtime assertions.
+Restrictive generation covers protected-pool caps, a single-caster random cap and
+both Fixed/Random no-caster parties. The standard six release CLI cases and
+coexistence checks are rerun on RC2; their within-pool requests preserve RC1 ROM
+bytes. The RC1 package remains untouched. Follow-up evidence is under
+`.codex-build/alpha-update4-removal-cap-20261215/`.
+
 ## Acceptance evidence reused
 
 Existing manual gameplay/visual evidence is retained for boss families, repeated

@@ -21,6 +21,8 @@ historical working-tree experiments as released features.
   retain their intended behavior.
 - Spell Removal: Fixed Amount, Random Amount and Percentage, with Random/Balanced
   distribution and progression/Orb eligibility derived from surviving spells.
+  Fixed/Random amounts are capped at the actual eligible pool after Mana Magic
+  protection; empty pools remove zero. Percentage calculation is unchanged.
 - Optional **Weapon Crafting**, off by default: Watts menus, permanent independent
   per-weapon attributes, rank-limited points, elemental infusion, native save
   persistence and temporary Saber precedence. Crafting prices are independent

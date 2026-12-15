@@ -25,7 +25,10 @@ remain normal; this is not a diagnostic build.
   elements determine accepted summon animations and spell colors automatically;
   there is no separate color checkbox. Gameplay spell identity remains intact.
 - **Spell Removal** (`spellRemoval`): `off`, `fixed`, `random`, `percentage`.
-  `spellRemovalAmount` is the Fixed Amount; `spellRemovalPercent` is 0-100 and
+  `spellRemovalAmount` is the Fixed Amount or Random Amount maximum. Fixed removes
+  up to that amount, capped at eligible entries. Random selects 1 through the
+  smaller of that maximum and the eligible count; an empty pool removes zero.
+  `spellRemovalPercent` is 0-100 and
   rounds nearest with halves upward. Distribution is `random` or `balanced`.
   `spellRemovalManaMagic` controls whether the two Mana Magic entries may be
   removed. Requirements use actual surviving party spells and effective elements.
