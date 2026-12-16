@@ -1,13 +1,4 @@
-# Update 4.1 known limitations and unconfirmed reports
-
-## World-map corruption remains under observation
-
-Intermittent world-map corruption during Cannon Travel remains unresolved and
-under observation. Spell Removal is not required for the reported symptom.
-The crafting exit fix passed a targeted Craft/cancel/Flammie check in the
-originally reported seed, but this is not evidence that every world-map
-corruption path has been fixed. Preserve a pre-failure state and full settings
-for any recurrence.
+# Update 4.2 known limitations and unconfirmed reports
 
 ## Unconfirmed reports; no speculative fixes
 
