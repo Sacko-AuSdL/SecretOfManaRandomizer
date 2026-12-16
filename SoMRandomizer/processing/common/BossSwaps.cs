@@ -51,8 +51,9 @@ namespace SoMRandomizer.processing.common
             else if (randoMode == OpenWorldSettings.MODE_KEY)
             {
                 string bossType = settings.get(OpenWorldSettings.PROPERTYNAME_RANDOMIZE_BOSSES);
-                if (bossType != "vanilla" && bossType != "random")
-                    throw new InvalidOperationException("Open World boss mode must be Random or Vanilla. Pairwise Swap has been removed.");
+                if (bossType != "vanilla" && bossType != "random" && bossType != "swap")
+                    throw new InvalidOperationException("Unknown Open World boss mode.");
+                swapOnly = bossType == "swap";
                 bypass = bossType == "vanilla";
             }
             else
@@ -213,6 +214,7 @@ namespace SoMRandomizer.processing.common
                 newBossNums[swapMap] = swapMap.getOriginalBossId(origRom);
             }
 
+            byte[] originalRoster = newBossNums.Values.OrderBy(b => b).ToArray();
             List<byte> restrictedPositionBosses = new List<byte>();
             restrictedPositionBosses.Add(88); // wall face
             restrictedPositionBosses.Add(89); // tropicallo
@@ -322,6 +324,8 @@ namespace SoMRandomizer.processing.common
                 }
                 if (foundPlando)
                 {
+                    if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly && plandoMaps.Any(m => newBossNums[m] == boss))
+                        throw new InvalidOperationException("Boss Swap requires each boss exactly once; repeated boss Plando assignments are incompatible.");
                     if (boss == DoppelgangerBossArenaRedirect.BOSS_ID && plandoMaps.Any(m => newBossNums[m] == boss)
                         && !RepeatedDoppelgangerEncounters.CanPlan(context,swapMap1))
                         throw new InvalidOperationException("Repeated shadows require retained native Jehk and the accepted Sandship/Ice destinations.");
@@ -342,6 +346,12 @@ namespace SoMRandomizer.processing.common
                         throw new InvalidOperationException("Triple Tonpole plando is incompatible or duplicated.");
                     if(randoMode==OpenWorldSettings.MODE_KEY&&!NativeTrioPlacements.CanAllocate(context,swapMap1,boss,plandoMaps,newBossNums))throw new InvalidOperationException("Plando exceeds accepted native multi-actor owner capacity.");
                     restrictedPositionBossesRemaining.Remove(boss);
+                    if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly)
+                    {
+                        // Plan through an exchange too, preserving the complete roster.
+                        var owner = swapMaps.Single(m => newBossNums[m] == boss);
+                        newBossNums[owner] = newBossNums[swapMap1];
+                    }
                     newBossNums[swapMap1] = boss;
                     plandoMaps.Add(swapMap1);
                 }
@@ -362,10 +372,16 @@ namespace SoMRandomizer.processing.common
                         {
                             // pick a random one to try to swap with
                             VanillaBossMap swapMap2 = swapMaps[r.Next() % swapMaps.Count];
-                            // This roster-preserving path is still used by
-                            // Vanilla Rando, never by Open World.
-                            bool firstAcceptsSecond = swapMap1.supportedSwapBosses.Contains(newBossNums[swapMap2]);
-                            bool secondAcceptsFirst = swapMap2.supportedSwapBosses.Contains(newBossNums[swapMap1]);
+                            // Retain the original ordered, bounded pairwise exchange algorithm.
+                            // Reviewed Open World placements expand reciprocal compatibility;
+                            // Vanilla retains its original pools and RNG behavior.
+                            if (randoMode == OpenWorldSettings.MODE_KEY && plandoMaps.Contains(swapMap2)) continue;
+                            bool firstAcceptsSecond = randoMode == OpenWorldSettings.MODE_KEY
+                                ? BossEncounterRegistry.GetRandomPool(swapMap1).Contains(newBossNums[swapMap2])
+                                : swapMap1.supportedSwapBosses.Contains(newBossNums[swapMap2]);
+                            bool secondAcceptsFirst = randoMode == OpenWorldSettings.MODE_KEY
+                                ? BossEncounterRegistry.GetRandomPool(swapMap2).Contains(newBossNums[swapMap1])
+                                : swapMap2.supportedSwapBosses.Contains(newBossNums[swapMap1]);
                             if (firstAcceptsSecond && secondAcceptsFirst)
                             {
                                 byte boss1 = newBossNums[swapMap1];
@@ -435,6 +451,9 @@ namespace SoMRandomizer.processing.common
                     }
                 }
             }
+
+            if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly && !newBossNums.Values.OrderBy(b => b).SequenceEqual(originalRoster))
+                throw new InvalidOperationException("Boss Swap must preserve every original boss exactly once.");
 
             if (randoMode == OpenWorldSettings.MODE_KEY)
                 RepeatedDoppelgangerEncounters.Prepare(context,newBossNums);

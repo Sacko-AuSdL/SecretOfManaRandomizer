@@ -311,6 +311,7 @@ namespace SoMRandomizer.forms
                 "- Oops all owls: all enemies are the same type as determined by More Options. Default Nemesis Owl.\n" +
                 "- None: with a few exceptions, there are no normal enemies.");
             initCombobox(cmbOpenRandomizeBosses, OpenWorldSettings.PROPERTYNAME_RANDOMIZE_BOSSES, openWorldSettings);
+            t.SetToolTip(cmbOpenRandomizeBosses, "Vanilla: keep original bosses.\nSwap: pairwise exchanges; each of the 38 bosses appears exactly once.\nRandom: independent choices; bosses may repeat or be absent.\nAll modes retain encounter resource limits.");
             initCombobox(cmbOpenLogicMode, OpenWorldSettings.PROPERTYNAME_LOGIC_MODE, openWorldSettings);
             t.SetToolTip(cmbOpenLogicMode, "Configure logic for the run:\n\n" +
                 "- Basic: Logic includes randomized spell orbs, whip/axe/sword for some locations, and gold key/sea hare's tail.\n" +
