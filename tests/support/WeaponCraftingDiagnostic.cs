@@ -9,6 +9,7 @@ public sealed class WeaponCraftingDiagnostic:SpellShuffleTestGenerator
  }
  public WeaponCraftingDiagnostic(){var steps=(List<RandoProcessor>)typeof(RomGenerator).GetField("modeSpecificHacks",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(this);steps.Insert(steps.FindIndex(p=>p is SoMRandomizer.processing.openworld.SpellAvailability)+1,new RemovedFire());}
  public bool Crafting=true,ManualSupplies=true;
+ public string NativeWorkshop="guide";
  static void Guide(byte[] o,byte[] r,int map,int slot,int x,int y,int ev){var npc=VanillaMapUtil.getObjects(o,91)[0];npc.setAlwaysVisible();npc.setLayer2Collision(false);npc.setFrozen(true);npc.setXpos((byte)x);npc.setYpos((byte)y);npc.setEvent((ushort)ev);VanillaMapUtil.putObject(r,npc,map,slot);}
  protected override void generate(byte[] o,byte[] r,string seed,RandoSettings s,RandoContext c)
  {
@@ -31,6 +32,7 @@ public sealed class WeaponCraftingDiagnostic:SpellShuffleTestGenerator
   foreach(byte flag in new[]{EventFlags.EARTH_SEED,EventFlags.FIRE_SEED,EventFlags.WIND_SEED})setup.SetFlag(flag,2);
   foreach(byte flag in new[]{EventFlags.LIGHT_SEED,EventFlags.DARK_SEED,EventFlags.MOON_SEED,EventFlags.DRYAD_SEED})setup.SetFlag(flag,1);
   setup.SetFlag(EventFlags.WATER_SEED,0);
-  setup.Add(0x1F,8,0x2F,0x44);setup.SetFlag(EventFlags.EARTHPALACE_FLAG,2);setup.Door(0x194);ready.InsertRange(ready.Count-1,setup);
+  setup.Add(0x1F,8,0x2F,0x44);setup.SetFlag(EventFlags.EARTHPALACE_FLAG,2);if(NativeWorkshop=="gaia")setup.SetFlag(EventFlags.GAIAS_NAVEL_WATTS_FLAG,8);setup.Door(0x194);ready.InsertRange(ready.Count-1,setup);
+  if(NativeWorkshop!="guide"){var d=VanillaDoorUtil.getDoor(o,NativeWorkshop=="gaia"?0xFC:0x196);c.replacementDoors[0x194]=d;}
  }
 }

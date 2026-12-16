@@ -49,11 +49,15 @@ namespace SoMRandomizer.processing.hacks.openworld
   }
   void InstallRingHooks(byte[] original)
   {
+   Require(0x2AB30,0xC2,0x30,0x5A);Require(0xE351,0x20,0x55,0xE3,0x6B);
    var palette=new Code();palette.Push();palette.W(0xA2,0);palette.Label("copy");palette.L(0xBF,0x7E0700);palette.L(0x9F,MenuPaletteBackup);palette.B(0xE8,0xE8);palette.W(0xE0,128);palette.If(0x90,"copy");palette.Pop();palette.B(0x6B);menuPaletteSave=Emit(palette,"MenuPaletteSave");
-   palette=new Code();palette.Push();palette.W(0xA2,0);palette.Label("copy");palette.L(0xBF,MenuPaletteBackup);palette.L(0x9F,0x7E0700);palette.B(0xE8,0xE8);palette.W(0xE0,128);palette.If(0x90,"copy");palette.B(0xE2,0x20,0xA9,4);palette.L(0x0F,0x7E00EC);palette.L(0x8F,0x7E00EC);palette.Pop();palette.B(0x6B);menuPaletteRestore=Emit(palette,"MenuPaletteRestore");
+   // C1:F3F3 saves the complete native OBJ palette at C600. Restore it
+   // through the matching native routine, including NPC banks 4..7.
+   palette=new Code();palette.Push();palette.B(0x8B,0xE2,0x20,0xA9,0x7E,0x48,0xAB);palette.L(0x22,0xC2AB30);palette.B(0xE2,0x20,0xA9,4);palette.L(0x0F,0x7E00EC);palette.L(0x8F,0x7E00EC);palette.B(0xAB);palette.Pop();palette.B(0x6B);menuPaletteRestore=Emit(palette,"MenuPaletteRestore");
    for(int operation=0;operation<3;operation++){
     var f=new Code();f.Push();f.W(0xA2,128);f.W(0xA0,0);f.Label("sprite");f.B(0xE2,0x20);
-    if(operation==2){f.B(0xDA,0xBB);f.L(0xBF,MenuSpriteBackup);f.B(0xFA);f.L(0x9F,0x7E0801);}
+    // Native OAM reset discards the menu copy; normal field rendering rebuilds it.
+    if(operation==2){f.L(0x22,0xC0E351);f.Pop();f.B(0x6B);fieldSpriteRestore=Emit(f,"FieldSprites2");continue;}
     else{f.L(0xBF,0x7E0801);if(operation==0){f.B(0xDA,0xBB);f.L(0x9F,MenuSpriteBackup);f.B(0xFA);}else{f.B(0xC9,184);f.If(0xB0,"next");f.B(0xA9,0xE8);f.L(0x9F,0x7E0801);}}
     f.Label("next");f.B(0xC2,0x30,0xE8,0xE8,0xE8,0xE8,0xC8);f.W(0xE0,512);f.If(0x90,"sprite");f.Pop();f.B(0x6B);
     int address=Emit(f,"FieldSprites"+operation);if(operation==0)fieldSpriteSave=address;else if(operation==1)fieldSpriteHide=address;else fieldSpriteRestore=address;
@@ -124,7 +128,7 @@ namespace SoMRandomizer.processing.hacks.openworld
    if(mode==2){foreach(byte element in Enumerable.Range(0x81,8).Select(n=>(byte)n)){c.L(0x22,eligibility[element]);c.B(0xC2,0x20);c.W(0x29,255);c.W(0xC9,0);c.If(0xF0,"available");}c.B(0xE2,0x20,0xA9,15);c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);c.Label("available");}
    c.L(0x22,ringPrepare);c.B(0xE2,0x20,0xA9,255);c.L(0x8F,RingChoice);c.B(0xA9,mode);c.L(0x8F,RingMode);c.B(0xA9,0xC1);c.L(0x8F,RingActive);
    c.B(0xC2,0x30);c.L(0xAF,0x7E003A);c.B(0xAA);c.L(0xAF,0x7E0099);c.W(0x29,255);c.W(0xA0,254);c.L(0x22,0xC0004E);
-   c.L(0x22,fieldSpriteRestore);if(mode==1){c.B(0xE2,0x20,0xA9,0xE8);for(int n=0;n<6;n++)c.L(0x8F,0x7E0801+n*4);}c.L(0x22,menuPaletteRestore);c.B(0xE2,0x20,0xA9,0);c.L(0x8F,RingActive);c.L(0xAF,RingChoice);if(mode==1){c.B(0xC9,14);c.If(0xF0,"open");}c.B(0xC9,255);c.If(0xD0,"chosen");c.B(0xA9,15);c.Label("chosen");c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);return Emit(c,"OpenRing"+mode);
+   c.L(0x22,menuPaletteRestore);c.L(0x22,fieldSpriteRestore);c.B(0xE2,0x20,0xA9,0);c.L(0x8F,RingActive);c.L(0xAF,RingChoice);if(mode==1){c.B(0xC9,14);c.If(0xF0,"open");}c.B(0xC9,255);c.If(0xD0,"chosen");c.B(0xA9,15);c.Label("chosen");c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);return Emit(c,"OpenRing"+mode);
   }
   void InstallRingWorkshop(byte[] original)
   {

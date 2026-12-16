@@ -1,0 +1,16 @@
+{
+  "Baseline": "v0.1.0-alpha.4 / d808dcef41510da03711664a40f8e83f7937b37e",
+  "ManualAcceptance": "Pending representative hotfix visual acceptance; no new manual pass claimed",
+  "ConfirmedCause": "Custom ring restored only OAM Y coordinates and 128 of 256 OBJ palette bytes. Restored coordinates exposed stale menu-copy sprites; NPC palettes remained changed.",
+  "NativeCorrection": { "Palette": "C2:AB30 restores native C600 palette backup", "Oam": "C0:E351 resets native OAM before ordinary field rendering", "Scope": "Custom crafting rings only; Forge retains native behavior" },
+  "Reproduction": { "OriginalPaletteDifferences": 79, "OriginalStaleUpperOamSprites": 24, "CorrectedPaletteDifferences": 0, "CorrectedStaleUpperOamSprites": 0 },
+  "RuntimeCoverage": ["Forge cancel", "Forge purchase", "Weapon selection cancel", "Attribute cancel", "Two attribute purchases", "Element submenu cancel", "Elemental infusion purchase", "Explicit Leave"],
+  "Locations": ["Native Gaia's Navel Watts, map 294", "Native Todo Watts, map 298", "Diagnostic field guide, map 92"],
+  "PartyCoverage": ["Native Boy/Girl/Sprite roles", "Three Sprite roles", "Girl/Sprite/Girl roles for original reproduction"],
+  "Continuation": "All eight paths exercised native map transitions and reset/Continue; repeated Gaia visit retained four attribute purchases across two saves/Continues",
+  "FocusedAssertions": { "TransactionsPersistenceStatsAffinity": 5219, "UiOwnership": 209, "ShuffleRemovalRoleMatrixCases": 24, "MatrixAssertions": 720 },
+  "CraftingOff": "Six generated ROMs byte-identical to released RC3 executable: Shuffle off/Party/Per Character, each with Removal off/on",
+  "RenderedEvidence": ".codex-build/hotfix/crafting-evidence and crafting-runtime-results.json; includes before/after, movement, transitions and Continue captures",
+  "ManualRom": ".codex-build/hotfix/manual/Alpha4-Hotfix-Weapon-Crafting.sfc",
+  "ManualRomSha256": "F924409E10A9C1CE46DE53E66A4DD1F1FBCAF5A46A7A46B35961D37BBB7A42A2"
+}
