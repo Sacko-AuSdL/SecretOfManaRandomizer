@@ -46,6 +46,7 @@ namespace SoMRandomizer.processing.openworld
             addModeSpecificHack(new CustomMusic());
             // some minor world map fixes
             addModeSpecificHack(new IceCountryLandableFixes());
+            addModeSpecificHack(new CannonProgramBankFix());
             // christmas mode stuff
             addModeSpecificHack(new OpenWorldXmasHacks());
             // fix for slow status softlock
