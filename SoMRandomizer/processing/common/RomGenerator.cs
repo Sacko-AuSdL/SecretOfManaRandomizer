@@ -23,7 +23,7 @@ namespace SoMRandomizer.processing.common
         // rando current version.  this should be updated for every release, and should always be numeric for comparison's sake.
         public static string VERSION_NUMBER = "1.49";
         // Keep the legacy settings schema independent of the public alpha label.
-        public const string RELEASE_NAME = "Alpha 0.1 Update 4";
+        public const string RELEASE_NAME = "Alpha 0.1 Update 4.1";
 
         private List<RandoProcessor> commonHacks = new List<RandoProcessor>();
         private List<RandoProcessor> modeSpecificHacks = new List<RandoProcessor>();

@@ -1,21 +1,28 @@
 # Secret of Mana Randomizer
 It's a multi-mode randomizer for the SNES game Secret of Mana.
 
-## Alpha 0.1 Update 4
+## Alpha 0.1 Update 4.1
 
-The next community-test candidate includes all 1,444 individual Open World
-boss/location pairings, bounded repeated encounters, Todo/Southtown/Random starts,
-element-aware Spell Shuffle animations and palettes, Spell Removal, optional
-Weapon Crafting and weapon-colored Crystal Orbs. Crafting remains off by default.
-See the [Update 4 changelog](docs/releases/Alpha-0.1-Update-4.md),
-[player settings guide](docs/releases/Update-4-Player-Guide.md) and
-[known limitations](docs/releases/Update-4-Known-Issues.md).
+This hotfix restores native party/NPC sprites and palettes after leaving Weapon
+Crafting and restores Open World Boss Swap as a separate mode. Swap uses the
+original pairwise algorithm and includes each of the 38 bosses exactly once;
+Random retains independent assignments, including supported duplicates.
+All 1,444 individual Open World boss/location pairings remain supported, with
+existing whole-seed resource guards. Weapon Crafting remains off by default.
+
+See the [hotfix changelog](docs/releases/Alpha-0.1-Update-4.1.md),
+[player settings guide](docs/releases/Update-4-Player-Guide.md),
+[known limitations](docs/releases/Update-4-Known-Issues.md) and
+[hotfix verification](docs/releases/Update-4.1-Verification.md).
+Intermittent Cannon Travel world-map corruption remains under observation;
+this release does not claim that all world-map corruption is fixed.
+
 The settings-string schema remains `version=1.49`; the application release is
-`0.1.0-alpha.4`. Existing options can be imported, but identical ROMs across
-different application releases are not promised. Use the same binary and settings
-to reproduce a seed. Generated ROMs and saves are never distributed in the package.
+`0.1.0-alpha.4.1`. Existing settings, including `opBosses=swap`, can be imported.
+Use the same binary and settings to reproduce a seed. Back up ROMs and saves.
+No game ROM, save or diagnostic fixture is distributed.
 
-RC3's eight-character [Hash check](docs/releases/Update-4-Checksum.md) includes the
+The eight-character [Hash check](docs/releases/Update-4-Checksum.md) includes the
 seed, all canonical Randomizer settings (including cosmetics, inactive options
 and Plando) and the existing RNG verification component. Its 32-bit collision
 limitations are documented; use full SHA-256 for exact ROM/package identity.

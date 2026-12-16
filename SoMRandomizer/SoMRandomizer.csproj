@@ -9,9 +9,9 @@
     <Copyright>Copyright ©  2016-2024</Copyright>
     <Deterministic>true</Deterministic>
     <AssemblyVersion>1.0.0.4</AssemblyVersion>
-    <FileVersion>1.0.0.4</FileVersion>
-    <Version>0.1.0-alpha.4</Version>
-    <InformationalVersion>0.1.0-alpha.4</InformationalVersion>
+    <FileVersion>1.0.4.1</FileVersion>
+    <Version>0.1.0-alpha.4.1</Version>
+    <InformationalVersion>0.1.0-alpha.4.1</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <LangVersion>7.2</LangVersion>
