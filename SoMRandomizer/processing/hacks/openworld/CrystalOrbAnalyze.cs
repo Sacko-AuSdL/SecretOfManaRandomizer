@@ -1,6 +1,7 @@
 using SoMRandomizer.config.settings;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.processing.openworld;
 using SoMRandomizer.util;
 using System;
 using System.Collections.Generic;
@@ -45,7 +46,9 @@ namespace SoMRandomizer.processing.hacks.openworld
             var requirements = CrystalOrbRequirements.getResolvedRequirements(context);
             // Read the published seed result only. Never resolve/roll requirements here.
             var names = new Dictionary<int, string>();
+            bool shuffled = SpellShuffleAssignments.isEnabled(settings) && context.workingData.hasSetting(SpellShuffle.CAPTURE_ROUTINE);
             var sylphidRoutes = new List<CrystalOrbRequirements.Route>();
+            var shuffledMagicRoutes = new List<KeyValuePair<CrystalOrbRequirements.Route, byte>>();
             foreach(var entry in elements)
             {
                 CrystalOrbRequirement requirement;
@@ -53,10 +56,12 @@ namespace SoMRandomizer.processing.hacks.openworld
                 names[entry.Key] = entry.Value == 0xFF && requirement == null
                     ? "Inactive"
                     : CrystalOrbColors.getInjectedOrbAnalyzeText(entry.Value, requirement).Trim();
-                if(requirement != null
-                    ? requirement.Type == CrystalOrbRequirementType.Magic && requirement.Value == 0x85
-                    : entry.Value == 0x85)
-                    sylphidRoutes.Add(CrystalOrbRequirements.ROUTES.Single(route => route.MapNumber == entry.Key));
+                if (requirement != null && requirement.Type != CrystalOrbRequirementType.Magic) continue;
+                byte family = requirement == null ? entry.Value : requirement.Value;
+                if (family < 0x81 || family > 0x88) continue;
+                var route = CrystalOrbRequirements.ROUTES.Single(r => r.MapNumber == entry.Key);
+                if (shuffled) shuffledMagicRoutes.Add(new KeyValuePair<CrystalOrbRequirements.Route, byte>(route, family));
+                else if (family == 0x85) sylphidRoutes.Add(route);
             }
 
             CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, 8192);
@@ -78,7 +83,25 @@ namespace SoMRandomizer.processing.hacks.openworld
             // dispatches. Another actor's pending cast must remain independent.
             w.B(0xC2,0x20,0x98);
             for(int i=0;i<6;i++) w.B(0x4A);
-            w.B(0xAA,0xE2,0x20,0xA9,0); w.L(0x9F,CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT);
+            w.B(0xAA,0xE2,0x20);
+            if (shuffledMagicRoutes.Count != 0)
+            {
+                // Capture already validated the physical caster, learned slot and
+                // target. A matched Analyze keeps that record for the normal checker.
+                w.L(0xBF,ContextBase); w.B(0xC9,1); w.If(0xD0,"identifyOnly");
+                w.B(0xC2,0x20,0x98); w.L(0xCF,0x7E00D4); w.If(0xD0,"identifyOnly");
+                foreach (var route in shuffledMagicRoutes)
+                {
+                    string next = "assigned" + route.Key.MapNumber;
+                    w.B(0xC2,0x20); w.L(0xAF,0x7E00DC); w.W(0xC9,route.Key.MapNumber); w.If(0xD0,next);
+                    w.B(0xA3,5); w.W(0xC9,route.Key.OrbEvent); w.If(0xD0,"identifyOnly");
+                    w.B(0xE2,0x20); w.L(0xBF,ContextBase+1); w.B(0xC9,route.Value); w.If(0xF0,"dispatch");
+                    w.Jump("identifyOnly");
+                    w.Label(next);
+                }
+                w.Label("identifyOnly");
+            }
+            w.B(0xE2,0x20,0xA9,0); w.L(0x9F,CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT);
             // A pre-existing physical pass for this exact Orb must not survive
             // identification and activate it later. Do not cancel other targets.
             w.B(0xC2,0x20,0x98); w.L(0xCF,CustomRamOffsets.CRYSTAL_ORB_PENDING_TARGET_16BIT);

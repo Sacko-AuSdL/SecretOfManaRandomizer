@@ -146,10 +146,77 @@ public static class CrystalOrbAnalyzeTests
         }
         throw new Exception("Analyze dialogue did not finish its native close/resume handoff.");
     }
+    private static void AssignedElement(byte[] native)
+    {
+        foreach (string shuffle in new[] { "perCharacter", "party" })
+        foreach (byte family in Enumerable.Range(0x81, 8).Select(i => (byte)i))
+        {
+            var settings = Settings(shuffle, "on");
+            var context = Context();
+            var rom = Copy(native);
+            party = shuffle == "party";
+            SpellShuffleAssignments.resolveAndStore(settings, context, rom);
+            int actor=1;
+            var choices=SpellShuffleAssignments.getShuffleableSpellIds("OGgirl")
+                .Where(id => SpellShuffleAssignments.getSpiritFamily(id)==family).ToArray();
+            if (choices.Length==0)
+            {
+                if (!party) continue; // Per Character cannot move Analyze to an exclusive Sprite ring.
+                actor=2;
+                choices=SpellShuffleAssignments.getShuffleableSpellIds("OGsprite")
+                    .Where(id => SpellShuffleAssignments.getSpiritFamily(id)==family).ToArray();
+            }
+            int destination=choices[0];
+            Move(context,actor,destination,CrystalOrbAnalyze.ANALYZE_SPELL_ID);
+            context.workingData.setBool(SpellAvailability.Resolved, true);
+            for (int slot = 0; slot < Actors.Length; slot++)
+                context.workingData.setIntArray(SpellAvailability.RemovedPrefix + slot,
+                    SpellShuffleAssignments.getRoleSpellIds(context.workingData.get(Actors[slot] + "Class"))
+                        .Where(id => slot != actor || id != destination).ToArray());
+            Check(SpellShuffleAssignments.getOrbAccessPaths(context, family).Single().Key == Actors[actor],
+                "Solver rejected matching Analyze as the only surviving cast");
+            byte other = family == 0x81 ? (byte)0x82 : (byte)0x81;
+            Check(SpellShuffleAssignments.getOrbAccessPaths(context, other).Count == 0,
+                "Solver credited Analyze for an unrelated element");
+            int match = ElementSwaps.ORBMAP_EARTHPALACE, mismatch = ElementSwaps.ORBMAP_LUNAPALACE;
+            context.workingData.setInt(ElementSwaps.ORBELEMENT_PREFIX + match, family);
+            context.workingData.setInt(ElementSwaps.ORBELEMENT_PREFIX + mismatch, other);
+            Apply(new SpellShuffle(), native, rom, settings, context);
+            Apply(new CrystalOrbAnalyze(), native, rom, settings, context);
+            int offset=context.workingOffset;
+            new EventExpander().process(rom,context.replacementEvents,ref offset);
+            context.eventHackMgr.process(rom,ref offset);
+
+            int spirit = SpellShuffleAssignments.getSpiritIndex(destination);
+            var machine = Machine(rom);
+            Notify(machine,0x600,actor,CrystalOrbAnalyze.ANALYZE_SPELL_ID,match,0x239,spirit);
+            int record = CustomRamOffsets.SPELL_SHUFFLE_ORB_CONTEXT + 24;
+            Check(machine.LastSpecialEvent==0x239 && machine.Read(record,1)==1 &&
+                machine.Read(record+1,1)==family, "Matching Analyze lost the native Orb dispatch");
+            machine.Run(context.workingData.getInt(SpellShuffle.CHECKER_PREFIX + family));
+            int flag = 0x98 + Array.IndexOf(new byte[]{0x81,0x82,0x85,0x83,0x84,0x86,0x87,0x88},family);
+            Check(machine.Read(0x7ECF00+flag,1)==1 && machine.Read(record,1)==0,
+                "Matching Analyze failed its normal one-shot element checker");
+
+            machine = Machine(rom);
+            Notify(machine,0x600,actor,CrystalOrbAnalyze.ANALYZE_SPELL_ID,mismatch,0x2C4,spirit);
+            Check(machine.LastSpecialEvent==CrystalOrbAnalyze.IDENTIFICATION_EVENT &&
+                machine.Read(record,1)==CrystalOrbAnalyze.PENDING_IDENTIFICATION,
+                "Mismatched Analyze did not preserve identification");
+            machine.Run(context.workingData.getInt(CrystalOrbAnalyze.RESUME_ROUTINE));
+            Check(machine.Read(record,1)==0, "Mismatched Analyze armed an activation");
+
+            context.workingData.setIntArray(SpellAvailability.RemovedPrefix + actor,
+                SpellShuffleAssignments.getRoleSpellIds(context.workingData.get(Actors[actor] + "Class")));
+            Check(SpellShuffleAssignments.getOrbAccessPaths(context, family).Count == 0,
+                "Solver retained an Analyze activation route after the spell was removed");
+        }
+    }
+
     public static string Run(byte[] native)
     {
         count=0;
-        foreach(string shuffle in new[] {"off","perCharacter","party"})
+        foreach(string shuffle in new[] {"off"})
         foreach(string orb in new[] {"off","on","weaponOnly"})
         foreach(bool weapon in orb=="on" ? new[] {false,true} : new[] {orb=="weaponOnly"})
         foreach(int family in new[] {0x81,0x85})
@@ -364,38 +431,7 @@ public static class CrystalOrbAnalyzeTests
                 Check(!Enumerable.Range(0,Math.Max(0,ev.Count-3)).Any(at=>ev[at]==0x4E && ev[at+2]==0x81 && ev[at+3]==0x17),"Native checker accepts Analyze.");
             }
         }
-        foreach(string shuffle in new[]{"perCharacter","party"})
-        {
-            var only=Context(); var setting=Settings(shuffle,"on");
-            only.workingData.setBool("spriteExists",false);
-            SpellShuffleAssignments.resolveAndStore(setting,only,native); party=shuffle=="party";
-            Move(only,1,3,0x17);
-            int[] allies=SpellShuffleAssignments.getShuffleableSpellIds("OGgirl")
-                .Where(id=>(native[0x102AD8+id*64]&0x80)==0).Take(5).ToArray();
-            Move(only,1,4,allies[0]); Move(only,1,5,allies[1]);
-            // No conventional Sylphid opener remains: only Analyze in Gnome works.
-            for(int i=0;i<3;i++) Move(only,1,21+i,allies[2+i]);
-            Check(SpellShuffleAssignments.getOrbCasters(only,0x81).Count==0,"Analyze/healing-only Gnome incorrectly opens Gnome Orbs.");
-            var access=SpellShuffleAssignments.getOrbAccessPaths(only,0x85);
-            Check(access.Count==1 && access[0].Key=="girl" && access[0].Value=="gnome spells","Analyze's real unlock ring is missing from Sylphid access.");
-            var have=typeof(OpenWorldSimulator).GetMethod("haveRequirementWithAssignments",BindingFlags.Static|BindingFlags.NonPublic);
-            foreach(var owned in new[]{new[]{"girl","gnome spells"},new[]{"girl","sylphid spells"},new[]{"gnome spells"}})
-            {
-                bool available=(bool)have.Invoke(null,new object[]{"sylphid spells",owned.ToList(),new List<string>(),new List<string>(),new List<string>(),new List<string>(),only});
-                Check(available==(owned.Contains("girl") && owned.Contains("gnome spells")),"Simulator used the Orb name instead of Analyze's actual unlock/caster.");
-            }
-            setting.set("opFlammieDrumInLogic","no");
-            only.workingData.set("openWorldGoalShortName","manabeast"); only.workingData.setInt("manaSeedsRequired",0);
-            only.workingData.setBool("anyMagicExists",true); only.workingData.setBool("startWithGirl",true);
-            foreach(string actor in Actors) only.workingData.setInt(actor+"StartWeapon",1);
-            foreach(string spirit in new[]{"gnome spells","sylphid spells"})
-            {
-                var placed=new Dictionary<PrizeLocation,PrizeItem>{
-                    {new PrizeLocation("starter weapon (main)",0,0,new string[0],new string[0],1),new PrizeItem(spirit,"element",new byte[0],"",0,1)},
-                    {new PrizeLocation("Analyze gate",0,0,new string[0],new[]{"sylphid spells"},1),new PrizeItem(spirit=="gnome spells"?"gold":"gnome spells","item",new byte[0],"",0,1)}};
-                Check((OpenWorldSimulator.runSimulation(placed,setting,only).score>0)==(spirit=="gnome spells"),"Full placement validation accepted an inaccessible Analyze source or rejected an accessible one.");
-            }
-        }
+        AssignedElement(native);
         var outside=Settings("off","off"); outside.set("mode","rando"); var untouched=Copy(native); var context=Context();
         Check(!Apply(new CrystalOrbAnalyze(),native,untouched,outside,context) && untouched.SequenceEqual(Copy(native)) && context.workingOffset==0x200000,
             "Non-Open-World mode changed.");

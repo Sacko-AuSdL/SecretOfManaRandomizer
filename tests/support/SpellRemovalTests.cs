@@ -26,7 +26,7 @@ public static class SpellRemovalTests {
    if(!mana)Check(removed.All(e=>!e.RequiresManaMagicUnlock),"Protected Mana Magic removed");
    if(distribution=="balanced"){var groups=all.Where(e=>mana||!e.RequiresManaMagicUnlock).GroupBy(e=>e.Element).ToArray();var counts=groups.Select(g=>removed.Count(e=>e.Element==g.Key)).ToArray();Check(counts.Max()-counts.Min()<=1,"Unbalanced assigned spirits");}
    foreach(byte family in Enumerable.Range(129,8).Select(n=>(byte)n))foreach(var path in SpellShuffleAssignments.getOrbAccessPaths(a,family)){
-    int slot=Array.IndexOf(SpellAvailability.Slots,path.Key);Check(kept.Any(e=>e.CharacterSlot==slot&&e.UnlockSpirit==path.Value&&(e.SpellId==0x17?family==0x85:e.Element==family&&(o[0x102AD8+e.SpellId*64]&128)!=0)),"Orb survived without an actual usable spell");
+    int slot=Array.IndexOf(SpellAvailability.Slots,path.Key);Check(kept.Any(e=>e.CharacterSlot==slot&&e.UnlockSpirit==path.Value&&(e.SpellId==0x17 && shuffle=="off"?family==0x85:e.Element==family&&(o[0x102AD8+e.SpellId*64]&128)!=0)),"Orb survived without an actual usable spell");
    }
    var random=Settings(shuffle,"random",12,distribution,mana);var rc=Context(seed,roles);Apply(new SpellAvailability(),o,Copy(o),random,rc);Check(rc.workingData.getInt(SpellAvailability.Count)>=1&&rc.workingData.getInt(SpellAvailability.Count)<=12,"Random count bounds");
   }
