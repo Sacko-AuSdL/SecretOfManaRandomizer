@@ -1,4 +1,4 @@
-# Update 4.2 known limitations and unconfirmed reports
+# Update 4.3 known limitations and unconfirmed reports
 
 ## Unconfirmed reports; no speculative fixes
 

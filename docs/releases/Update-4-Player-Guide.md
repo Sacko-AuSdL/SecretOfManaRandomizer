@@ -1,4 +1,4 @@
-# Update 4.2 player settings guide
+# Update 4.3 player settings guide
 
 Extract the entire ZIP into a writable folder and run `SoMRandomizer.exe` on
 Windows with .NET Framework 4.6.2 or compatible later Framework installed. Supply
@@ -52,8 +52,12 @@ See the checksum document for details. This retains the Update 4 RC3 algorithm.
   Bow: turquoise; Boomerang: cobalt; Javelin: magenta. Only Grand Palace also
   recolors rooms. Elemental Orb/room colors are unchanged.
 
-Settings strings retain `version=1.49 mode=open`; Update 4.2 is application release
-`0.1.0-alpha.4.2`. Importing an old string does not guarantee an identical ROM to an
+With Spell Shuffle enabled, Analyze activates an elemental Crystal Orb that
+matches its assigned element. For other Orbs, Analyze reports the requirement.
+With Spell Shuffle off, Analyze retains its usual Sylphid behavior.
+
+Settings strings retain `version=1.49 mode=open`; Update 4.3 is application release
+`0.1.0-alpha.4.3`. Importing an old string does not guarantee an identical ROM to an
 older release. The starter options are ordinary randomized configurations, not
 fixed boss/item assignments or diagnostic grants.
 
@@ -62,9 +66,9 @@ accepted cosmetic compromises from unconfirmed gameplay reports.
 
 ## Building the bundled source
 
-Extract `Source/Alpha-0.1-Update-4.2-source.zip`, install a current .NET SDK on
+Extract `Source/Alpha-0.1-Update-4.3-source.zip`, install a current .NET SDK on
 Windows and run `dotnet restore SoMRandomizer/SoMRandomizer.csproj --locked-mode`,
 then `dotnet build SoMRandomizer/SoMRandomizer.csproj -c Release --no-restore`.
 The package lock pins the reviewed graph; NuGet access is required unless those
 packages are already cached. Settings schema 1.49 is intentionally separate from
-assembly version 1.0.0.4, file version 1.0.4.2 and public release 0.1.0-alpha.4.2.
+assembly version 1.0.0.4, file version 1.0.4.3 and public release 0.1.0-alpha.4.3.

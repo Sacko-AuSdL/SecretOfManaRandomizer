@@ -1,7 +1,7 @@
 # Secret of Mana Randomizer
 It's a multi-mode randomizer for the SNES game Secret of Mana.
 
-## Alpha 0.1 Update 4.2
+## Alpha 0.1 Update 4.3
 
 This hotfix restores native party/NPC sprites and palettes after leaving Weapon
 Crafting and restores Open World Boss Swap as a separate mode. Swap uses the
@@ -10,14 +10,15 @@ Random retains independent assignments, including supported duplicates.
 All 1,444 individual Open World boss/location pairings remain supported, with
 existing whole-seed resource guards. Weapon Crafting remains off by default.
 
-See the [hotfix changelog](docs/releases/Alpha-0.1-Update-4.2.md),
+See the [hotfix changelog](docs/releases/Alpha-0.1-Update-4.3.md),
 [player settings guide](docs/releases/Update-4-Player-Guide.md),
 [known limitations](docs/releases/Update-4-Known-Issues.md) and
-[hotfix verification](docs/releases/Update-4.2-Verification.md).
-Update 4.2 fixes intermittent world map corruption during Cannon Travel.
+[hotfix verification](docs/releases/Update-4.3-Verification.md).
+Update 4.3 fixes wrong spells and targeting after Spell Removal and lets shuffled
+Analyze activate Crystal Orbs that match its assigned element.
 
 The settings-string schema remains `version=1.49`; the application release is
-`0.1.0-alpha.4.2`. Existing settings, including `opBosses=swap`, can be imported.
+`0.1.0-alpha.4.3`. Existing settings, including `opBosses=swap`, can be imported.
 Use the same binary and settings to reproduce a seed. Back up ROMs and saves.
 No game ROM, save or diagnostic fixture is distributed.
 
