@@ -39,7 +39,7 @@ public static class SpellRemovalTests {
  var capped=Context(1,normal);Apply(new SpellAvailability(),o,Copy(o),Settings("party","fixed",43),capped);Check(capped.workingData.getInt(SpellAvailability.Count)==42,"Overlarge fixed count not capped");
  var empty=Context(1,new[]{"OGboy","OGboy","OGboy"});Apply(new SpellAvailability(),o,Copy(o),Settings("party","fixed",1),empty);Check(empty.workingData.getInt(SpellAvailability.Count)==0,"Empty fixed pool did not remove zero");
  var absent=Context(3,normal,new[]{true,false,true});Apply(new SpellAvailability(),o,Copy(o),Settings("off","fixed",21),absent);Check(SpellAvailability.Entries(absent).Count==0&&SpellAvailability.Entries(absent,true).All(e=>e.CharacterSlot==2),"Absent character pool mismatch");
- Runtime(o);return "PASS Spell Removal: "+count+" model/native-runtime assertions";
+ Runtime(o);SparseCursors(o);return "PASS Spell Removal: "+count+" model/native-runtime assertions";
  }
  public static string Amounts(byte[] o){count=0;
   var parties=new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGboy","OGboy"},new[]{"OGboy","OGboy","OGboy"}};
@@ -60,6 +60,55 @@ public static class SpellRemovalTests {
   }
   return "PASS capped Fixed/Random Amounts: "+count+" eligible-pool, protection, empty-pool RNG and deterministic assertions";
  }
+ public static string SparseCursors(byte[] original)
+ {
+  int cases=0;
+  foreach(string shuffle in new[]{"off","perCharacter","party"})
+  foreach(string[] roles in new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGsprite","OGboy","OGgirl"}})
+  {
+   var settings=Settings(shuffle);
+   var context=Context(87,roles);
+   var rom=Copy(original);
+   SpellShuffleAssignments.resolveAndStore(settings,context,rom);
+   context.workingData.setBool(SpellAvailability.Resolved,true);
+   for(int player=0;player<3;player++) context.workingData.set(SpellAvailability.RemovedPrefix+player, "");
+   Apply(new CharacterClasses(),original,rom,settings,context);
+   Apply(new SpellShuffle(),original,rom,settings,context);
+   var machine=new SpellShuffleMachine(rom);
+   for(int player=0;player<3;player++)
+   {
+    bool girl=roles[player]=="OGgirl";
+    if(roles[player]=="OGboy")continue;
+    int roleOffset=girl?3:0;
+    for(int mask=1;mask<=7;mask++)
+    {
+     int[] surviving=Enumerable.Range(0,3).Where(bit=>(mask&(1<<bit))!=0).ToArray();
+     for(int ordinal=0;ordinal<surviving.Length;ordinal++)
+     {
+      machine.P=0x20;machine.DB=0x7E;machine.DP=0;
+      machine.Write(0x7E1808,player,1);
+      machine.Write(0x7EE1C8+512*player,mask<<roleOffset,1);
+      machine.Write(CharacterMenuState.Elements+player,0,1);
+      machine.Write(0x7E180A,ordinal,1);
+      machine.Write(0x7E182E,0,1);
+      machine.Write(0x7E180B,surviving.Length,1);
+      machine.Run(0xC06BE2);
+      machine.Run(girl?0xC06B91:0xC06BB2);
+      machine.Run(0xD0CE5D);
+      int destination=surviving[ordinal]+roleOffset;
+      int expected=SpellShuffleAssignments.getRow(context,player)[destination];
+      Check(machine.Read(CharacterMenuState.Spells+8*player,1)==(girl?ordinal<<4:ordinal),"Saved cursor no longer uses compact order");
+      Check(machine.Read(0x7E1839,1)==expected && machine.Read(0x7E1846,1)==0,"Sparse ring selected the wrong spell or spirit");
+      Check(machine.Read(0x7E1842,1)==rom[0x102AD8+expected*64] &&
+       machine.Read(0x7E1843,1)==rom[0x102ADF+expected*64],"Sparse ring selected the wrong targeting or MP cost");
+      cases++;
+     }
+    }
+   }
+  }
+  return "PASS "+cases+" native sparse cursor selections";
+ }
+
  static void Runtime(byte[] o){
   foreach(string[] roles in new[]{new[]{"OGboy","OGgirl","OGsprite"},new[]{"OGgirl","OGgirl","OGsprite"},new[]{"OGsprite","OGsprite","OGgirl"}})foreach(int amount in new[]{1,20,roles.Count(v=>v!="OGboy")*21}){
    var s=Settings("party","fixed",amount);var c=Context(710+amount,roles);var r=Copy(o);Apply(new SpellAvailability(),o,r,s,c);Apply(new CharacterClasses(),o,r,s,c);
@@ -76,7 +125,7 @@ public static class SpellRemovalTests {
     var m=new SpellShuffleMachine(r){P=status,A=0xABCD,X=0x23,Y=0x56};for(int slot=0;slot<3;slot++)for(int spirit=0;spirit<8;spirit++){m.Write(0x7EE1C8+512*slot+spirit,learned,1);m.Write(CharacterMenuState.Spells+8*slot+spirit,0xFF,1);}for(int slot=0;slot<3;slot++)m.Write(CharacterMenuState.Elements+slot,255,1);
     m.Run(c.workingData.getInt(SpellRemovalRuntime.SanitizeRoutine));Check(m.A==0xABCD&&m.X==0x23&&m.Y==0x56&&m.P==status&&m.S==0x1FF,"Sanitizer ABI/stack changed");
     for(int slot=0;slot<3;slot++)if(roles[slot]!="OGboy")for(int spirit=0;spirit<8;spirit++){
-     int mask=learned&SpellAvailability.LearnedMask(c,slot,spirit);Check(m.Read(0x7EE1C8+512*slot+spirit,1)==mask,"Removed bit reappeared");int cursor=m.Read(CharacterMenuState.Spells+8*slot+spirit,1),bit=roles[slot]=="OGgirl"?(cursor>>4)+3:cursor;Check(mask==0?cursor==0:(mask&(1<<bit))!=0,"Stale selection reaches absent spell");
+     int mask=learned&SpellAvailability.LearnedMask(c,slot,spirit);Check(m.Read(0x7EE1C8+512*slot+spirit,1)==mask,"Removed bit reappeared");int cursor=m.Read(CharacterMenuState.Spells+8*slot+spirit,1),ordinal=roles[slot]=="OGgirl"?cursor>>4:cursor;Check(mask==0?cursor==0:ordinal<Enumerable.Range(0,6).Count(bit=>(mask&(1<<bit))!=0),"Stale selection exceeds the visible spell count");
     }
     var saved=(byte[])m.Memory.Clone();var second=new SpellShuffleMachine(r);Array.Copy(saved,second.Memory,saved.Length);second.Run(c.workingData.getInt(SpellRemovalRuntime.SanitizeRoutine));for(int slot=0;slot<3;slot++)for(int spirit=0;spirit<8;spirit++)Check(second.Read(0x7EE1C8+512*slot+spirit,1)==m.Read(0x7EE1C8+512*slot+spirit,1),"Reload/grant sanitation not idempotent");
    }

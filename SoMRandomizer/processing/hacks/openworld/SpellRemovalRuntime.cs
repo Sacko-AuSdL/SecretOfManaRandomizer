@@ -34,19 +34,20 @@ namespace SoMRandomizer.processing.hacks.openworld
                 bool girl=role=="OGgirl";a.E(0xA2,0,0);
                 for(int spirit=0;spirit<8;spirit++){
                     int learned=0x7EE1C8+slot*512+spirit,cursor=CharacterMenuState.Spells+slot*8+spirit;string key=slot+"_"+spirit;
-                    a.Long(0xAF,learned);a.E(0x29,SpellAvailability.LearnedMask(c,slot,spirit));a.Long(0x8F,learned);a.E(0x48);a.If(0xF0,"empty"+key);a.E(0xE8);
-                    // Remember a valid native bit index, not its compacted menu
-                    // ordinal. A surviving third spell can be the sole entry.
+                    a.Long(0xAF,learned);a.E(0x29,SpellAvailability.LearnedMask(c,slot,spirit));a.Long(0x8F,learned);
+                    a.If(0xF0,"empty"+key);a.E(0xE8,0xA0,0,0);
+                    // Native navigation stores a compact ordinal. Count the visible entries
+                    // and clamp only an out-of-range ordinal, independently of slot holes.
+                    for(int bit=0;bit<3;bit++){
+                        a.E(0x89,1<<(bit+(girl?3:0)),0xF0,1,0xC8);
+                    }
+                    a.E(0x5A);
                     a.Long(0xAF,cursor);a.E(0x29,girl?0x30:3);
-                    for(int bit=0;bit<3;bit++){
-                        string next="next"+key+bit;a.E(0xC9,girl?bit*16:bit);a.If(0xD0,next);a.E(0xA3,1,0x29,1<<(bit+(girl?3:0)));a.If(0xD0,"done"+key);a.Jump("choose"+key);a.Label(next);
-                    }
-                    a.Label("choose"+key);
-                    for(int bit=0;bit<3;bit++){
-                        a.E(0xA3,1,0x29,1<<(bit+(girl?3:0)));a.If(0xF0,"absent"+key+bit);a.E(0xA9,girl?bit*16:bit);a.Long(0x8F,cursor);a.Jump("done"+key);a.Label("absent"+key+bit);
-                    }
+                    if(girl)a.E(0x4A,0x4A,0x4A,0x4A);
+                    a.E(0xC3,1,0x7A);
+                    a.If(0x90,"done"+key);
                     a.Label("empty"+key);a.E(0xA9,0);a.Long(0x8F,cursor);
-                    a.Label("done"+key);a.E(0x68);
+                    a.Label("done"+key);
                 }
                 // Clamp only an invalid spirit ordinal; preserve valid native
                 // remembered selections and all unrelated menu categories.
@@ -54,6 +55,50 @@ namespace SoMRandomizer.processing.hacks.openworld
             }
             a.E(0xC2,0x30,0x7A,0xFA,0x68,0x28,0x6B);byte[] bytes=a.Bytes();CodeGenerationUtils.ensureSpaceInBank(ref c.workingOffset,bytes.Length);int at=c.workingOffset;bytes.CopyTo(r,at);c.workingOffset+=bytes.Length;c.workingData.setInt(SanitizeRoutine,at+0xC00000);
         }
+        // Attach after the two native cursor readers have been installed. Ring
+        // construction keeps compact ordinals and walks all three learned bits.
+        // Only selection translates the ordinal back to an original spell slot.
+        internal static void InstallSelection(byte[] rom, RandoContext context)
+        {
+            if (!SpellAvailability.HasRemoval(context)) return;
+            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, 256);
+            int table = context.workingOffset + 0xC00000;
+            for (int mask = 0; mask < 8; mask++)
+            {
+                var slots = Enumerable.Range(0, 3).Where(slot => (mask & (1 << slot)) != 0).ToArray();
+                for (int ordinal = 0; ordinal < 4; ordinal++)
+                    rom[context.workingOffset++] = (byte)(ordinal < slots.Length ? slots[ordinal] : slots.FirstOrDefault());
+            }
+            foreach (bool girl in new[] { false, true })
+            {
+                int hook = girl ? 0x10CE84 : 0x10CEA7;
+                int reader = rom[hook+1] | rom[hook+2]<<8 | rom[hook+3]<<16;
+                var code = new Code();
+                code.Long(0x22, reader);
+                if (girl) code.E(0x4A,0x4A,0x4A); // existing reader has already shifted the packed nibble once
+                code.E(0x29,3,0x08,0xC2,0x30,0x48,0xDA);
+                // X is the resolved spirit. Combine it with the physical menu owner's
+                // actor stride before reading that actor's role-specific learned bits.
+                code.Long(0xAF,0x7E1808);
+                code.E(0x29,0xFF,0,0xEB,0x0A,0x18,0x63,1,0xAA);
+                code.Long(0xBF,0x7EE1C8);
+                code.E(0x29,girl?0x38:7,0);
+                if (girl) code.E(0x4A,0x4A,0x4A);
+                code.E(0x0A,0x0A,0xE2,0x20,0x03,3,0xC2,0x20,0x29,0xFF,0,0xAA);
+                code.Long(0xBF,table);
+                code.E(0xE2,0x20);
+                if (girl) code.E(0x0A,0x0A,0x0A); // native caller still shifts right three times
+                code.E(0x83,3,0xC2,0x30,0xFA,0x68,0x28,0x6B);
+                int address = context.workingOffset + 0xC00000;
+                byte[] bytes = code.Bytes();
+                bytes.CopyTo(rom,context.workingOffset);
+                context.workingOffset += bytes.Length;
+                rom[hook+1]=(byte)address;
+                rom[hook+2]=(byte)(address>>8);
+                rom[hook+3]=(byte)(address>>16);
+            }
+        }
+
         // Native element loader callers enter A16/X16. No icons must return
         // carry set, exactly like the existing no-magic-role path.
         public static void EmitElementGuard(byte[] r,RandoContext c,int slot)

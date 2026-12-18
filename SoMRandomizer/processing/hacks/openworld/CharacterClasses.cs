@@ -30,6 +30,7 @@ namespace SoMRandomizer.processing.hacks.openworld
 
             SpellRemovalRuntime.Install(outRom,context);
             CharacterMenuState.Install(origRom, outRom, context);
+            SpellRemovalRuntime.InstallSelection(outRom,context);
 
             // MOPPLE: this hack should include changes to mana magic to allow casting it on a "boy" type character
             // holding the mana sword.  there is a ton of stuff hardcoded to look specifically for the boy that needs
