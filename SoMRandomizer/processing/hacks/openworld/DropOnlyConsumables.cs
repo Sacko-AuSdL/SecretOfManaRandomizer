@@ -31,16 +31,10 @@ namespace SoMRandomizer.processing.hacks.openworld
         protected override bool process(byte[] origRom, byte[] outRom, string seed, RandoSettings settings, RandoContext context)
         {
             Random r = context.randomFunctional;
-            int codeSize = 200;
-            int dropTableSize = 0;
-            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, codeSize + dropTableSize);
             int dropTableOffset = 0x103A50;
             string trapMode = settings.get(OpenWorldSettings.PROPERTYNAME_CHEST_TRAPS);
             bool noWalkingChests = settings.getBool(OpenWorldSettings.PROPERTYNAME_NO_WALKING_CHESTS);
             string chestFreq = settings.get(OpenWorldSettings.PROPERTYNAME_CHEST_FREQUENCY);
-            // 50 * multiplier gold per level.  max of 255 since it's an 8 bit load.
-            int goldMultiplier = settings.getInt(OpenWorldSettings.PROPERTYNAME_NUMERIC_GOLD_DROP_MULTIPLIER) * 50;
-            goldMultiplier = DataUtil.clampToEndpoints(goldMultiplier, 0, 255);
             outRom[0x428E] = 0x0F; // more drops
 
             // drop items 40-45, 4A (consumables)
@@ -138,282 +132,161 @@ namespace SoMRandomizer.processing.hacks.openworld
             }
             
 
-            // gold drop amount dependent on level
-            // $C8/E1E0 22 CF 39 C0 JSL $C039CF[$C0:39CF]   A:00FA X:0078 Y:0000 P:envmxdIzc - add gold
-            outRom[0x8e1e0] = 0x22;
-            outRom[0x8e1e1] = (byte)(context.workingOffset);
-            outRom[0x8e1e2] = (byte)(context.workingOffset >> 8);
-            outRom[0x8e1e3] = (byte)((context.workingOffset >> 16) + 0xC0);
             bool vanillaStats = context.workingData.get(OpenWorldDifficultyProcessor.ENEMY_LEVEL_TYPE)
                 == OpenWorldDifficultyProcessor.ENEMY_LEVEL_TYPE_NO_SCALING;
-            // Native chest selection leaves X = source species * 5. Vanilla
-            // enemy records already hold a one-based level in the generated ROM.
-            int levelSource = vanillaStats ? 0 : CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL;
-            outRom[context.workingOffset++] = vanillaStats ? (byte)0xBF : (byte)0xAF; // LDA long,X or LDA long
-            int levelTableOperand = context.workingOffset;
-            outRom[context.workingOffset++] = (byte)levelSource;
-            outRom[context.workingOffset++] = (byte)(levelSource >> 8);
-            outRom[context.workingOffset++] = (byte)(levelSource >> 16);
-            outRom[context.workingOffset++] = 0x29; // AND #$00FF
-            outRom[context.workingOffset++] = 0xFF;
-            outRom[context.workingOffset++] = 0x00;
-            outRom[context.workingOffset++] = 0xE2; // SEP #$20
-            outRom[context.workingOffset++] = 0x20;
-            // Scaled levels are zero-based table indexes, so only they need INC A.
-            outRom[context.workingOffset++] = vanillaStats ? (byte)0xEA : (byte)0x1A;
-            // STA 4202 (mul A)
-            outRom[context.workingOffset++] = 0x8F;
-            outRom[context.workingOffset++] = 0x02;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // LDA #x32
-            outRom[context.workingOffset++] = 0xA9;
-            outRom[context.workingOffset++] = (byte)goldMultiplier;
-            // STA 4203 (mul B)
-            outRom[context.workingOffset++] = 0x8F;
-            outRom[context.workingOffset++] = 0x03;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // 8 nops to let it multiply
-            for (int i = 0; i < 8; i++)
+            const string goldDropSetting = OpenWorldSettings.PROPERTYNAME_NUMERIC_GOLD_DROP_MULTIPLIER;
+            int goldMultiplier = settings.getInt(goldDropSetting);
+            if (goldMultiplier < settings.getDoubleMinimum(goldDropSetting) || goldMultiplier > settings.getDoubleMaximum(goldDropSetting))
+                throw new InvalidOperationException("Gold drop multiplier must be within its configured settings range.");
+            InstallGoldRewards(outRom, context, goldMultiplier * 50, vanillaStats);
+            return true;
+        }
+
+        // Each record contains an unsigned 24-bit award and a terminated native
+        // text string for that same amount. The chest's saved A passes the record
+        // offset to the banner, even when the wallet saturates.
+        internal static void InstallGoldRewards(byte[] rom, RandoContext context, int goldPerLevel, bool vanillaStats)
+        {
+            const int recordSize = 16;
+            const int levelCount = 257;
+            const int dropRowSize = 5;
+            const int speciesCount = 256;
+            const int nativeStatsOffset = 0x101C00;
+            const int nativeStatsSize = 29;
+            const int wallet = 0x7ECC6A;
+
+            int amountTableSize = levelCount * recordSize;
+            int levelTableSize = vanillaStats ? speciesCount * dropRowSize : 0;
+            CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, amountTableSize + levelTableSize + 0x100);
+            int amounts = context.workingOffset;
+            for (int level = 0; level < levelCount; level++)
             {
-                outRom[context.workingOffset++] = 0xEA;
+                int record = amounts + level * recordSize;
+                int reward = goldPerLevel * level;
+                rom[record] = (byte)reward;
+                rom[record + 1] = (byte)(reward >> 8);
+                rom[record + 2] = (byte)(reward >> 16);
+                string digits = reward.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                for (int i = 0; i < digits.Length; i++)
+                    rom[record + 3 + i] = (byte)(0xB5 + digits[i] - '0');
+                rom[record + 3 + digits.Length] = 0;
             }
-            // REP 20
-            outRom[context.workingOffset++] = 0xC2;
-            outRom[context.workingOffset++] = 0x20;
-            // LDA 4216 (result)
-            outRom[context.workingOffset++] = 0xAF;
-            outRom[context.workingOffset++] = 0x16;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // overwrite the stack value we stored off earlier
-            outRom[context.workingOffset++] = 0x83;
-            outRom[context.workingOffset++] = 0x04;
-            // call the gold thing we replaced
-            // 22 CF 39 C0
-            outRom[context.workingOffset++] = 0x22;
-            outRom[context.workingOffset++] = 0xCF;
-            outRom[context.workingOffset++] = 0x39;
-            outRom[context.workingOffset++] = 0xC0;
-            // RTL
-            outRom[context.workingOffset++] = 0x6B;
+            context.workingOffset += amountTableSize;
 
-            
-            // capture and tweak a few vanilla subroutines for modified drop logic
-            // this fixed a glitch where gold drop values > 255 were not possible due to a
-            // PHA/PLA only keeping the lower 8 bits of A around
-
-            // take vanilla subroutine 5c2a-5c37 and convert it to a long call
-            List<byte> subr5c2a_5c37 = new List<byte>();
-            for(int i=0x5c2a; i <= 0x5c37; i++)
-            {
-                byte b = outRom[i];
-                if(i == 0x5c37)
-                {
-                    b = 0x6B; // rts -> rtl
-                }
-                subr5c2a_5c37.Add(b);
-            }
-            int subr5c2a_5c37_newLoc = context.workingOffset;
-            foreach(byte b in subr5c2a_5c37)
-            {
-                outRom[context.workingOffset++] = b;
-            }
-
-            // take vanilla subroutine 5c6c-5cc4 and convert it to a long call
-            List<byte> subr5c6c_5cc4 = new List<byte>();
-            for (int i = 0x5c6c; i <= 0x5cc4; i++)
-            {
-                byte b = outRom[i];
-                if (i == 0x5cc4)
-                {
-                    b = 0x6B; // rts -> rtl
-                }
-                subr5c6c_5cc4.Add(b);
-            }
-            int subr5c6c_5cc4_newLoc = context.workingOffset;
-            foreach (byte b in subr5c6c_5cc4)
-            {
-                outRom[context.workingOffset++] = b;
-            }
-
-
-            // take vanilla subroutine 5d33-5d45 and convert it to a long call
-            List<byte> subr5d33_5d45 = new List<byte>();
-            for (int i = 0x5d33; i <= 0x5d45; i++)
-            {
-                byte b = outRom[i];
-                if (i == 0x5d45)
-                {
-                    b = 0x6B; // rts -> rtl
-                }
-                subr5d33_5d45.Add(b);
-            }
-            int subr5d33_5d45_newLoc = context.workingOffset;
-            foreach (byte b in subr5d33_5d45)
-            {
-                outRom[context.workingOffset++] = b;
-            }
-
-
-            // 5d08 - rewrite manually to change the JSR $5D33 to a long subr call and return long; otherwise no changes from vanilla
-            int subr5d08_newLoc = context.workingOffset;
-            // LDA $A2
-            outRom[context.workingOffset++] = 0xA5;
-            outRom[context.workingOffset++] = 0xA2;
-            // DEC A
-            outRom[context.workingOffset++] = 0x3A;
-            // BPL $02
-            outRom[context.workingOffset++] = 0x10;
-            outRom[context.workingOffset++] = 0x02;
-            // LDA #0B
-            outRom[context.workingOffset++] = 0xA9;
-            outRom[context.workingOffset++] = 0x0B;
-            // STA $A2
-            outRom[context.workingOffset++] = 0x85;
-            outRom[context.workingOffset++] = 0xA2;
-            // STA $004202 - multiply
-            outRom[context.workingOffset++] = 0x8F;
-            outRom[context.workingOffset++] = 0x02;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // LDA #1E
-            outRom[context.workingOffset++] = 0xA9;
-            outRom[context.workingOffset++] = 0x1E;
-            // STA $004203 - multiply
-            outRom[context.workingOffset++] = 0x8F;
-            outRom[context.workingOffset++] = 0x03;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // REP 20
-            outRom[context.workingOffset++] = 0xC2;
-            outRom[context.workingOffset++] = 0x20;
-            // NOP to wait for multiply
-            outRom[context.workingOffset++] = 0xEA;
-            outRom[context.workingOffset++] = 0xEA;
-            outRom[context.workingOffset++] = 0xEA;
-            // LDA $004216 - load result
-            outRom[context.workingOffset++] = 0xAF;
-            outRom[context.workingOffset++] = 0x16;
-            outRom[context.workingOffset++] = 0x42;
-            outRom[context.workingOffset++] = 0x00;
-            // TAY
-            outRom[context.workingOffset++] = 0xA8;
-            // JSR $5D33 -> JSL subr5d33_5d45_newLoc
-            outRom[context.workingOffset++] = 0x22;
-            outRom[context.workingOffset++] = (byte)(subr5d33_5d45_newLoc);
-            outRom[context.workingOffset++] = (byte)(subr5d33_5d45_newLoc >> 8);
-            outRom[context.workingOffset++] = (byte)((subr5d33_5d45_newLoc >> 16) + 0xC0);
-            // SEP 20
-            outRom[context.workingOffset++] = 0xE2;
-            outRom[context.workingOffset++] = 0x20;
-            // LDA #60
-            outRom[context.workingOffset++] = 0xA9;
-            outRom[context.workingOffset++] = 0x60;
-            // STA $FE00,y
-            outRom[context.workingOffset++] = 0x99;
-            outRom[context.workingOffset++] = 0x00;
-            outRom[context.workingOffset++] = 0xFE;
-            // INY
-            outRom[context.workingOffset++] = 0xC8;
-            // INC $9F
-            outRom[context.workingOffset++] = 0xE6;
-            outRom[context.workingOffset++] = 0x9F;
-            // RTS -> RTL
-            outRom[context.workingOffset++] = 0x6B;
-
-
-            // 58c8 - rewrite manually
-            /*
-            $C0/58C8 48          PHA                     A:041A X:00C8 Y:0000 P:envMxdIzC - 8 bit
-            $C0/58C9 20 08 5D    JSR $5D08  [$C0:5D08]   A:041A X:00C8 Y:0000 P:envMxdIzC
-            $C0/58CC 68          PLA                     A:0060 X:00C8 Y:003D P:envMxdIzC
-            $C0/58CD 85 D0       STA $D0    [$00:03D0]   A:001A X:00C8 Y:003D P:envMxdIzC - value we're printing
-            $C0/58CF 64 D1       STZ $D1    [$00:03D1]   A:001A X:00C8 Y:003D P:envMxdIzC - msb of value (zero)
-            $C0/58D1 20 6C 5C    JSR $5C6C  [$C0:5C6C]   A:001A X:00C8 Y:003D P:envMxdIzC - print 16 bit value from $D0
-            $C0/58D4 A2 94 62    LDX #$6294              A:00BB X:00C8 Y:003F P:envMxdIzC - " GP inside!" message
-            $C0/58D7 20 2A 5C    JSR $5C2A  [$C0:5C2A]   A:00BB X:6294 Y:003F P:envMxdIzC
-            $C0/58DA 6B          RTL                     A:0000 X:629F Y:004A P:envMxdIZC
-             */
-            int subr58c8_newLoc = context.workingOffset;
-            // PHA
-            outRom[context.workingOffset++] = 0x48;
-            // add sep 20
-            outRom[context.workingOffset++] = 0xE2;
-            outRom[context.workingOffset++] = 0x20;
-            // JSR $5D08 -> JSL subr5d08_newLoc
-            outRom[context.workingOffset++] = 0x22;
-            outRom[context.workingOffset++] = (byte)(subr5d08_newLoc);
-            outRom[context.workingOffset++] = (byte)(subr5d08_newLoc >> 8);
-            outRom[context.workingOffset++] = (byte)((subr5d08_newLoc >> 16) + 0xC0);
-            // add rep 20
-            outRom[context.workingOffset++] = 0xC2;
-            outRom[context.workingOffset++] = 0x20;
-            // PLA
-            outRom[context.workingOffset++] = 0x68;
-            // STA $D0
-            outRom[context.workingOffset++] = 0x85;
-            outRom[context.workingOffset++] = 0xD0;
-            // add sep 20
-            outRom[context.workingOffset++] = 0xE2;
-            outRom[context.workingOffset++] = 0x20;
-            // JSR $5C6C -> JSL subr5c6c_5cc4_newLoc - print 16-bit value from $D0
-            outRom[context.workingOffset++] = 0x22;
-            outRom[context.workingOffset++] = (byte)(subr5c6c_5cc4_newLoc);
-            outRom[context.workingOffset++] = (byte)(subr5c6c_5cc4_newLoc >> 8);
-            outRom[context.workingOffset++] = (byte)((subr5c6c_5cc4_newLoc >> 16) + 0xC0);
-            // LDX #6294 - " GP inside!" message
-            outRom[context.workingOffset++] = 0xA2;
-            outRom[context.workingOffset++] = 0x94;
-            outRom[context.workingOffset++] = 0x62;
-            // JSR $5C2A -> JSL subr5c2a_5c37_newLoc
-            outRom[context.workingOffset++] = 0x22;
-            outRom[context.workingOffset++] = (byte)(subr5c2a_5c37_newLoc);
-            outRom[context.workingOffset++] = (byte)(subr5c2a_5c37_newLoc >> 8);
-            outRom[context.workingOffset++] = (byte)((subr5c2a_5c37_newLoc >> 16) + 0xC0);
-            // RTL
-            outRom[context.workingOffset++] = 0x6B;
-
-            // 8e1e8 - jump to our new 58c8 instead
-            /*
-                $C8/E1E6 E2 20       SEP #$20                A:041A X:00C8 Y:0000 P:envmxdIzC
-                $C8/E1E8 22 C8 58 C0 JSL $C058C8[$C0:58C8]   A:041A X:00C8 Y:0000 P:envMxdIzC
-             */
-            // the sep 20 gets removed here so that we save the whole 16-bit A inside.
-            // the other subroutines are vanilla and need to be grabbed so they can be called
-            // from this other bank (and returned to properly)
-            outRom[0x8e1e6] = 0xEA;
-            outRom[0x8e1e7] = 0xEA;
-            outRom[0x8e1e8] = 0x22;
-            outRom[0x8e1e9] = (byte)(subr58c8_newLoc);
-            outRom[0x8e1ea] = (byte)(subr58c8_newLoc >> 8);
-            outRom[0x8e1eb] = (byte)((subr58c8_newLoc >> 16) + 0xC0);
-
+            int levelTable = context.workingOffset;
             if (vanillaStats)
             {
-                // The native drop picker multiplies an 8-bit species by five.
-                // Keep every possible index in bounds; non-enemy IDs use level 1.
-                const int dropRowSize = 5;
-                const int enemyCount = 128;
-                const int speciesCount = 256;
-                const int enemyStatsOffset = 0x101C00;
-                const int enemyStatsSize = 29;
-                CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, dropRowSize * speciesCount);
-                int table = context.workingOffset;
-                outRom[levelTableOperand] = (byte)table;
-                outRom[levelTableOperand + 1] = (byte)(table >> 8);
-                outRom[levelTableOperand + 2] = (byte)((table >> 16) + 0xC0);
-
+                // Native chest selection leaves X = actual source species * 5.
+                // Keep using the generated, already one-based species level.
                 for (int species = 0; species < speciesCount; species++)
                 {
-                    int level = species < enemyCount ? outRom[enemyStatsOffset + species * enemyStatsSize] : 1;
-                    outRom[table + species * dropRowSize] = (byte)Math.Max(1, level);
+                    int level = species < 128 ? rom[nativeStatsOffset + species * nativeStatsSize] : 1;
+                    rom[levelTable + species * dropRowSize] = (byte)Math.Max(1, level);
                 }
-                context.workingOffset += dropRowSize * speciesCount;
+                context.workingOffset += levelTableSize;
             }
 
-            return true;
+            var award = new List<byte>();
+            AddLong(award, vanillaStats ? (byte)0xBF : (byte)0xAF,
+                vanillaStats ? levelTable + 0xC00000 : CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL);
+            award.AddRange(new byte[] { 0x29, 0xFF, 0x00 }); // AND #$00FF
+            if (!vanillaStats)
+                award.Add(0x1A); // INC A: the scaled cache is a zero-based index
+            award.AddRange(new byte[]
+            {
+                0x0A, 0x0A, 0x0A, 0x0A, // ASL A x4: level * recordSize
+                0x83, 0x04,             // STA $04,S: pass record offset to the banner
+                0xAA, 0x5A, 0x18,       // TAX / PHY / CLC
+            });
+
+            // Credit the wallet directly. The shared native wallet entry
+            // treats X=$0037 as a purchase, which collides with species $0B.
+            AddLong(award, 0xBF, amounts + 0xC00000);
+            AddLong(award, 0x6F, wallet);
+            award.AddRange(new byte[] { 0xA8, 0xE2, 0x20 }); // TAY / SEP #$20
+            AddLong(award, 0xBF, amounts + 0xC00002);
+            AddLong(award, 0x6F, wallet + 2);
+            award.AddRange(new byte[]
+            {
+                0xB0, 0x14,             // BCS cap
+                0xC9, 0x98,             // CMP #$98: upper byte of the native wallet limit
+                0x90, 0x19,             // BCC save
+                0xD0, 0x0E,             // BNE cap
+                0xC2, 0x20, 0x98,       // REP #$20 / TYA
+                0xC9, 0x80, 0x96,       // CMP #$9680: one above the low word of the limit
+                0xE2, 0x20, 0xB0, 0x04, // SEP #$20 / BCS cap
+                0xA9, 0x98, 0x80, 0x09, // LDA #$98 / BRA save
+                0xC2, 0x20,             // cap: REP #$20
+                0xA0, 0x7F, 0x96,       // LDY #$967F
+                0xE2, 0x20, 0xA9, 0x98, // SEP #$20 / LDA #$98
+                0x48, 0xC2, 0x20, 0x98, // save: PHA / REP #$20 / TYA
+            });
+            AddLong(award, 0x8F, wallet);
+            award.AddRange(new byte[] { 0xE2, 0x20, 0x68 }); // SEP #$20 / PLA
+            AddLong(award, 0x8F, wallet + 2);
+            award.AddRange(new byte[] { 0xC2, 0x20, 0x7A, 0x6B }); // REP #$20 / PLY / RTL
+            WriteCall(rom, 0x8E1E0, Append(rom, context, award));
+
+            // Keep the native banner preparation and suffix, converting the
+            // cross-bank calls and returns. Only the numeric output is wider.
+            int appendText = CopyNativeRoutine(rom, context, 0x5C2A, 0x5C37);
+            int clearLine = CopyNativeRoutine(rom, context, 0x5D33, 0x5D45);
+            var prepare = new List<byte>();
+            for (int at = 0x5D08; at < 0x5D25; at++)
+                prepare.Add(rom[at]);
+            AddLong(prepare, 0x22, clearLine + 0xC00000);
+            for (int at = 0x5D28; at < 0x5D32; at++)
+                prepare.Add(rom[at]);
+            prepare.Add(0x6B); // RTL
+            int prepareLine = Append(rom, context, prepare);
+
+            var banner = new List<byte> { 0x48, 0xE2, 0x20 }; // PHA / SEP #$20
+            AddLong(banner, 0x22, prepareLine + 0xC00000);
+            banner.AddRange(new byte[] { 0xC2, 0x20, 0x68, 0xAA, 0xE2, 0x20 }); // REP / PLA / TAX / SEP
+            AddLong(banner, 0xBF, amounts + 0xC00003);
+            banner.AddRange(new byte[]
+            {
+                0xF0, 0x07,       // BEQ suffix
+                0x99, 0x00, 0xFE, // STA $FE00,Y
+                0xC8, 0xE8,       // INY / INX
+                0x80, 0xF3,       // BRA back to LDA long,X
+                0xA2, 0x94, 0x62, // suffix: LDX #$6294 (native GP message)
+            });
+            AddLong(banner, 0x22, appendText + 0xC00000);
+            banner.Add(0x6B); // RTL
+            rom[0x8E1E6] = 0xEA; // Preserve 16-bit A from the award until PHA.
+            rom[0x8E1E7] = 0xEA;
+            WriteCall(rom, 0x8E1E8, Append(rom, context, banner));
+        }
+
+        private static int CopyNativeRoutine(byte[] rom, RandoContext context, int start, int end)
+        {
+            var bytes = new List<byte>();
+            for (int at = start; at < end; at++)
+                bytes.Add(rom[at]);
+            bytes.Add(0x6B); // Replace the final RTS with RTL.
+            return Append(rom, context, bytes);
+        }
+
+        private static int Append(byte[] rom, RandoContext context, List<byte> bytes)
+        {
+            int offset = context.workingOffset;
+            bytes.CopyTo(rom, offset);
+            context.workingOffset += bytes.Count;
+            return offset;
+        }
+
+        private static void AddLong(List<byte> bytes, byte opcode, int address)
+        {
+            bytes.AddRange(new[] { opcode, (byte)address, (byte)(address >> 8), (byte)(address >> 16) });
+        }
+
+        private static void WriteCall(byte[] rom, int offset, int routine)
+        {
+            rom[offset] = 0x22;
+            rom[offset + 1] = (byte)routine;
+            rom[offset + 2] = (byte)(routine >> 8);
+            rom[offset + 3] = (byte)((routine >> 16) + 0xC0);
         }
     }
 }
