@@ -413,52 +413,30 @@ namespace SoMRandomizer.processing.common
                         restrictedPositionBossesRemaining.Remove(boss);
                         newBossNums[swapMap1] = boss;
                         assignedMaps.Add(swapMap1);
-
-                        // change display settings to disable layer 2 so it doesn't look all fucky for normal bosses
-                        if (!layer2Bosses.Contains(newBossNums[swapMap1]))
-                        {
-                            if (swapMap1.originalMapNum == MAPNUM_WATERMELON_ARENA)
-                            {
-                                // watermelon
-                                outRom[0x8BF05] = 25;
-                            }
-                            if (swapMap1.originalMapNum == MAPNUM_BLUEDRAGON_ARENA)
-                            {
-                                // blue d
-                                outRom[0x8BE9D] = 25;
-                            }
-                            if (swapMap1.originalMapNum == MAPNUM_REDDRAGON_ARENA)
-                            {
-                                // red d
-                                outRom[0x8BE8D] = 25;
-                            }
-                            if (swapMap1.originalMapNum == MAPNUM_SNOWDRAGON_ARENA)
-                            {
-                                // snow d
-                                outRom[0x8BE7D] = 25;
-                            }
-                            if (swapMap1.originalMapNum == MAPNUM_DARKLICH_ARENA_B)
-                            {
-                                // lich
-                                outRom[0x8BF5D] = 25;
-                            }
-                        }
                     }
                 }
             }
 
-            // Wall Face's native profile leaves BG2 visible. These four replacements
-            // render through OBJ, so apply the ordinary display profile to the final
-            // assignment even when it came from a pairwise swap or Plando.
-            byte pandoraBoss = newBossNums[WALLFACE];
-            bool reviewedPandoraReplacement = randoMode == OpenWorldSettings.MODE_KEY
-                && (pandoraBoss == BOSSID_KILROY || pandoraBoss == BOSSID_FROSTGIGAS
-                    || pandoraBoss == BOSSID_FIREGIGAS || pandoraBoss == BOSSID_THUNDERGIGAS);
-            bool originalPandoraRandomRule = !swapOnly && !plandoMaps.Contains(WALLFACE)
-                && !layer2Bosses.Contains(pandoraBoss);
-            if (reviewedPandoraReplacement || originalPandoraRandomRule)
+            // Resolve the header only after Random, pairwise Swap and Plando
+            // have finished. The native canvas is unused by these OBJ bosses.
+            foreach (var slot in new[] { WALLFACE, SNOWDRAGON, REDDRAGON, BLUEDRAGON, AEGRTOJNFSDGHOPALNIAPLEIAN, DARKLICH })
             {
-                outRom[VanillaMapUtil.getObjectOffset(outRom, MAPNUM_WALLFACE_ARENA) + 5] = 25;
+                byte boss = newBossNums[slot];
+                bool reviewedSpriteBoss = slot != DARKLICH
+                    && (boss == BOSSID_KILROY || boss == BOSSID_FROSTGIGAS
+                        || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS
+                        || boss == BOSSID_TONPOLE);
+                // Keep the existing unplanned Random treatment for native
+                // sprite placements. Dedicated BG2 and affine adapters own
+                // their display profiles.
+                bool legacyRandom = !swapOnly && !plandoMaps.Contains(slot)
+                    && !layer2Bosses.Contains(boss) && boss != BOSSID_LIMESLIME && boss != BOSSID_DREADSLIME;
+                if (randoMode == OpenWorldSettings.MODE_KEY && (reviewedSpriteBoss || legacyRandom))
+                {
+                    int header = VanillaMapUtil.getObjectOffset(outRom, slot.originalMapNum);
+                    if ((outRom[header + 3] & 0xF8) == 0xF0 && outRom[header + 5] == 0)
+                        outRom[header + 5] = 25;
+                }
             }
 
             if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly && !newBossNums.Values.OrderBy(b => b).SequenceEqual(originalRoster))
