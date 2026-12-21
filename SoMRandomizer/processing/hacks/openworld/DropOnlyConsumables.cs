@@ -1,5 +1,6 @@
 ﻿using SoMRandomizer.config.settings;
 using SoMRandomizer.processing.common;
+using SoMRandomizer.processing.openworld;
 using SoMRandomizer.util;
 using System;
 using System.Collections.Generic;
@@ -143,20 +144,23 @@ namespace SoMRandomizer.processing.hacks.openworld
             outRom[0x8e1e1] = (byte)(context.workingOffset);
             outRom[0x8e1e2] = (byte)(context.workingOffset >> 8);
             outRom[0x8e1e3] = (byte)((context.workingOffset >> 16) + 0xC0);
-            // LDA OPENWORLD_CURRENT_ENEMY_LEVEL
-            outRom[context.workingOffset++] = 0xAF;
-            outRom[context.workingOffset++] = (byte)CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL;
-            outRom[context.workingOffset++] = (byte)(CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL >> 8);
-            outRom[context.workingOffset++] = (byte)(CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL >> 16);
-            // AND #00FF
-            outRom[context.workingOffset++] = 0x29;
+            bool vanillaStats = context.workingData.get(OpenWorldDifficultyProcessor.ENEMY_LEVEL_TYPE)
+                == OpenWorldDifficultyProcessor.ENEMY_LEVEL_TYPE_NO_SCALING;
+            // Native chest selection leaves X = source species * 5. Vanilla
+            // enemy records already hold a one-based level in the generated ROM.
+            int levelSource = vanillaStats ? 0 : CustomRamOffsets.OPENWORLD_CURRENT_ENEMY_LEVEL;
+            outRom[context.workingOffset++] = vanillaStats ? (byte)0xBF : (byte)0xAF; // LDA long,X or LDA long
+            int levelTableOperand = context.workingOffset;
+            outRom[context.workingOffset++] = (byte)levelSource;
+            outRom[context.workingOffset++] = (byte)(levelSource >> 8);
+            outRom[context.workingOffset++] = (byte)(levelSource >> 16);
+            outRom[context.workingOffset++] = 0x29; // AND #$00FF
             outRom[context.workingOffset++] = 0xFF;
             outRom[context.workingOffset++] = 0x00;
-            // SEP 20
-            outRom[context.workingOffset++] = 0xE2;
+            outRom[context.workingOffset++] = 0xE2; // SEP #$20
             outRom[context.workingOffset++] = 0x20;
-            // INC A
-            outRom[context.workingOffset++] = 0x1A;
+            // Scaled levels are zero-based table indexes, so only they need INC A.
+            outRom[context.workingOffset++] = vanillaStats ? (byte)0xEA : (byte)0x1A;
             // STA 4202 (mul A)
             outRom[context.workingOffset++] = 0x8F;
             outRom[context.workingOffset++] = 0x02;
@@ -385,6 +389,29 @@ namespace SoMRandomizer.processing.hacks.openworld
             outRom[0x8e1e9] = (byte)(subr58c8_newLoc);
             outRom[0x8e1ea] = (byte)(subr58c8_newLoc >> 8);
             outRom[0x8e1eb] = (byte)((subr58c8_newLoc >> 16) + 0xC0);
+
+            if (vanillaStats)
+            {
+                // The native drop picker multiplies an 8-bit species by five.
+                // Keep every possible index in bounds; non-enemy IDs use level 1.
+                const int dropRowSize = 5;
+                const int enemyCount = 128;
+                const int speciesCount = 256;
+                const int enemyStatsOffset = 0x101C00;
+                const int enemyStatsSize = 29;
+                CodeGenerationUtils.ensureSpaceInBank(ref context.workingOffset, dropRowSize * speciesCount);
+                int table = context.workingOffset;
+                outRom[levelTableOperand] = (byte)table;
+                outRom[levelTableOperand + 1] = (byte)(table >> 8);
+                outRom[levelTableOperand + 2] = (byte)((table >> 16) + 0xC0);
+
+                for (int species = 0; species < speciesCount; species++)
+                {
+                    int level = species < enemyCount ? outRom[enemyStatsOffset + species * enemyStatsSize] : 1;
+                    outRom[table + species * dropRowSize] = (byte)Math.Max(1, level);
+                }
+                context.workingOffset += dropRowSize * speciesCount;
+            }
 
             return true;
         }
