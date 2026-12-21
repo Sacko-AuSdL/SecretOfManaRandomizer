@@ -417,11 +417,6 @@ namespace SoMRandomizer.processing.common
                         // change display settings to disable layer 2 so it doesn't look all fucky for normal bosses
                         if (!layer2Bosses.Contains(newBossNums[swapMap1]))
                         {
-                            if (swapMap1.originalMapNum == MAPNUM_WALLFACE_ARENA)
-                            {
-                                // wallface
-                                outRom[0x8B66D] = 25;
-                            }
                             if (swapMap1.originalMapNum == MAPNUM_WATERMELON_ARENA)
                             {
                                 // watermelon
@@ -450,6 +445,20 @@ namespace SoMRandomizer.processing.common
                         }
                     }
                 }
+            }
+
+            // Wall Face's native profile leaves BG2 visible. These four replacements
+            // render through OBJ, so apply the ordinary display profile to the final
+            // assignment even when it came from a pairwise swap or Plando.
+            byte pandoraBoss = newBossNums[WALLFACE];
+            bool reviewedPandoraReplacement = randoMode == OpenWorldSettings.MODE_KEY
+                && (pandoraBoss == BOSSID_KILROY || pandoraBoss == BOSSID_FROSTGIGAS
+                    || pandoraBoss == BOSSID_FIREGIGAS || pandoraBoss == BOSSID_THUNDERGIGAS);
+            bool originalPandoraRandomRule = !swapOnly && !plandoMaps.Contains(WALLFACE)
+                && !layer2Bosses.Contains(pandoraBoss);
+            if (reviewedPandoraReplacement || originalPandoraRandomRule)
+            {
+                outRom[VanillaMapUtil.getObjectOffset(outRom, MAPNUM_WALLFACE_ARENA) + 5] = 25;
             }
 
             if (randoMode == OpenWorldSettings.MODE_KEY && swapOnly && !newBossNums.Values.OrderBy(b => b).SequenceEqual(originalRoster))
