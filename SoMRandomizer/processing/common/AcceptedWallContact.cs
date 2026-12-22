@@ -38,9 +38,9 @@ internal static class AcceptedWallContact
     }
     public static void Install(byte[] r,RandoContext context,bool lime,bool snow){
         if(!lime && !snow)return;
-        if(lime){
-            var prediction=new Code();prediction.E(0xA5,0x50,0x18,0x65,0x60);Save(prediction);Front(prediction,true,false);
-            // Preserve the accepted Lime prediction for a northward step.
+        if(lime || snow){
+            var prediction=new Code();prediction.E(0xA5,0x50,0x18,0x65,0x60);Save(prediction);Front(prediction,lime,snow);
+            // Test the projected north step before applying native contact flags.
             prediction.E(0xA5,0x5A,0x89,0,0x80);prediction.If(0xF0,"done");
             prediction.E(0xEB,0x29,0x7F,0,0x18,0x63,1,0x83,1);
             prediction.Mark("done");Restore(prediction);prediction.E(0xC5,0x52,0x6B);

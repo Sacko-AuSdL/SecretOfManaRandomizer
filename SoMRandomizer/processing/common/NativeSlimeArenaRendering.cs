@@ -57,7 +57,14 @@ public static class NativeSlimeArenaRendering
         var snowSlot=VanillaBossMaps.SNOWDRAGON;
         byte snowBoss=VanillaMapUtil.getObjects(output,snowSlot.originalMapNum)[snowSlot.originalObjNum].getSpecies();
         bool snowWall=snowBoss==SomVanillaValues.BOSSID_WALLFACE||snowBoss==SomVanillaValues.BOSSID_DOOMSWALL;
-        if(!Maps(c).Any()){AcceptedWallContact.Install(output,c,false,snowWall);NativeSlimeBurrowPlacements.Apply(output,c);NativeArenaLandings.Apply(output,c);if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});return;}
+        if(!Maps(c).Any())
+        {
+            if(snowWall)AcceptedWallVisuals.Install(output,c,new Dictionary<int,NativeSlimeArenaScene>(),true);
+            NativeSlimeBurrowPlacements.Apply(output,c);
+            NativeArenaLandings.Apply(output,c);
+            if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});
+            return;
+        }
         foreach(int map in Maps(c)){
             if(NativeWallArenaPlacements.Has(c,map)){NativeWallArenaPlacements.Apply(original,output,c,map);continue;}
             if(NativeAdditionalBg2Placements.IsScene(map)){NativeAdditionalBg2Placements.Apply(original,output,c,map);continue;}

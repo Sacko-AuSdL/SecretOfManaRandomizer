@@ -9,19 +9,44 @@ namespace SoMRandomizer.processing.common
     // foreground scenes are intentionally excluded instead of raising all OBJ.
     public static class AcceptedWallVisuals
     {
+        static byte[] SnowBackgroundDefinitions(byte[] rom)
+        {
+            const int map=SomVanillaValues.MAPNUM_SNOWDRAGON_ARENA;
+            byte selector=rom[VanillaMapUtil.getObjectOffset(rom,map)+2];
+            var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(rom,selector&63));
+            int half=(selector&0x40)!=0?192:0;
+            var definitions=new byte[192*8];
+            // Include every BG1 piece, even if it is only shown in a later
+            // scene state. The unused tileset definitions never reach BG1.
+            foreach(var piece in VanillaMapUtil.getMapPieceReference(rom,map).bgPieces)
+            {
+                foreach(byte tile in VanillaMapUtil.loadVanillaMapPiece(rom,piece.pieceIndex))
+                {
+                    if(tile>=192)throw new InvalidOperationException("Unexpected Snow Dragon BG1 tile");
+                    for(int i=0;i<4;i++)
+                    {
+                        ushort word=tiles.Tiles[half+tile].Tiles[i].ToBinary();
+                        definitions[tile*8+i*2]=(byte)word;
+                        definitions[tile*8+i*2+1]=(byte)(word>>8);
+                    }
+                }
+            }
+            return definitions;
+        }
+
         public static void Install(byte[] rom,RandoContext context,IDictionary<int,NativeSlimeArenaScene> scenes,bool snowWall=false)
         {
             // Metal and Dread retain their accepted native-priority recipes.
             // Fix5b's complete-body override was reviewed only for these scenes.
             var walls=scenes.Where(p=>(p.Key==489||p.Key==364||NativeWallArenaPlacements.Has(context,p.Key))&&NativeSlimeArenaRendering.IsWall(context,p.Key))
                 .ToDictionary(p=>p.Key,p=>p.Value.Definitions);
-            if(walls.Count==0)
-            {
-                AcceptedWallContact.Install(rom,context,false,snowWall);
-                return;
-            }
-            WallForegroundPriority.Install(rom,context,walls,true,true);
-            WallForegroundPriority.InstallEyeTargets(rom,context,walls.Keys);
+            int[] eyeTargets=walls.Keys.ToArray();
+            if(snowWall)
+                walls.Add(SomVanillaValues.MAPNUM_SNOWDRAGON_ARENA,SnowBackgroundDefinitions(rom));
+            if(walls.Count!=0)
+                WallForegroundPriority.Install(rom,context,walls,true,true);
+            if(eyeTargets.Length!=0)
+                WallForegroundPriority.InstallEyeTargets(rom,context,eyeTargets);
             AcceptedWallContact.Install(rom,context,walls.ContainsKey(489),snowWall);
             if(walls.ContainsKey(489)) {
                 if(NativeSlimeArenaRendering.Species(context,489)!=0x61)return;

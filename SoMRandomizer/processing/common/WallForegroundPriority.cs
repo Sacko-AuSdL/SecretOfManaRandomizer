@@ -48,7 +48,7 @@ namespace SoMRandomizer.processing.common
             foreach(var scene in scenes){int map=scene.Key;byte[] bg1Definitions=scene.Value;
             if (coherentWeapons && !completeBody)
                 throw new InvalidOperationException("Coherent weapon rendering requires complete body priority.");
-            if (map != 489 && map != 364 && !NativeWallArenaPlacements.Has(context,map))
+            if (map != 489 && map != 364 && map != SomVanillaValues.MAPNUM_SNOWDRAGON_ARENA && !NativeWallArenaPlacements.Has(context,map))
                 throw new InvalidOperationException("Wall foreground scene has not been reviewed.");
             if (bg1Definitions == null || bg1Definitions.Length != 1536 ||
                 Enumerable.Range(0, bg1Definitions.Length / 2).Any(i => (bg1Definitions[i * 2 + 1] & 0x20) != 0))
