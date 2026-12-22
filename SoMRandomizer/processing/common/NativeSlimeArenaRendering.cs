@@ -233,6 +233,46 @@ public static class NativeSlimeArenaRendering
         if(scenes.ContainsKey(434))context.workingData.setInt("NativeHydraSceneAnimationGlyphs",scenes[434].GlyphCount);
     }
     static int BackgroundBase(RandoContext c,int map){return NativeAdditionalBg2Placements.IsScene(map)&&Species(c,map)==0x79?1:map==434||map==226||map==495||Species(c,map)==0x79&&new[]{100,237,244,347,277}.Contains(map)?1:0;}
+    static void InstallIndexedTileAliases(byte[] r,RandoContext context,Dictionary<int,NativeSlimeArenaScene> scenes)
+    {
+        var maps=scenes.Where(p=>p.Value.IndexedTileAliases.Count!=0).OrderBy(p=>p.Key).ToArray();
+        if(maps.Length==0)return;
+        var resolve=new Code();
+        // Keep the hidden high accumulator byte. $0B identifies the native
+        // BG1/BG2 tile cache, and only the BG1 atlas was remapped.
+        resolve.E(0xC2,0x20,0x48,0xE2,0x20,0xA5,0x0B);
+        resolve.If(0xF0,"unchanged");
+        resolve.E(0xC2,0x20);
+        resolve.L(0xAF,0x7E00DC);
+        foreach(var map in maps)
+        {
+            resolve.E(0xC9,map.Key,map.Key>>8);
+            resolve.If(0xF0,"nextMap"+map.Key);
+            resolve.E(0x68,0xE2,0x20);
+            foreach(var alias in map.Value.IndexedTileAliases.OrderBy(p=>p.Key))
+            {
+                resolve.E(0xC9,alias.Key);
+                resolve.If(0xF0,"nextAlias"+map.Key+"_"+alias.Key);
+                resolve.E(0xA9,alias.Value,0x6B);
+                resolve.Mark("nextAlias"+map.Key+"_"+alias.Key);
+            }
+            resolve.E(0x6B);
+            resolve.Mark("nextMap"+map.Key);
+        }
+        resolve.Mark("unchanged");
+        resolve.E(0xC2,0x20,0x68,0xE2,0x20,0x6B);
+        int target=Blob(r,context,resolve.Finish());
+
+        // Preserve the native collision classification and the tile ID
+        // latched for the ordinary C0:B643 event/door dispatch.
+        var contact=new Code();
+        contact.E(0xA5,0x00);contact.L(0x22,target);contact.E(0xC5,0x4D,0x6B);
+        InstallHook(r,context,0x1B9A3,new byte[]{0xA5,0,0xC5,0x4D},contact.Finish());
+        var latch=new Code();
+        latch.E(0xA5,0x06);latch.L(0x22,target);latch.E(0xDD,0x4C,0xE0,0x6B);
+        InstallHook(r,context,0xD67B,new byte[]{0xA5,6,0xDD,0x4C,0xE0},latch.Finish());
+    }
+
     // Existing native Mode1 BG palette bank1 is background-owned; BG0/HUD and
     // native boss BG6/7 remain untouched. Existing accepted owners retain base2.
     // Selection pools remain unchanged; this replaces the former donor binding.
@@ -248,6 +288,7 @@ public static class NativeSlimeArenaRendering
         foreach(int map in new[]{277,317}.Where(m=>scenes.ContainsKey(m))){int n=map==277?2:4;var variants=Enumerable.Range(0,n).Select(value=>NativeSlimeArenaScene.Create(context.originalRom,map,value,false,BackgroundBase(context,map),NativeWallArenaPlacements.Has(context,map)?4:0)).ToArray();scenes[map]=variants[0];variants[0].ShareAtlas(context.originalRom,variants.Skip(1).ToArray());foreach(var v in variants)v.ValidatePixels(context.originalRom);states.Add(map,variants);}
         foreach(var p in scenes)if(IsBg2Boss(Species(context,p.Key))&&p.Value.PaletteBase+p.Value.PaletteCount>(Species(context,p.Key)==0x79?6:7))throw new InvalidOperationException("Scene palette overlaps native boss palette ownership.");
         foreach(int map in scenes.Keys.Where(NativeAdditionalBg2Placements.IsScene).ToArray()){var variants=NativeAdditionalBg2Placements.States(map).Select(v=>NativeSlimeArenaScene.Create(context.originalRom,map,v,false,BackgroundBase(context,map),NativeWallArenaPlacements.Has(context,map)?4:0)).ToArray();scenes[map]=variants[0];variants[0].ShareAtlas(context.originalRom,variants.Skip(1).ToArray());foreach(var v in variants)v.ValidatePixels(context.originalRom);states.Add(map,variants);}
+        InstallIndexedTileAliases(r,context,scenes);
         InstallSceneAnimationOwnership(r,context,scenes);
         var c=new Code();Save(c);
         foreach(var p in scenes){c.L(0xAF,0x7E00DC);c.E(0xC9,p.Key,p.Key>>8);c.If(0xF0,"next"+p.Key);if(p.Key==377){c.L(0xAF,0x7ECF58);c.E(0x29,15,0,0xC9,1,0);c.If(0x90,"metalOpen");}

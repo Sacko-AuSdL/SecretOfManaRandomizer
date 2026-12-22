@@ -1,4 +1,4 @@
-﻿using SoMRandomizer.util;
+using SoMRandomizer.util;
 
 namespace SoMRandomizer.processing.common.structure
 {
@@ -30,7 +30,7 @@ namespace SoMRandomizer.processing.common.structure
         private const int MODE7_BITS = 0xF8;
         private const int WALKON_EVENT_BYTE = 3;
         private const int WALKON_EVENT_BITS = 0x04;
-        // byte 3 bit 0x02 is unknown
+        private const int INDEXED_TILE_EVENTS_BITS = 0x03;
         private const int SPECIAL_EVENT_BYTE = 3;
         private const int SPECIAL_EVENT_BITS = 0x01;
         private const int FLAMMIE_ENABLED_BYTE = 4;
@@ -152,6 +152,13 @@ namespace SoMRandomizer.processing.common.structure
         public void setWalkonEventEnabled(bool walkonEventEnabled)
         {
             set(WALKON_EVENT_BYTE, WALKON_EVENT_BITS, (byte)(walkonEventEnabled ? 1 : 0));
+        }
+
+        // C0:BECA reserves this many IDs at the top of the 192-metatile
+        // range. C0:B643 dispatches them by raw ID, after the walk-on entry.
+        public int getIndexedTileEventCount()
+        {
+            return get(SPECIAL_EVENT_BYTE, INDEXED_TILE_EVENTS_BITS);
         }
 
         // true if the first event in the list (or next after walk-on, if it's enabled) should be executed when stepping on tiles of a certain collision type, and object events should start at the next one

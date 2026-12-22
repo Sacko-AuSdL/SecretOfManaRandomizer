@@ -9,7 +9,7 @@ namespace SoMRandomizer.processing.common
 {
 // Exact native crystal scenery for an ordinary boss in a native slime room.
 // Built from the supplied ROM; no ROM-derived graphics are embedded.
-// Remapped BG IDs retain byte-identical native collision records.
+// Remapped BG IDs retain native collision records and indexed event IDs.
 public sealed class NativeSlimeArenaScene
 {
     public int Map,Width,Height,GlyphCount,TileCount,PaletteCount,Hook,Start,End;
@@ -18,6 +18,7 @@ public sealed class NativeSlimeArenaScene
     // original banks and every native colour index instead of relocating it.
     int paletteBaseOverride,paletteLimitOverride;
     public int PaletteBase {get{return paletteLimitOverride>0?2:paletteBaseOverride==1||Map==46||Map==495?1:2;}}
+    internal Dictionary<int,int> IndexedTileAliases {get; private set;}
     public ushort[] Pixels;
     public ushort Backdrop;
     ushort[] ColorSources;
@@ -192,23 +193,25 @@ public sealed class NativeSlimeArenaScene
     {
         public string Key,Group;public int Cell,Count;public ushort[] Words;
     }
-    void ReduceDecorativeTiles(byte[] original,NativeSlimeArenaScene scene,ushort[] words)
+    void ReduceDecorativeTiles(byte[] original,NativeSlimeArenaScene scene,ushort[] words,int sceneryLimit,int firstIndexedTile)
     {
         if(paletteLimitOverride==0&&Map!=325&&Map!=408&&Map!=143&&Map!=430)return;
         int header=VanillaMapUtil.getObjectOffset(original,Map),first=(original[header+2]&63)*384+((original[header+2]&64)!=0?192:0);
         var variants=new Dictionary<string,DecorativeTile>();var cells=new DecorativeTile[Width*Height];
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
-            int cell=y*Width+x,collision=original[0xB0400+first+scene.Bg[cell]];var mask=new byte[32];
+            int cell=y*Width+x;
+            if(scene.Bg[cell]>=firstIndexedTile)continue;
+            int collision=original[0xB0400+first+scene.Bg[cell]];var mask=new byte[32];
             for(int yy=0;yy<16;yy++)for(int xx=0;xx<16;xx++)if(scene.Coverage!=null?scene.Coverage[(y*16+yy)*Width*16+x*16+xx]:scene.Pixels[(y*16+yy)*Width*16+x*16+xx]!=Backdrop)mask[(yy*16+xx)/8]|=(byte)(1<<((yy*16+xx)%8));
             string group=String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n]))+":"+Convert.ToBase64String(mask);
             ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
             string key=group+":"+String.Join(",",w);DecorativeTile tile;
             if(!variants.TryGetValue(key,out tile)){tile=new DecorativeTile{Key=key,Group=group,Cell=cell,Words=w};variants.Add(key,tile);}tile.Count++;cells[cell]=tile;
         }
-        if(variants.Count<=192)return;
+        if(variants.Count<=sceneryLimit)return;
         var kept=variants.Values.GroupBy(v=>v.Group).Select(g=>g.OrderByDescending(v=>v.Count).ThenBy(v=>v.Key,StringComparer.Ordinal).First()).ToList();
-        Check(kept.Count<=192,"Native collision/silhouette groups exceed 192; no lossy boundary fallback.");
-        foreach(var v in variants.Values.OrderByDescending(v=>v.Count).ThenBy(v=>v.Key,StringComparer.Ordinal)){if(kept.Count==192)break;if(!kept.Contains(v))kept.Add(v);}
+        Check(kept.Count<=sceneryLimit,"Native collision/silhouette groups exceed 192; no lossy boundary fallback.");
+        foreach(var v in variants.Values.OrderByDescending(v=>v.Count).ThenBy(v=>v.Key,StringComparer.Ordinal)){if(kept.Count==sceneryLimit)break;if(!kept.Contains(v))kept.Add(v);}
         var replacements=new Dictionary<DecorativeTile,DecorativeTile>();
         foreach(var v in variants.Values.Where(v=>!kept.Contains(v))){
             long best=long.MaxValue;DecorativeTile chosen=null;int vx=v.Cell%Width,vy=v.Cell/Width;
@@ -221,11 +224,16 @@ public sealed class NativeSlimeArenaScene
         }
         if(scene.UnreducedPixels==null)scene.UnreducedPixels=(ushort[])scene.Pixels.Clone();
         // Representatives are never replaced, so copies cannot cascade.
-        for(int cell=0;cell<cells.Length;cell++){DecorativeTile k;if(!replacements.TryGetValue(cells[cell],out k))continue;int x=cell%Width,y=cell/Width,kx=k.Cell%Width,ky=k.Cell/Width;
+        for(int cell=0;cell<cells.Length;cell++){DecorativeTile k;if(cells[cell]==null||!replacements.TryGetValue(cells[cell],out k))continue;int x=cell%Width,y=cell/Width,kx=k.Cell%Width,ky=k.Cell/Width;
             words[y*2*Width*2+x*2]=k.Words[0];words[y*2*Width*2+x*2+1]=k.Words[1];words[(y*2+1)*Width*2+x*2]=k.Words[2];words[(y*2+1)*Width*2+x*2+1]=k.Words[3];
             for(int yy=0;yy<16;yy++)for(int xx=0;xx<16;xx++){int to=(y*16+yy)*Width*16+x*16+xx,from=(ky*16+yy)*Width*16+kx*16+xx;scene.Pixels[to]=scene.Pixels[from];if(scene.ColorSources!=null)scene.ColorSources[to]=scene.ColorSources[from];}
             scene.ReducedTileCells++;
         }
+    }
+    ushort[] TileWords(ushort[] words,int x,int y)
+    {
+        int top=y*4*Width+x*2;
+        return new[]{words[top],words[top+1],words[top+2*Width],words[top+2*Width+1]};
     }
     sealed class SceneryPaletteOverflow:Exception{}
     void Pack(byte[] original,params NativeSlimeArenaScene[] other)
@@ -257,6 +265,7 @@ public sealed class NativeSlimeArenaScene
         Palettes=new byte[banks.Count*32];
         for(int p=0;p<colors.Length;p++)for(int c=0;c<colors[p].Length;c++)Put(Palettes,p*32+c*2,colors[p][c]);
         var glyphs=new List<byte>();var lookup=new Dictionary<string,int>();
+        var sceneWords=new Dictionary<NativeSlimeArenaScene,ushort[]>();
         foreach(var scene in scenes){
         ushort[] words=new ushort[Width*2*Height*2];
         for(int y=0;y<Height*2;y++)for(int x=0;x<Width*2;x++){
@@ -284,21 +293,91 @@ public sealed class NativeSlimeArenaScene
             if(!lookup.TryGetValue(key,out id)){id=glyphs.Count/32;lookup.Add(key,id);glyphs.AddRange(data);}
             words[y*Width*2+x]=(ushort)(id|flip|((bank+PaletteBase)<<10)); // low BG1 priority leaves native high BG2 wall visible
         }
-        ReduceDecorativeTiles(original,scene,words);
-        scene.Definitions=new byte[1536];scene.Collisions=new byte[768];scene.Ids=new byte[128*Height];var tiles=new Dictionary<string,int>();
-        for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
-            ushort[] w={words[y*2*Width*2+x*2],words[y*2*Width*2+x*2+1],words[(y*2+1)*Width*2+x*2],words[(y*2+1)*Width*2+x*2+1]};
-            int native=scene.Bg[y*Width+x],collision=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+native];string collisionKey=(paletteLimitOverride>0||Map==325||Map==408||Map==143||Map==430)?String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n])):collision.ToString();string key=collisionKey+":"+String.Join(",",w.Select(t=>t.ToString()).ToArray());int id;
-            if(!tiles.TryGetValue(key,out id)){
-                id=tiles.Count;Check(id<192,"Composition exceeds native 192 BG tile IDs.");tiles.Add(key,id);
-                for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);
-            }
-            scene.Ids[y*128+x]=(byte)id;
+        sceneWords.Add(scene,words);
         }
-        scene.TileCount=tiles.Count;
-        scene.ForegroundCollisions=new byte[768];
-        int at=VanillaMapUtil.getObjectOffset(original,Map),first=(original[at+2]&63)*384+((original[at+2]&128)!=0?192:0);
-        for(int id=0;id<192;id++)Array.Copy(original,0xB0000+original[0xB0400+first+id]*4,scene.ForegroundCollisions,id*4,4);
+
+        int firstIndexedTile=192-VanillaMapUtil.getHeader(original,Map).getIndexedTileEventCount();
+        int sceneryLimit=firstIndexedTile;
+        // Keep the native ID for its first graphic. If packed foreground
+        // differs across cells or states, reserve aliases from the top of
+        // the ordinary range before packing any decorative tiles.
+        var indexedIds=new Dictionary<string,int>();
+        var assignedMarkers=new HashSet<int>();
+        var aliases=new Dictionary<int,int>();
+        var indexedCells=new Dictionary<NativeSlimeArenaScene,Dictionary<int,int>>();
+        foreach(var scene in scenes)
+        {
+            var cells=new Dictionary<int,int>();
+            indexedCells.Add(scene,cells);
+            var words=sceneWords[scene];
+            for(int cell=0;cell<scene.Bg.Length;cell++)
+            {
+                int native=scene.Bg[cell];
+                if(native<firstIndexedTile)continue;
+                string key=native+":"+String.Join(",",TileWords(words,cell%Width,cell/Width));
+                if(!indexedIds.TryGetValue(key,out int id))
+                {
+                    id=assignedMarkers.Add(native)?native:--sceneryLimit;
+                    Check(sceneryLimit>0,"Indexed tile graphics exceed the native metatile range.");
+                    indexedIds.Add(key,id);
+                    if(id!=native)aliases.Add(id,native);
+                }
+                cells.Add(cell,id);
+            }
+        }
+
+        foreach(var scene in scenes)
+        {
+            var words=sceneWords[scene];
+            var markers=indexedCells[scene];
+            scene.IndexedTileAliases=aliases;
+            ReduceDecorativeTiles(original,scene,words,sceneryLimit,firstIndexedTile);
+            scene.Definitions=new byte[1536];
+            scene.Collisions=new byte[768];
+            scene.Ids=new byte[128*Height];
+            var tiles=new Dictionary<string,int>();
+            var usedIndexedIds=new HashSet<int>();
+            int at=VanillaMapUtil.getObjectOffset(original,Map);
+            int selector=original[at+2], tileset=(selector&63)*384;
+            int firstBg=tileset+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(selector&64)!=0?192:0);
+            bool compareCollisionBytes=paletteLimitOverride>0||Map==325||Map==408||Map==143||Map==430;
+            for(int y=0;y<Height;y++)for(int x=0;x<Width;x++)
+            {
+                int cell=y*Width+x, native=scene.Bg[cell];
+                int collision=original[0xB0400+firstBg+native];
+                var w=TileWords(words,x,y);
+                int id;
+                bool newDefinition;
+                if(markers.TryGetValue(cell,out id))
+                {
+                    newDefinition=usedIndexedIds.Add(id);
+                }
+                else
+                {
+                    string collisionKey=compareCollisionBytes
+                        ?String.Join(",",Enumerable.Range(0,4).Select(n=>original[0xB0000+collision*4+n]))
+                        :collision.ToString();
+                    string key=collisionKey+":"+String.Join(",",w);
+                    newDefinition=!tiles.TryGetValue(key,out id);
+                    if(newDefinition)
+                    {
+                        id=tiles.Count;
+                        Check(id<sceneryLimit,"Composition exceeds available non-event BG tile IDs on map "+Map+".");
+                        tiles.Add(key,id);
+                    }
+                }
+                if(newDefinition)
+                {
+                    for(int n=0;n<4;n++)Put(scene.Definitions,id*8+n*2,w[n]);
+                    Array.Copy(original,0xB0000+collision*4,scene.Collisions,id*4,4);
+                }
+                scene.Ids[y*128+x]=(byte)id;
+            }
+            scene.TileCount=tiles.Count+usedIndexedIds.Count;
+            scene.ForegroundCollisions=new byte[768];
+            int firstFg=tileset+((selector&128)!=0?192:0);
+            for(int id=0;id<192;id++)
+                Array.Copy(original,0xB0000+original[0xB0400+firstFg+id]*4,scene.ForegroundCollisions,id*4,4);
         }
         foreach(var scene in scenes){scene.Graphics=glyphs.ToArray();scene.GlyphCount=glyphs.Count/32;scene.Palettes=(byte[])Palettes.Clone();scene.PaletteCount=banks.Count;Check(scene.GlyphCount<0x300,"Composition overlaps wall characters.");}
     }
@@ -311,8 +390,12 @@ public sealed class NativeSlimeArenaScene
             int color=Index(Graphics,word&1023,(word&0x4000)!=0?7-x%8:x%8,(word&0x8000)!=0?7-y%8:y%8);ushort actual=color==0?Backdrop:Word(Palettes,(((word>>10)&7)-PaletteBase)*32+color*2);
             Check(actual==Pixels[y*Width*16+x],"Static composition lost a native pixel/color.");
         }
+        int firstIndexedTile=192-VanillaMapUtil.getHeader(original,Map).getIndexedTileEventCount();
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
             int id=Ids[y*128+x],old=original[0xB0400+(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&63)*0x180+((Map==434||NativeAdditionalBg2Placements.IsScene(Map))&&(original[VanillaMapUtil.getObjectOffset(original,Map)+2]&0x40)!=0?192:0)+Bg[y*Width+x]];
+            int native=Bg[y*Width+x];
+            int eventId=IndexedTileAliases.TryGetValue(id,out int marker)?marker:id;
+            Check(native>=firstIndexedTile ? eventId==native : eventId<firstIndexedTile,"Composition changed an indexed map event.");
             for(int n=0;n<4;n++)Check(Collisions[id*4+n]==original[0xB0000+old*4+n],"Remapped cell changed native collision semantics.");
         }
     }
