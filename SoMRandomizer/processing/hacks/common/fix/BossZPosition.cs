@@ -1,4 +1,4 @@
-﻿using SoMRandomizer.config.settings;
+using SoMRandomizer.config.settings;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.util;
 using System.Collections.Generic;
@@ -156,6 +156,7 @@ namespace SoMRandomizer.processing.hacks.common.fix
             outRom[context.workingOffset++] = 0x6B;
 
             IcePalaceWallPlane.Install(outRom,context);
+            IcePalaceWallPlane.InstallNorthtownRoof(outRom,context);
             return true;
         }
     }
