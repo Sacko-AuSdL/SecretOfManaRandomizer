@@ -54,7 +54,10 @@ public static class NativeSlimeArenaRendering
         if(Has(c,488))c.workingData.setInt(DreadSlimeBossArenaRedirect.PROPERTY_FOREIGN_IN_DREAD_SLOT,1);
     }
     internal static void Apply(byte[] original,byte[] output,RandoContext c){
-        if(!Maps(c).Any()){NativeSlimeBurrowPlacements.Apply(output,c);NativeArenaLandings.Apply(output,c);if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});return;}
+        var snowSlot=VanillaBossMaps.SNOWDRAGON;
+        byte snowBoss=VanillaMapUtil.getObjects(output,snowSlot.originalMapNum)[snowSlot.originalObjNum].getSpecies();
+        bool snowWall=snowBoss==SomVanillaValues.BOSSID_WALLFACE||snowBoss==SomVanillaValues.BOSSID_DOOMSWALL;
+        if(!Maps(c).Any()){AcceptedWallContact.Install(output,c,false,snowWall);NativeSlimeBurrowPlacements.Apply(output,c);NativeArenaLandings.Apply(output,c);if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});return;}
         foreach(int map in Maps(c)){
             if(NativeWallArenaPlacements.Has(c,map)){NativeWallArenaPlacements.Apply(original,output,c,map);continue;}
             if(NativeAdditionalBg2Placements.IsScene(map)){NativeAdditionalBg2Placements.Apply(original,output,c,map);continue;}
@@ -91,7 +94,7 @@ public static class NativeSlimeArenaRendering
         if(Has(c,364)&&Species(c,364)==0x6E)output[VanillaMapUtil.getObjectOffset(output,364)]&=0x7F;
         foreach(int map in new[]{434,72,79,260,277,317,347}.Where(m=>Has(c,m)))output[VanillaMapUtil.getObjectOffset(output,map)]&=0x7F;
         var scenes=InstallSlimes(output,c);
-        AcceptedWallVisuals.Install(output,c,scenes);
+        AcceptedWallVisuals.Install(output,c,scenes,snowWall);
         if(Has(c,377)&&Species(c,377)==0x61)MetalMantisWall.Install(output,c);
         NativeWallArenaPlacements.InstallDescent(output,c);
         NativeSlimeBurrowPlacements.Apply(output,c);

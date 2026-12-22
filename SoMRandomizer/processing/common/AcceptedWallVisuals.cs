@@ -9,17 +9,21 @@ namespace SoMRandomizer.processing.common
     // foreground scenes are intentionally excluded instead of raising all OBJ.
     public static class AcceptedWallVisuals
     {
-        public static void Install(byte[] rom,RandoContext context,IDictionary<int,NativeSlimeArenaScene> scenes)
+        public static void Install(byte[] rom,RandoContext context,IDictionary<int,NativeSlimeArenaScene> scenes,bool snowWall=false)
         {
             // Metal and Dread retain their accepted native-priority recipes.
             // Fix5b's complete-body override was reviewed only for these scenes.
             var walls=scenes.Where(p=>(p.Key==489||p.Key==364||NativeWallArenaPlacements.Has(context,p.Key))&&NativeSlimeArenaRendering.IsWall(context,p.Key))
                 .ToDictionary(p=>p.Key,p=>p.Value.Definitions);
-            if(walls.Count==0)return;
+            if(walls.Count==0)
+            {
+                AcceptedWallContact.Install(rom,context,false,snowWall);
+                return;
+            }
             WallForegroundPriority.Install(rom,context,walls,true,true);
             WallForegroundPriority.InstallEyeTargets(rom,context,walls.Keys);
+            AcceptedWallContact.Install(rom,context,walls.ContainsKey(489),snowWall);
             if(walls.ContainsKey(489)) {
-                AcceptedWallContact.Install(rom,context,489);
                 if(NativeSlimeArenaRendering.Species(context,489)!=0x61)return;
                 // Exact accepted Lime descent leaf; map/species scoped. No
                 // global Wall Face threshold or other Doom arena is changed.
