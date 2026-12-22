@@ -216,7 +216,7 @@ namespace SoMRandomizer.processing.common
 
             byte[] originalRoster = newBossNums.Values.OrderBy(b => b).ToArray();
             List<byte> restrictedPositionBosses = new List<byte>();
-            restrictedPositionBosses.Add(88); // wall face
+            if (randoMode != OpenWorldSettings.MODE_KEY) restrictedPositionBosses.Add(BOSSID_WALLFACE);
             restrictedPositionBosses.Add(89); // tropicallo
             restrictedPositionBosses.Add(91); // spikey
             restrictedPositionBosses.Add(93); // spring beak
@@ -253,7 +253,6 @@ namespace SoMRandomizer.processing.common
             outRom[0x801E8] = 0x00;
             outRom[0x801E9] = 0x00;
             List<byte> restrictedPositionBossesRemaining = new List<byte>(restrictedPositionBosses);
-            List<byte> layer2Bosses = new byte[] { 88, 97, 110, 115, 117, 119, 121, }.ToList();
             // OG map num -> plando boss location key
             Dictionary<int, string> plandoBosses = new Dictionary<int, string> {
                 {MAPNUM_MANTISANT_ARENA, KEY_BOSS_MANTISANT},
@@ -414,28 +413,6 @@ namespace SoMRandomizer.processing.common
                         newBossNums[swapMap1] = boss;
                         assignedMaps.Add(swapMap1);
                     }
-                }
-            }
-
-            // Resolve the header only after Random, pairwise Swap and Plando
-            // have finished. The native canvas is unused by these OBJ bosses.
-            foreach (var slot in new[] { WALLFACE, SNOWDRAGON, REDDRAGON, BLUEDRAGON, AEGRTOJNFSDGHOPALNIAPLEIAN, DARKLICH })
-            {
-                byte boss = newBossNums[slot];
-                bool reviewedSpriteBoss = slot != DARKLICH
-                    && (boss == BOSSID_KILROY || boss == BOSSID_FROSTGIGAS
-                        || boss == BOSSID_FIREGIGAS || boss == BOSSID_THUNDERGIGAS
-                        || boss == BOSSID_TONPOLE);
-                // Keep the existing unplanned Random treatment for native
-                // sprite placements. Dedicated BG2 and affine adapters own
-                // their display profiles.
-                bool legacyRandom = !swapOnly && !plandoMaps.Contains(slot)
-                    && !layer2Bosses.Contains(boss) && boss != BOSSID_LIMESLIME && boss != BOSSID_DREADSLIME;
-                if (randoMode == OpenWorldSettings.MODE_KEY && (reviewedSpriteBoss || legacyRandom))
-                {
-                    int header = VanillaMapUtil.getObjectOffset(outRom, slot.originalMapNum);
-                    if ((outRom[header + 3] & 0xF8) == 0xF0 && outRom[header + 5] == 0)
-                        outRom[header + 5] = 25;
                 }
             }
 

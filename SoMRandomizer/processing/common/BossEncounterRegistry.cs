@@ -140,7 +140,7 @@ namespace SoMRandomizer.processing.common
         {
             context.bossEncounters = new BossEncounterRegistry(Destinations().Select(slot =>
                 Describe(originalRom, slot, assignments == null ? slot.getOriginalBossId(originalRom) : assignments[slot], context)));
-            BossEntryDelay.Prepare(context,context.bossEncounters.Bindings.Where(b=>b.SelectedEncounter==0x81
+            if(assignments!=null)BossEntryDelay.Prepare(context,context.bossEncounters.Bindings.Where(b=>b.SelectedEncounter==0x81
                 || b.DestinationMap==361&&b.SelectedEncounter!=0x80
                 || AcceptedBlueSpikePlacements.Supports(b.DestinationMap,b.SelectedEncounter)).Select(b=>b.PhysicalMap));
         }

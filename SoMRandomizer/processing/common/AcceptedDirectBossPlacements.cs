@@ -109,8 +109,38 @@ namespace SoMRandomizer.processing.common
             NativeDoomTrio.Apply(output,settings,c);
             NativeTrioPlacements.Apply(original,output,settings,c);
             NativeReptilePlacements.Apply(original,output,c);
+            NativeWallArenaPlacements.InstallRepeatedFaceThresholds(output,c);
+            ApplyReplacementDisplayProfiles(original,output,c);
             return true;
         }
+        internal static bool UsesOrdinaryBossDisplay(byte boss)
+        {
+            return !NativeSlimeArenaRendering.IsBg2Boss(boss)
+                && boss!=SomVanillaValues.BOSSID_WALLFACE && boss!=SomVanillaValues.BOSSID_DOOMSWALL
+                && boss!=SomVanillaValues.BOSSID_LIMESLIME && boss!=SomVanillaValues.BOSSID_DREADSLIME;
+        }
+
+        static void ApplyReplacementDisplayProfiles(byte[] original,byte[] rom,RandoContext context)
+        {
+            if(context.bossEncounters==null)return;
+            var canvasRooms=new[]{VanillaBossMaps.WALLFACE,VanillaBossMaps.SNOWDRAGON,VanillaBossMaps.REDDRAGON,
+                VanillaBossMaps.BLUEDRAGON,VanillaBossMaps.AEGRTOJNFSDGHOPALNIAPLEIAN,VanillaBossMaps.DARKLICH};
+            foreach(var slot in canvasRooms)
+            {
+                var encounter=context.bossEncounters.Bindings.Single(b=>b.DestinationMap==slot.originalMapNum);
+                if(encounter.PhysicalMap!=slot.originalMapNum || encounter.SelectedEncounter==slot.getOriginalBossId(original)
+                    || !UsesOrdinaryBossDisplay(encounter.SelectedEncounter))continue;
+
+                // These six native Mode 1 combat rooms use BG2 as the boss canvas.
+                // Match the native header/profile after every arena adapter has run.
+                // Imported scenes, Mode 7 replacements and scripted lead-ins (including
+                // Thanatos's map 245) retain their own display state.
+                int header=VanillaMapUtil.getObjectOffset(rom,slot.originalMapNum);
+                if((rom[header+3]&0xF8)==0xF0 && rom[header+5]==0)
+                    rom[header+5]=25;
+            }
+        }
+
         static void Require(bool value,string why) { if(!value) throw new InvalidOperationException(why); }
         static void Word(byte[] r,int at,int v) { r[at]=(byte)v;r[at+1]=(byte)(v>>8); }
         static void ApplyJehkSpikey(byte[] original,byte[] r,RandoContext c) {

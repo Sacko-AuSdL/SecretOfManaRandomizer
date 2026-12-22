@@ -39,12 +39,10 @@ public static class NativeSlimeArenaRendering
         mask|=(Supports(495,assignments[VanillaBossMaps.FIREGIGAS])||IsManualPrototype(c,495,assignments[VanillaBossMaps.FIREGIGAS]))?16384:0;
         foreach(var p in assignments)if(NativeAdditionalBg2Placements.Supports(p.Key.originalMapNum,p.Value)||NativeAdditionalBg2Placements.Pilot(c,p.Key.originalMapNum,p.Value))mask|=NativeAdditionalBg2Placements.Bit(p.Key.originalMapNum);
         foreach(byte burrow in new byte[]{0x59,0x68})if((assignments[VanillaBossMaps.DREADSLIME]==burrow||assignments[VanillaBossMaps.LIMESLIME]==burrow)&&assignments.Values.Count(b=>b==burrow)!=1)throw new InvalidOperationException("Native burrow operands require the existing singleton owner.");
-        if((assignments[VanillaBossMaps.DREADSLIME]==0x58||assignments[VanillaBossMaps.LIMESLIME]==0x58)&&assignments.Values.Count(b=>b==0x58)!=1)throw new InvalidOperationException("Native crystal Wall Face requires the existing singleton threshold owner.");
         foreach(var p in assignments)if(NativeWallArenaPlacements.Supports(p.Key.originalMapNum,p.Value)||NativeWallArenaPlacements.Pilot(c,p.Key.originalMapNum,p.Value))mask|=ArenaBit(p.Key.originalMapNum);
         if((c.nativeSlimeArenaManualMask&~mask)!=0)throw new InvalidOperationException("Native slime diagnostic mask does not match accepted assignments.");
         if(assignments[VanillaBossMaps.DOPPELGANGERS]==0x59&&assignments.Values.Count(b=>b==0x59)!=1)throw new InvalidOperationException("Native Jehk burrow requires the existing singleton owner.");
         NativeArenaLandings.RequireExclusive(assignments);
-        NativeWallArenaPlacements.Validate(c,assignments);
         c.workingData.setInt(Plan,mask);
         foreach(int map in Maps(c)){
             var slot=NativeAdditionalBg2Placements.IsScene(map)?assignments.Keys.Single(s=>s.originalMapNum==map):map==361?VanillaBossMaps.TRIPLE_TONPOLE:map==434?VanillaBossMaps.HYDRA:map==226?VanillaBossMaps.THUNDERGIGAS:map==495?VanillaBossMaps.FIREGIGAS:map==72?VanillaBossMaps.DOPPELGANGERS:map==260?VanillaBossMaps.MANTISANT:map==79?VanillaBossMaps.BOREAL:map==46?VanillaBossMaps.KETTLEKIN:map==317?VanillaBossMaps.KILROY:map==277?VanillaBossMaps.TONPOLE:map==347?VanillaBossMaps.MINOTAUR:map==237?VanillaBossMaps.MECHRIDER3:map==244?VanillaBossMaps.BUFFY:map==100?VanillaBossMaps.MECHRIDER2:map==364?VanillaBossMaps.FROSTGIGAS:map==377?VanillaBossMaps.METALMANTIS:map==489?VanillaBossMaps.LIMESLIME:VanillaBossMaps.DREADSLIME;

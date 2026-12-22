@@ -46,7 +46,6 @@ namespace SoMRandomizer.processing.common
         static void Restore(Code a){a.E(0xC2,0x30,0x7A,0xFA,0x68,0x28);}
         protected override bool process(byte[] original,byte[] r,string seed,RandoSettings s,RandoContext c)
         {
-            if(s.get(OpenWorldSettings.PROPERTYNAME_RANDOMIZE_BOSSES)!="random")return false;
             int[] maps;
             if(c.workingData.hasSetting(MapsKey))
                 maps=c.workingData.get(MapsKey).Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).Select(Int32.Parse).ToArray();
