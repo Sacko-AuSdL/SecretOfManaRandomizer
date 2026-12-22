@@ -9,23 +9,30 @@ namespace SoMRandomizer.processing.common
     // foreground scenes are intentionally excluded instead of raising all OBJ.
     public static class AcceptedWallVisuals
     {
-        static byte[] SnowBackgroundDefinitions(byte[] rom)
+        static byte[] NativeCanvasDefinitions(byte[] rom,int map)
         {
-            const int map=SomVanillaValues.MAPNUM_SNOWDRAGON_ARENA;
-            byte selector=rom[VanillaMapUtil.getObjectOffset(rom,map)+2];
+            int header=VanillaMapUtil.getObjectOffset(rom,map);
+            // The original Mode 1 combat canvas is BG2. A compositor, affine
+            // arena, or scripted foreground owns a different drawing contract.
+            if((rom[header+3]&0xF8)!=0xF0 || rom[header+5]!=0)return null;
+            var pieces=VanillaMapUtil.getMapPieceReference(rom,map);
+            if(pieces.fgPieces.Count!=0)return null;
+
+            byte selector=rom[header+2];
             var tiles=VanillaTilesetUtil.DecodeTileset16(VanillaTilesetUtil.getCompressedVanillaTileset16(rom,selector&63));
             int half=(selector&0x40)!=0?192:0;
             var definitions=new byte[192*8];
-            // Include every BG1 piece, even if it is only shown in a later
-            // scene state. The unused tileset definitions never reach BG1.
-            foreach(var piece in VanillaMapUtil.getMapPieceReference(rom,map).bgPieces)
+            // Check every BG1 piece, including alternate event states. Raising
+            // the party above BG2 must never obscure intentional BG1 foreground.
+            foreach(var piece in pieces.bgPieces)
             {
                 foreach(byte tile in VanillaMapUtil.loadVanillaMapPiece(rom,piece.pieceIndex))
                 {
-                    if(tile>=192)throw new InvalidOperationException("Unexpected Snow Dragon BG1 tile");
+                    if(tile>=192)return null;
                     for(int i=0;i<4;i++)
                     {
                         ushort word=tiles.Tiles[half+tile].Tiles[i].ToBinary();
+                        if((word&0x2000)!=0)return null;
                         definitions[tile*8+i*2]=(byte)word;
                         definitions[tile*8+i*2+1]=(byte)(word>>8);
                     }
@@ -34,20 +41,33 @@ namespace SoMRandomizer.processing.common
             return definitions;
         }
 
-        public static void Install(byte[] rom,RandoContext context,IDictionary<int,NativeSlimeArenaScene> scenes,bool snowWall=false)
+        public static void Install(byte[] rom,RandoContext context,IDictionary<int,NativeSlimeArenaScene> scenes)
         {
-            // Metal and Dread retain their accepted native-priority recipes.
-            // Fix5b's complete-body override was reviewed only for these scenes.
+            // Keep the accepted compositor priority, eye targets and contact
+            // policy. Any additional native canvas must qualify independently.
             var walls=scenes.Where(p=>(p.Key==489||p.Key==364||NativeWallArenaPlacements.Has(context,p.Key))&&NativeSlimeArenaRendering.IsWall(context,p.Key))
                 .ToDictionary(p=>p.Key,p=>p.Value.Definitions);
             int[] eyeTargets=walls.Keys.ToArray();
-            if(snowWall)
-                walls.Add(SomVanillaValues.MAPNUM_SNOWDRAGON_ARENA,SnowBackgroundDefinitions(rom));
+            var contactMaps=walls.Keys.Where(map=>map==489).ToList();
+            if(context.bossEncounters!=null)
+            {
+                foreach(var encounter in context.bossEncounters.Bindings)
+                {
+                    int map=encounter.PhysicalMap;
+                    byte boss=encounter.SelectedEncounter;
+                    if(map!=encounter.DestinationMap || scenes.ContainsKey(map) || context.generatedMaps.ContainsKey(map)
+                        || (boss!=SomVanillaValues.BOSSID_WALLFACE && boss!=SomVanillaValues.BOSSID_DOOMSWALL))continue;
+                    byte[] definitions=NativeCanvasDefinitions(rom,map);
+                    if(definitions==null)continue;
+                    walls.Add(map,definitions);
+                    contactMaps.Add(map);
+                }
+            }
             if(walls.Count!=0)
                 WallForegroundPriority.Install(rom,context,walls,true,true);
             if(eyeTargets.Length!=0)
                 WallForegroundPriority.InstallEyeTargets(rom,context,eyeTargets);
-            AcceptedWallContact.Install(rom,context,walls.ContainsKey(489),snowWall);
+            AcceptedWallContact.Install(rom,context,contactMaps);
             if(walls.ContainsKey(489)) {
                 if(NativeSlimeArenaRendering.Species(context,489)!=0x61)return;
                 // Exact accepted Lime descent leaf; map/species scoped. No

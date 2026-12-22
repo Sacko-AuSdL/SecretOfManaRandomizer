@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory=$true)][string]$WallFaceRom,
     [Parameter(Mandatory=$true)][string]$DoomsWallRom,
     [Parameter(Mandatory=$true)][string]$NativeSnowRom,
-    [Parameter(Mandatory=$true)][string]$BaselineSnowRom
+    [Parameter(Mandatory=$true)][string]$BaselineSnowRom,
+    [string]$DarkLichWallFaceRom,
+    [string]$DarkLichDoomsWallRom
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -Path (Join-Path $PSScriptRoot 'support/SpellShuffleMachine.cs')
@@ -86,30 +88,39 @@ function Assert-PartyPriority($rom, $map, $species, $active, $playerY, $expected
 }
 
 
-foreach ($testCase in @(@($WallFaceRom, 0x58), @($DoomsWallRom, 0x61))) {
+$cases = @(@($WallFaceRom, 0x58, 230), @($DoomsWallRom, 0x61, 230))
+if ($DarkLichWallFaceRom) { $cases += ,@($DarkLichWallFaceRom, 0x58, 246) }
+if ($DarkLichDoomsWallRom) { $cases += ,@($DarkLichDoomsWallRom, 0x61, 246) }
+foreach ($testCase in $cases) {
     $rom = [IO.File]::ReadAllBytes((Resolve-Path $testCase[0]))
     $species = $testCase[1]
+    $map = $testCase[2]
     # The observed overlap and an advanced wall position use the same relative south face.
     foreach ($wallY in @(112, 160, 224)) {
-        Assert-Contact $rom 230 $species 6 $wallY ($wallY+42) 0x04 0x86
-        Assert-Contact $rom 230 $species 6 $wallY ($wallY+42) 0x05 0x87
-        Assert-Contact $rom 230 $species 6 $wallY ($wallY+39) 0x04 0x87
-        Assert-Contact $rom 230 $species 6 $wallY ($wallY-42) 0x04 0x87
-        Assert-Prediction $rom 230 $species $wallY 44 0x8200 $true
-        Assert-Prediction $rom 230 $species $wallY 45 0x8200 $false
-        Assert-Prediction $rom 230 $species $wallY 44 0x0200 $false
+        Assert-Contact $rom $map $species 6 $wallY ($wallY+42) 0x04 0x86
+        Assert-Contact $rom $map $species 6 $wallY ($wallY+42) 0x05 0x87
+        Assert-Contact $rom $map $species 6 $wallY ($wallY+39) 0x04 0x87
+        Assert-Contact $rom $map $species 6 $wallY ($wallY-42) 0x04 0x87
+        Assert-Prediction $rom $map $species $wallY 44 0x8200 $true
+        Assert-Prediction $rom $map $species $wallY 45 0x8200 $false
+        Assert-Prediction $rom $map $species $wallY 44 0x0200 $false
     }
-    Assert-Contact $rom 230 $species 5 112 154 0x04 0x87
-    Assert-Contact $rom 230 0x73 6 112 154 0x04 0x87
+    Assert-Contact $rom $map $species 5 112 154 0x04 0x87
+    Assert-Contact $rom $map 0x73 6 112 154 0x04 0x87
     Assert-Contact $rom 231 $species 6 112 154 0x04 0x87
-    Assert-Prediction $rom 230 0x73 112 44 0x8200 $false
+    Assert-Prediction $rom $map 0x73 112 44 0x8200 $false
     Assert-Prediction $rom 231 $species 112 44 0x8200 $false
-    Assert-PartyPriority $rom 230 $species 1 152 0x38B4
-    Assert-PartyPriority $rom 230 $species 1 151 0x28B4
-    Assert-PartyPriority $rom 230 $species 0 152 0x28B4
+    Assert-PartyPriority $rom $map $species 1 152 0x38B4
+    Assert-PartyPriority $rom $map $species 1 151 0x28B4
+    Assert-PartyPriority $rom $map $species 0 152 0x28B4
+    # High BG1 terrain and Thanatos's scripted lead-in retain native contact and OBJ priority.
+    foreach ($nativeMap in @(166, 232, 238, 245, 407)) {
+        Assert-Prediction $rom $nativeMap $species 112 44 0x8200 $false
+        Assert-PartyPriority $rom $nativeMap $species 1 152 0x28B4
+    }
     Assert-PartyPriority $rom 231 $species 1 152 0x28B4
 }
 if ((Get-FileHash $NativeSnowRom).Hash -ne (Get-FileHash $BaselineSnowRom).Hash) {
     throw 'The native Snow Dragon control ROM differs from the baseline.'
 }
-'PASS 60 contact, projection and party priority decisions and caller-state checks. Native Snow Dragon control is byte-identical.'
+"PASS contact, projection and party priority for $($cases.Count) wall assignments. Native Snow Dragon control is byte-identical."
