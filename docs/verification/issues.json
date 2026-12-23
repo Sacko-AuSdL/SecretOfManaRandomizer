@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "issues": [
+    {
+      "id": "SOM-001",
+      "title": "Workshop exit corrupts field sprites",
+      "affected": "Alpha 4",
+      "reporter": null,
+      "symptom": "Watts and party sprites and palettes corrupted after exiting Craft.",
+      "pairings": [],
+      "seed": "17C0BE3FF96FF2FE",
+      "settings": "version=1.49 mode=open weaponUpgradeCosts=reduced crystalOrbWeaponBreaking=on weaponCrafting=yes spellShuffle=party spellRemoval=percentage spellRemovalPercent=60 opStartGold=65535 opCharacters=startboth opGoal=vlong opLogic=restrictive",
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        "docs/hotfix/Alpha4-Crafting-Exit.md"
+      ],
+      "root_cause": "Custom exit omitted native OAM and complete OBJ palette cleanup.",
+      "subsystem": "workshop_render",
+      "fix_commits": [
+        "b8be433"
+      ],
+      "first_fixed_release": "v0.1.0-alpha.4.1",
+      "automated": "24 focused runtime cases plus transaction and menu checks.",
+      "manual_acceptance": "Exact Craft/cancel/Flammie Snes9x pass, recorded in 45e5f5a.",
+      "status": "released",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-002",
+      "title": "Open World Boss Swap missing",
+      "affected": "Alpha 4",
+      "reporter": null,
+      "symptom": "Pairwise Swap disappeared from Open World.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "docs/hotfix/Alpha4-Boss-Swap.md"
+      ],
+      "root_cause": "Expanded selector dropped the separate Swap path.",
+      "subsystem": "boss_assignment",
+      "fix_commits": [
+        "f545ded"
+      ],
+      "first_fixed_release": "v0.1.0-alpha.4.1",
+      "automated": "Eight full permutations, Random duplicates and omissions, settings legacy import/export and Plando.",
+      "manual_acceptance": null,
+      "status": "released",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-003",
+      "title": "Cannon world map corrupts after Workshop visit",
+      "affected": "Alpha 4 and 4.1",
+      "reporter": null,
+      "symptom": "After Craft/cancel, Cannon Travel shows corrupt terrain.",
+      "pairings": [],
+      "seed": "C09125C76CCC514F",
+      "settings": "version=1.49 mode=open weaponUpgradeCosts=reduced crystalOrbWeaponBreaking=on weaponCrafting=yes spellShuffle=party spellRemoval=percentage spellRemovalPercent=60 opStartGold=65535 opCharacters=startboth opGoal=vlong opLogic=restrictive",
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        "docs/hotfix/Alpha4-Cannon-Bank.md"
+      ],
+      "root_cause": "Wrong program bank on native JSR $0B00.",
+      "subsystem": "cannon_mode7",
+      "fix_commits": [
+        "4886959"
+      ],
+      "first_fixed_release": "v0.1.0-alpha.4.2",
+      "automated": "Targeted Mesen exact replay: 14,116 incorrect map entries before, zero after.",
+      "manual_acceptance": "Craft/cancel/Cannon to Gaia's Navel passed.",
+      "status": "released",
+      "limitations": "Confirmed route fixed. Independent intermittent reports without a matching trace remain open separately.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-004",
+      "title": "Removed spells shift runtime ring selection",
+      "affected": "Alpha 4.2",
+      "reporter": null,
+      "symptom": "Balloon ran Analyze; Energy Absorb could run Remedy.",
+      "pairings": [],
+      "seed": "E2F88009C6907987",
+      "settings": "version=1.49 mode=open mode7Fix=no weaponUpgradeCosts=reduced playerMagicDamage=fixed playerMagicDamagePercent=40 opTraps=none opDisableHints=yes crystalOrbWeaponBreaking=on weaponCrafting=yes spellShuffle=party spellRemoval=percentage spellRemovalPercent=20 cannonTravelRandomization=chaos freeCannonTravel=on showUpperLandOrbRequirement=on opStartingLocation=random opBoyRole=randomunique opGirlRole=randomunique opSpriteRole=randomunique opCharacters=findbothCL opStatusAilments=type opGoal=vlong opLogic=restrictive opStartChar=random opFlammieDrumInLogic=yes",
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        "docs/releases/Update-4.3-Verification.md",
+        ".codex-build/e2f88009-spell-diagnosis"
+      ],
+      "root_cause": "Compact cursor was interpreted as an original spell-slot index.",
+      "subsystem": "spell_menu",
+      "fix_commits": [
+        "4a2927b"
+      ],
+      "first_fixed_release": "v0.1.0-alpha.4.3",
+      "automated": "144 native sparse-layout selections, all shuffle modes and role variants.",
+      "manual_acceptance": "Original Moon Palace reproduction passed.",
+      "status": "released",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-005",
+      "title": "Shuffled Analyze cannot activate matching Orbs",
+      "affected": "Alpha 4.2",
+      "reporter": null,
+      "symptom": "Lumina-assigned Analyze identified the Lumina Orb instead of activating it.",
+      "pairings": [],
+      "seed": "E2F88009C6907987",
+      "settings": "version=1.49 mode=open mode7Fix=no weaponUpgradeCosts=reduced playerMagicDamage=fixed playerMagicDamagePercent=40 opTraps=none opDisableHints=yes crystalOrbWeaponBreaking=on weaponCrafting=yes spellShuffle=party spellRemoval=percentage spellRemovalPercent=20 cannonTravelRandomization=chaos freeCannonTravel=on showUpperLandOrbRequirement=on opStartingLocation=random opBoyRole=randomunique opGirlRole=randomunique opSpriteRole=randomunique opCharacters=findbothCL opStatusAilments=type opGoal=vlong opLogic=restrictive opStartChar=random opFlammieDrumInLogic=yes",
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        "docs/releases/Update-4.3-Verification.md"
+      ],
+      "root_cause": "Native Analyze exception ignored its shuffled assignment.",
+      "subsystem": "orb_activation",
+      "fix_commits": [
+        "9dcb047"
+      ],
+      "first_fixed_release": "v0.1.0-alpha.4.3",
+      "automated": "Matching, mismatch and native behavior checked, including solver.",
+      "manual_acceptance": "Independent Balloon and Analyze activation after separate state reloads.",
+      "status": "released",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-006",
+      "title": "Vanilla-stat chest overpays 8,600 GP",
+      "affected": "Alpha 4.3",
+      "reporter": null,
+      "symptom": "Level-one randomized enemy chest paid 8,600 GP.",
+      "pairings": [],
+      "seed": "97663D888610F68D",
+      "settings": null,
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        ".codex-build/alpha43-97663-diagnosis",
+        "docs/releases/Update-4.4-Verification.md"
+      ],
+      "root_cause": "Vanilla Stats left a stale scaled-level cache. Use realized species level with matching one-based formula.",
+      "subsystem": "enemy_gold",
+      "fix_commits": [
+        "2e21ab0"
+      ],
+      "first_fixed_release": null,
+      "automated": "Native reward calculation and higher-level randomized species check.",
+      "manual_acceptance": "Snes9x Lua confirmed 100 GP and matching wallet change.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-007",
+      "title": "Chest Gold Drop multiplier caps at 255 GP per level",
+      "affected": "Alpha 4.3",
+      "reporter": "Chocosurage",
+      "symptom": "Setting 100 yielded 255 GP per enemy level instead of 5,000.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [],
+      "root_cause": "8-bit intermediate clamp and narrow reward handling.",
+      "subsystem": "enemy_gold",
+      "fix_commits": [
+        "1f09637"
+      ],
+      "first_fixed_release": null,
+      "automated": "Multipliers 1, 2, 5, 6, 100, 255, large levels and wallet saturation.",
+      "manual_acceptance": "Included in the explicitly approved Alpha 4.4 hotfixes.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-008",
+      "title": "Gold chest can debit the wallet",
+      "affected": "Alpha 4.3",
+      "reporter": null,
+      "symptom": "Certain drop indices make chest rewards subtract GP.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [],
+      "root_cause": "Enemy drop state was interpreted as a purchase mode by the shared wallet path.",
+      "subsystem": "enemy_gold",
+      "fix_commits": [
+        "1f09637"
+      ],
+      "first_fixed_release": null,
+      "automated": "Species $0B, banner amount, bounded wallet credit and purchase controls.",
+      "manual_acceptance": "Included in the explicitly approved Alpha 4.4 hotfixes.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-009",
+      "title": "Weapon charge recovery digits are unreadable",
+      "affected": "Alpha 4.3 and vanilla",
+      "reporter": null,
+      "symptom": "Percentage field rendered black while attack charge recovers.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "docs/releases/Update-4.4-Verification.md"
+      ],
+      "root_cause": "Mode 1 path forced palette 1 instead of the active physical character palette.",
+      "subsystem": "stamina_hud",
+      "fix_commits": [
+        "339d47f"
+      ],
+      "first_fixed_release": null,
+      "automated": "Focused Mode 1 physical slot and Mode 7 controls.",
+      "manual_acceptance": "Digits readable in manual Update 4.4 verification.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-010",
+      "title": "Unwanted Pandora pillar with ordinary replacements",
+      "affected": "Alpha 4.3",
+      "reporter": null,
+      "symptom": "Central foreground pillar obscured part of Kilroy.",
+      "pairings": [
+        "WALLFACE/65",
+        "WALLFACE/78"
+      ],
+      "seed": "97663D888610F68D",
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "pandora-before",
+        "pandora-after",
+        "buffy-pandora-44"
+      ],
+      "root_cause": "Native wall display profile exposed incompatible BG2 foreground.",
+      "subsystem": "arena_display",
+      "fix_commits": [
+        "c0a1047",
+        "bd7e6d7"
+      ],
+      "first_fixed_release": null,
+      "automated": "Resolved header pointer and checked ordinary and BG2-dependent assignments.",
+      "manual_acceptance": "Kilroy pillar removed; combat completion unverified for the supplied character.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-011",
+      "title": "Several replacements inherit incompatible arena display profiles",
+      "affected": "Alpha 4.3 and early Alpha 4.4",
+      "reporter": "Chocosurage (Kilroy and Tonpole)",
+      "symptom": "Kilroy/Red Dragon scrolling and invisible actors; Tonpole/Blue Dragon invisible party; Mantis Ant/Red Dragon still affected after the first correction.",
+      "pairings": [
+        "REDDRAGON/65",
+        "BLUEDRAGON/71",
+        "REDDRAGON/57"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "renderer-owners",
+        "red-mantis-after"
+      ],
+      "root_cause": "Legacy arena initialization and shortlist omitted ordinary replacement owners.",
+      "subsystem": "arena_display",
+      "fix_commits": [
+        "541aaab",
+        "bd7e6d7"
+      ],
+      "first_fixed_release": null,
+      "automated": "Final assignment resolver, with BG2 and true Mode 7 owners preserved.",
+      "manual_acceptance": "Original display corrections approved; Mantis Ant passed combat, reward and exit.",
+      "status": "manually_approved",
+      "limitations": "Native Dark Lich keeps its required profile. Residual streaks are tracked separately.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-012",
+      "title": "Snow Dragon wall overlap traps player",
+      "affected": "Alpha 4.3 and intermediate Alpha 4.4",
+      "reporter": null,
+      "symptom": "Wall Face and Doom's Wall obscure the party and can trap it against mountain geometry.",
+      "pairings": [
+        "SNOWDRAGON/58",
+        "SNOWDRAGON/61"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "snow-wall-overlap",
+        "snow-wall-front"
+      ],
+      "root_cause": "Contact plane accepted forward overlap; the first retreat-only correction did not prevent entry.",
+      "subsystem": "wall_contact",
+      "fix_commits": [
+        "90b292d",
+        "3fff51d"
+      ],
+      "first_fixed_release": null,
+      "automated": "Projected collision, movement direction and visibility checks.",
+      "manual_acceptance": "Both walls, both sides, visibility and melee approved.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-013",
+      "title": "Rooftop Doom's Wall center eye beyond Glove plane",
+      "affected": "Alpha 4.3",
+      "reporter": null,
+      "symptom": "Central eye cannot be damaged with the Glove.",
+      "pairings": [
+        "MECHRIDER2/61"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "roof-z-before",
+        "roof-z-after"
+      ],
+      "root_cause": "Native central actor plane outside reachable rooftop combat plane.",
+      "subsystem": "wall_z",
+      "fix_commits": [
+        "0f370a9"
+      ],
+      "first_fixed_release": null,
+      "automated": "Scoped Z-setter and native controls.",
+      "manual_acceptance": "Glove damage, completion, reward and exit passed.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-014",
+      "title": "Vampire can start during the Ice Palace trap in Swap",
+      "affected": "Alpha 4.3 and early Alpha 4.4",
+      "reporter": null,
+      "symptom": "Boss initialization can run before scripted party entry is ready.",
+      "pairings": [
+        "TRIPLE_TONPOLE/62"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "entry-delay"
+      ],
+      "root_cause": "Entry-delay installation exited early in Swap.",
+      "subsystem": "scripted_entry",
+      "fix_commits": [
+        "bd7e6d7"
+      ],
+      "first_fixed_release": null,
+      "automated": "Native entry delay and restore controls across assignment modes.",
+      "manual_acceptance": "Both Random and Swap passed trap, grace period, combat, reward and exit.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-015",
+      "title": "Repeated Wall Face overwrites the defeat threshold",
+      "affected": "Alpha 4.3 and early Alpha 4.4",
+      "reporter": null,
+      "symptom": "Snow Dragon and Dark Lich placements use a single threshold.",
+      "pairings": [
+        "SNOWDRAGON/58",
+        "DARKLICH/58"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "dual-wall-face"
+      ],
+      "root_cause": "Legacy generator rewrites one global operand per placement.",
+      "subsystem": "wall_threshold",
+      "fix_commits": [
+        "bd7e6d7"
+      ],
+      "first_fixed_release": null,
+      "automated": "Independent native threshold checks.",
+      "manual_acceptance": "Both fights completed. The separate Dark Lich overlap follow-up is SOM-016.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-016",
+      "title": "Dark Lich wall placements obscure the party",
+      "affected": "Intermediate Alpha 4.4",
+      "reporter": null,
+      "symptom": "Player can move partially beneath the wall.",
+      "pairings": [
+        "DARKLICH/58",
+        "DARKLICH/61"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "dark-lich-wall-overlap",
+        "dark-lich-wall-front"
+      ],
+      "root_cause": "Compatible low-priority native arena had the same missing projected contact boundary.",
+      "subsystem": "wall_contact",
+      "fix_commits": [
+        "d88f7ba"
+      ],
+      "first_fixed_release": null,
+      "automated": "Shared geometry-aware contact and player-priority probes.",
+      "manual_acceptance": "Both wall species fully approved for contact, visibility and combat.",
+      "status": "manually_approved",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-017",
+      "title": "Hexas northern door can block Mana Fortress progression",
+      "affected": "Alpha 4.3 and early Alpha 4.4",
+      "reporter": "Tairead",
+      "symptom": "Watermelon defeated but switch room door does not take the party to map 419.",
+      "pairings": [
+        "HEXAS/6E"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "tile-markers",
+        "hexas-transition-manual"
+      ],
+      "root_cause": "Collision-equivalent BG tile remapping destroyed native trigger ID on map 418.",
+      "subsystem": "functional_tiles",
+      "fix_commits": [
+        "02c4d0e"
+      ],
+      "first_fixed_release": null,
+      "automated": "Door 3DD, incomplete and complete Orb gates, return and native trigger preservation.",
+      "manual_acceptance": "User approved the northern transition and Mana Fortress behavior.",
+      "status": "manually_approved",
+      "limitations": "Was a progression blocker before correction.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-018",
+      "title": "Repeated jump and spawn scripts share one coordinate set",
+      "affected": "Through 02c4d0e",
+      "reporter": null,
+      "symptom": "Repeated Spikey Tiger uses the wrong landing. Other cat, bird and plant readers share the same structural problem.",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B",
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B",
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D",
+        "SNOWDRAGON/76",
+        "FIREGIGAS/76",
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59",
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "repeat-spikey",
+        "repeat-bluespike",
+        "repeat-spring",
+        "repeat-axe",
+        "repeat-tropicallo",
+        "repeat-boreal"
+      ],
+      "root_cause": "Legacy placement writes one set of script operands and native table coordinates per species.",
+      "subsystem": "arena_coordinate_ownership",
+      "fix_commits": [
+        "b7fdc78"
+      ],
+      "first_fixed_release": null,
+      "automated": "156 instruction checks; native coordinates for all six families in both maps.",
+      "manual_acceptance": "14/14 Spikey Tiger, Spring Beak and Boreal Face checks. No independent Blue Spike, Axe Beak or Tropicallo manual pass inferred.",
+      "status": "manually_approved",
+      "limitations": "Axe Beak full combat/reward/exit, repeated-scene cleared re-entry and post-victory Continue are not covered by this acceptance.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-019",
+      "title": "Hexas southern terrain boundary",
+      "affected": "Alpha 4.4 diagnostic",
+      "reporter": null,
+      "symptom": "Southern edge looked suspicious during the Hexas investigation.",
+      "pairings": [
+        "HEXAS/6E",
+        "HEXAS/58",
+        "HEXAS/6F"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "hexas-native-south"
+      ],
+      "root_cause": "Targeted native and replacement probes agree at the tested positions.",
+      "subsystem": "arena_collision",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": "Paired targeted native and replacement boundary probes.",
+      "manual_acceptance": null,
+      "status": "native_behavior",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-020",
+      "title": "Doppelganger Lv. 00 display",
+      "affected": "Alpha 4.3 and vanilla",
+      "reporter": null,
+      "symptom": "Doppelgangers show Lv. 00 in the Mantis Ant cave.",
+      "pairings": [
+        "MANTISANT/81"
+      ],
+      "seed": "97663D888610F68D",
+      "settings": null,
+      "emulator": "Snes9x 1.60",
+      "reproduction": [
+        ".codex-build/alpha43-97663-diagnosis"
+      ],
+      "root_cause": "Native level field is zero. Traced HP and combat scaling were correct.",
+      "subsystem": "enemy_scaling",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": "Recorded level, HP and initialization trace.",
+      "manual_acceptance": null,
+      "status": "native_behavior",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-021",
+      "title": "Sideways movement blocked flush against rooftop wall",
+      "affected": "Alpha 4.4 diagnostic and existing contact",
+      "reporter": null,
+      "symptom": "Player must retreat south before moving sideways when touching the wall.",
+      "pairings": [
+        "MECHRIDER2/61"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "roof-sideways"
+      ],
+      "root_cause": "Existing native-style wall contact, separate from the central eye combat plane.",
+      "subsystem": "wall_contact",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": "Original and corrected rooftop contact comparison.",
+      "manual_acceptance": "Observed during accepted rooftop combat. Retreat remains available.",
+      "status": "native_behavior",
+      "limitations": null,
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-022",
+      "title": "Watermelon background follows boss in reported Fire Palace fight",
+      "affected": "Alpha 4.3",
+      "reporter": "Tairead",
+      "symptom": "Background moves with Watermelon and glitches.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "watermelon-reported-scroll",
+        "watermelon-earth-control"
+      ],
+      "root_cause": null,
+      "subsystem": "arena_display",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": null,
+      "manual_acceptance": null,
+      "status": "awaiting_reproduction",
+      "limitations": "Original ROM, settings, savestate, emulator and exact map outstanding. Map 495 Earth Palace recreation did not show the reported corruption. No speculative fix. The available unlabelled screenshot does not assign a canonical map.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-023",
+      "title": "Residual Dark Lich rendering streaks",
+      "affected": "Alpha 4.4 audit",
+      "reporter": null,
+      "symptom": "Residual streaks in Dark Lich's arena.",
+      "pairings": [
+        "DARKLICH/79"
+      ],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [],
+      "root_cause": null,
+      "subsystem": "arena_display",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": null,
+      "manual_acceptance": null,
+      "status": "reported",
+      "limitations": "Existing BG2-dependent display retained. No safe additional correction established. Cosmetic and nonblocking.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-024",
+      "title": "Intermittent Cannon Travel corruption outside exact verified route",
+      "affected": "Alpha 4 era, exact build unknown",
+      "reporter": null,
+      "symptom": "Additional intermittent corruption reports lacked the confirmed wrong-bank trace signature.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "docs/releases/Update-4-Known-Issues.md"
+      ],
+      "root_cause": null,
+      "subsystem": "cannon_mode7",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": null,
+      "manual_acceptance": null,
+      "status": "awaiting_reproduction",
+      "limitations": "Keep separate from SOM-003 until the build, state and trace establish a match.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-025",
+      "title": "Flammie Drum black screen after equipment changes",
+      "affected": "Alpha 4 playthrough",
+      "reporter": null,
+      "symptom": "Reported Trash text and black-screen after three Power Wrists and Flammie Drum.",
+      "pairings": [],
+      "seed": "OW-20261129-C2817D14DE7C",
+      "settings": null,
+      "emulator": null,
+      "reproduction": [
+        "tests/TravelItemSoftlockReport.json"
+      ],
+      "root_cause": null,
+      "subsystem": "item_transition",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": "Targeted fixture did not reproduce the softlock.",
+      "manual_acceptance": null,
+      "status": "not_reproducible",
+      "limitations": "Closed pending new evidence. Earlier Magic Rope crash report not independently reproduced.",
+      "release_blocker": false
+    }
+  ]
+}

@@ -1,0 +1,1510 @@
+{
+  "scope": "Normalized evidence for Alpha 4 through Alpha 4.4 at b7fdc78. No new runtime tests performed for consolidation.",
+  "legacy_sources": [
+    {
+      "path": "tests/BossManualAcceptance.csv",
+      "use": "Canonical historic manual Stage A/B ledger; retain original scopes and wording."
+    },
+    {
+      "path": "tests/BossManualAcceptanceHistory.csv",
+      "use": "Historical failures, partial results and superseded fixes."
+    },
+    {
+      "path": "tests/BossAcceptanceEquivalence.csv",
+      "use": "Assembly-bound automated equivalence. Do not convert to a manual pass."
+    },
+    {
+      "path": "tests/BossCompatibilityEvidence.md",
+      "use": "Index to frozen baseline, structural and candidate ledgers. Old availability tables are historical."
+    },
+    {
+      "path": "tests/NativeBlackSlimeRemainingAcceptance.md",
+      "use": "28 equivalence admissions and mixed-capacity controls; representative manual evidence only."
+    },
+    {
+      "path": "docs/releases/Update-4.4-Verification.md",
+      "use": "Release-candidate evidence before additional fixes."
+    },
+    {
+      "path": "tests/RepeatedNativeTripleEvidence.json",
+      "use": "Exact owner maps, completion events, guards and automated order/reload evidence."
+    },
+    {
+      "path": "tests/FullscreenSceneRestoreAcceptance.json",
+      "use": "Earlier manually accepted fullscreen restoration; retain fixture-specific scope."
+    },
+    {
+      "path": "tests/NativeLimeWallFaceEvidence.json",
+      "use": "Manual fixture hash and separate debug-assisted lifecycle verification."
+    }
+  ],
+  "build": {
+    "pairings": "b7fdc789a6550b1054718cca6f2a01d27697634e",
+    "prepared_release": "85405fc",
+    "prepared_zip_sha256": "CF6B44CA9230BDC1E6FD3B2402A229925FA55AD4501965EC4A92CEA41A165BE9"
+  },
+  "aspects": [
+    "rom_generation",
+    "arena_initialization",
+    "background_rendering",
+    "boss_visibility",
+    "player_visibility",
+    "boss_movement",
+    "player_terrain_collision",
+    "boss_terrain_collision",
+    "jump_landing",
+    "spawn_child_coordinates",
+    "melee_access",
+    "magic_access",
+    "phase_transitions",
+    "native_completion",
+    "reward",
+    "progression_flags",
+    "original_exit",
+    "fullscreen_menu",
+    "save_continue",
+    "cleared_reentry"
+  ],
+  "methods": [
+    "source_inspection",
+    "structural_generation",
+    "instruction_level",
+    "headless_mesen",
+    "controller_gameplay",
+    "manual_snes9x",
+    "community_report",
+    "manual_emulator_unspecified"
+  ],
+  "statuses": [
+    "unverified",
+    "passed",
+    "failed",
+    "known_vanilla",
+    "awaiting_reproduction",
+    "not_applicable"
+  ],
+  "applicability": [
+    "current",
+    "historical",
+    "potentially_stale",
+    "superseded"
+  ],
+  "campaigns": [
+    {
+      "id": "repeat-spikey",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Spikey Tiger in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spikey-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Spikey.sfc",
+          "sha256": "00D81D47B34DD7A985BEDA26DB9B241DAAFE2AE6ADE9F1C982C3515D93779425"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Spikey.srm",
+          "sha256": "057B4091E8866338C115586ABCE8CF63D7B6A7A559A56738B3E06CA0C6064434"
+        }
+      ]
+    },
+    {
+      "id": "repeat-bluespike",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Blue Spike in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-BlueSpike-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-BlueSpike.sfc",
+          "sha256": "17685BE4D5F8B906241A28758823F84CFE7D8822D43A8C367F298008F56F8123"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-BlueSpike.srm",
+          "sha256": "8012A0E77738C74A55C86C5E135EFCDE3D594BA68186FC842CD450546E3CE3E0"
+        }
+      ]
+    },
+    {
+      "id": "repeat-spring",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Spring Beak in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spring-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Spring.sfc",
+          "sha256": "49295A24442A22C54AC911E78D05362932B8E1CC5D21EBC85A52408FA5705E47"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Spring.srm",
+          "sha256": "7C877A07344E5BF53FD01149BE3DB50986EE2846676474A0A514EA74745072E2"
+        }
+      ]
+    },
+    {
+      "id": "repeat-axe",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Axe Beak in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/76",
+        "FIREGIGAS/76"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Axe-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Axe.sfc",
+          "sha256": "A23B63C75561FD07874D3BD8377FAEAAE67A9BD72BB57340D45A76ADAB81D5B8"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Axe.srm",
+          "sha256": "D50FBC186E97A2D4C807138F65495CED69D13C4EC60BD7D9BEC43651EB820F93"
+        }
+      ]
+    },
+    {
+      "id": "repeat-tropicallo",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Tropicallo in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Tropicallo-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Tropicallo.sfc",
+          "sha256": "90062359C75B527EF01A07D8F93987B3ED21630526865281D2E26E467651C5E0"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Tropicallo.srm",
+          "sha256": "EFEC7C0814D0B9BDA1DEC056170264B44F3AE07D113EF9840B273BA6BF02FE40"
+        }
+      ]
+    },
+    {
+      "id": "repeat-boreal",
+      "build": "b7fdc78",
+      "subsystem": "arena_coordinate_ownership",
+      "note": "Boreal Face in maps 230 and 495 in one ROM. Restrictive Open World Random, with both assignments pinned through Plando.",
+      "same_rom": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Boreal-{230,495}.log",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Boreal.sfc",
+          "sha256": "895D7A1CA852062DDF9AA9824F619B6754AA115450C274AA473B3D35917660CD"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Alpha44-Repeated-Boreal.srm",
+          "sha256": "E1B62DA813AD6B57EF7BBF93CA144E881A00EBC6A0481CABB9C2C3F360568431"
+        }
+      ]
+    },
+    {
+      "id": "dual-wall-face",
+      "build": "bd7e6d7",
+      "subsystem": "wall_defeat_threshold",
+      "note": "One Wall Face seed in both Snow Dragon (230) and Dark Lich (246). Per-map threshold checks and explicit defeat and return observations.",
+      "same_rom": [
+        "SNOWDRAGON/58",
+        "DARKLICH/58"
+      ],
+      "source": ".codex-build/alpha44-preparation/arena-corrections/manual"
+    },
+    {
+      "id": "entry-delay",
+      "build": "bd7e6d7",
+      "subsystem": "scripted_entry",
+      "note": "Native Ice Palace trap sequence, grace period, combat, reward and exit in separate Random and Swap fixtures.",
+      "source": ".codex-build/alpha44-preparation/arena-corrections/manual"
+    },
+    {
+      "id": "renderer-owners",
+      "build": "bd7e6d7",
+      "subsystem": "shared_renderer",
+      "note": "38 display owners and nine generated outcomes. Retains BG2 consumers and true Mode 7 encounters.",
+      "source": "tests/ArenaCorrections.Tests.ps1"
+    },
+    {
+      "id": "tile-markers",
+      "build": "02c4d0e",
+      "subsystem": "functional_tiles",
+      "note": "Native function IDs retained during remapping, including Hexas north trigger and representative other composed states.",
+      "source": "tests/ComposedTileEvents.Tests.ps1",
+      "fixtures": [
+        {
+          "path": ".codex-build/alpha44-preparation/marker-preservation/manual/Alpha44-Hexas-Fortress.sfc",
+          "sha256": "8E0E6659AC0DB894090A314A32F0971F58F79BB59A8128461842BA50611704B7"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/marker-preservation/manual/Alpha44-Hexas-Fortress.srm",
+          "sha256": "37A72FB9182C3D3239AB6F3A3F6149166391811BFB61AB5E2448EBCB6939840C"
+        }
+      ]
+    },
+    {
+      "id": "boss-assignment",
+      "build": "b7fdc78",
+      "subsystem": "random_swap_plando",
+      "note": "38 structural pools, eight Swap permutations, Random duplicates and omissions, repeat determinism and accepted capacity checks.",
+      "source": "tests/Alpha4BossSwap.Tests.ps1"
+    },
+    {
+      "id": "bounded-dread",
+      "build": "fe20625",
+      "subsystem": "mode7_capacity_and_saves",
+      "note": "Reviewed bounded shared Mode 7 use, independent rewards and saves.",
+      "same_rom": [
+        "MANTISANT/7C",
+        "TROPICALLO/7C"
+      ],
+      "source": "tests/RepeatedDreadAcceptance.json"
+    },
+    {
+      "id": "bounded-shadows",
+      "build": "historical accepted diagnostic (commit unknown)",
+      "subsystem": "child_actor_ownership",
+      "note": "Sandship and Ice Palace repeated shadows. Original acceptance file distinguishes manual play from automated counters.",
+      "same_rom": [
+        "MECHRIDER1/81",
+        "TRIPLE_TONPOLE/81"
+      ],
+      "source": "tests/RepeatedShadowAcceptance.json"
+    },
+    {
+      "id": "bounded-triple",
+      "build": "2f23ef2",
+      "subsystem": "whole_seed_capacity",
+      "note": "Dragon Worm and Lime Slime destinations, preserving both reviewed shadow owners. Earlier two-owner capacity record greatly predates the final inventory.",
+      "same_rom": [
+        "DRAGONWORM/80",
+        "LIMESLIME/80"
+      ],
+      "source": "tests/RepeatedNativeTripleEvidence.json"
+    },
+    {
+      "id": "native-black-slime",
+      "build": "8f4e42c",
+      "subsystem": "mode7_render_and_save",
+      "note": "Representative native Black Mode 7 arena acceptance and structural equivalence. Generated scaffolding and save cases are scoped in source notes.",
+      "source": "tests/NativeBlackSlimeRemainingAcceptance.md"
+    }
+  ],
+  "observations": [
+    {
+      "id": "repeat-spikey-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "campaign": "repeat-spikey",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spikey-{230,495}.log"
+    },
+    {
+      "id": "repeat-spikey-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "campaign": "repeat-spikey",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-spikey-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "jump_landing"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "campaign": "repeat-spikey",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spikey-{230,495}.log"
+    },
+    {
+      "id": "repeat-spikey-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Native damage, completion flags and original returns in both arenas. Spikey Tiger and Tropicallo used separately shortened combat for the final clear checks.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "campaign": "repeat-spikey",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final"
+    },
+    {
+      "id": "repeat-spikey-manual",
+      "build": "b7fdc78",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "jump_landing",
+        "boss_movement",
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "User's 14-point Snes9x acceptance covers the Spikey Tiger, Spring Beak and Boreal Face fixtures collectively. Emulator version unspecified.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5B",
+        "FIREGIGAS/5B"
+      ],
+      "campaign": "repeat-spikey",
+      "source": "User acceptance in tracking request, section 1"
+    },
+    {
+      "id": "repeat-bluespike-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B"
+      ],
+      "campaign": "repeat-bluespike",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-BlueSpike-{230,495}.log"
+    },
+    {
+      "id": "repeat-bluespike-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B"
+      ],
+      "campaign": "repeat-bluespike",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-bluespike-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "jump_landing"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B"
+      ],
+      "campaign": "repeat-bluespike",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-BlueSpike-{230,495}.log"
+    },
+    {
+      "id": "repeat-bluespike-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Native damage, completion flags and original returns in both arenas. Spikey Tiger and Tropicallo used separately shortened combat for the final clear checks.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/6B",
+        "FIREGIGAS/6B"
+      ],
+      "campaign": "repeat-bluespike",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final"
+    },
+    {
+      "id": "repeat-spring-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D"
+      ],
+      "campaign": "repeat-spring",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spring-{230,495}.log"
+    },
+    {
+      "id": "repeat-spring-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D"
+      ],
+      "campaign": "repeat-spring",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-spring-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "jump_landing"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D"
+      ],
+      "campaign": "repeat-spring",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Spring-{230,495}.log"
+    },
+    {
+      "id": "repeat-spring-menu",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "fullscreen_menu"
+      ],
+      "note": "Captured more coordinate reads after return.",
+      "applicability": "current",
+      "pairings": [
+        "FIREGIGAS/5D"
+      ],
+      "campaign": "repeat-spring",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Fullscreen-BossCoordinates-Spring.log"
+    },
+    {
+      "id": "repeat-spring-manual",
+      "build": "b7fdc78",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "jump_landing",
+        "boss_movement",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "fullscreen_menu"
+      ],
+      "note": "User's 14-point Snes9x acceptance covers the Spikey Tiger, Spring Beak and Boreal Face fixtures collectively. Emulator version unspecified.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/5D",
+        "FIREGIGAS/5D"
+      ],
+      "campaign": "repeat-spring",
+      "source": "User acceptance in tracking request, section 1"
+    },
+    {
+      "id": "repeat-axe-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/76",
+        "FIREGIGAS/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Axe-{230,495}.log"
+    },
+    {
+      "id": "repeat-axe-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/76",
+        "FIREGIGAS/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-axe-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "jump_landing"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/76",
+        "FIREGIGAS/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Axe-{230,495}.log"
+    },
+    {
+      "id": "repeat-tropicallo-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59"
+      ],
+      "campaign": "repeat-tropicallo",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Tropicallo-{230,495}.log"
+    },
+    {
+      "id": "repeat-tropicallo-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "spawn_child_coordinates"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59"
+      ],
+      "campaign": "repeat-tropicallo",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-tropicallo-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "spawn_child_coordinates"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59"
+      ],
+      "campaign": "repeat-tropicallo",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Tropicallo-{230,495}.log"
+    },
+    {
+      "id": "repeat-tropicallo-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Native damage, completion flags and original returns in both arenas. Spikey Tiger and Tropicallo used separately shortened combat for the final clear checks.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/59",
+        "FIREGIGAS/59"
+      ],
+      "campaign": "repeat-tropicallo",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final"
+    },
+    {
+      "id": "repeat-boreal-boot",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Both pins generated and resolved to their native destination map.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Boreal-{230,495}.log"
+    },
+    {
+      "id": "repeat-boreal-reader",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "spawn_child_coordinates"
+      ],
+      "note": "Native reader results with arena switches in shared emulated WRAM.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": "tests/RepeatedBossCoordinates.Tests.ps1"
+    },
+    {
+      "id": "repeat-boreal-motion",
+      "build": "b7fdc78",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_movement",
+        "spawn_child_coordinates"
+      ],
+      "note": "Native read trace and resulting actor positions.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Verified-Boreal-{230,495}.log"
+    },
+    {
+      "id": "repeat-boreal-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Native damage, completion flags and original returns in both arenas. Spikey Tiger and Tropicallo used separately shortened combat for the final clear checks.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final"
+    },
+    {
+      "id": "repeat-boreal-menu",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "fullscreen_menu"
+      ],
+      "note": "Menu returned to gameplay. The automated follow-up did not capture another spawn cycle. See separate manual acceptance.",
+      "applicability": "current",
+      "pairings": [
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": ".codex-build/alpha44-preparation/coordinate-owners/manual/final/Fullscreen-BossCoordinates-Boreal.log"
+    },
+    {
+      "id": "repeat-boreal-manual",
+      "build": "b7fdc78",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "spawn_child_coordinates",
+        "boss_movement",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "fullscreen_menu"
+      ],
+      "note": "User's 14-point Snes9x acceptance covers the Spikey Tiger, Spring Beak and Boreal Face fixtures collectively. Emulator version unspecified.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/68",
+        "FIREGIGAS/68"
+      ],
+      "campaign": "repeat-boreal",
+      "source": "User acceptance in tracking request, section 1"
+    },
+    {
+      "id": "repeat-tiger-original-failure",
+      "build": "02c4d0e",
+      "method": "headless_mesen",
+      "status": "failed",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "Earth Palace used Snow Dragon's left landing (224,176) instead of (160,288).",
+      "applicability": "superseded",
+      "pairings": [
+        "FIREGIGAS/5B"
+      ],
+      "source": ".codex-build/alpha44-preparation/final-audit/DualTigerDistinct495.log"
+    },
+    {
+      "id": "dual-wall-threshold",
+      "build": "bd7e6d7",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "Independent physical-map defeat threshold boundaries.",
+      "applicability": "current",
+      "campaign": "dual-wall-face",
+      "source": "tests/ArenaCorrections.Tests.ps1"
+    },
+    {
+      "id": "dual-wall-manual-clear",
+      "build": "bd7e6d7",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "Both placements passed completion, reward and exit; Dark Lich still allowed wall overlap.",
+      "applicability": "potentially_stale",
+      "pairings": [
+        "SNOWDRAGON/58",
+        "DARKLICH/58"
+      ],
+      "campaign": "dual-wall-face",
+      "source": "User report of 19/20 checks"
+    },
+    {
+      "id": "dark-lich-wall-overlap",
+      "build": "bd7e6d7",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [
+        "player_terrain_collision",
+        "player_visibility"
+      ],
+      "note": "Player could walk beneath the wall.",
+      "applicability": "superseded",
+      "pairings": [
+        "DARKLICH/58"
+      ],
+      "source": "User report of 19/20 checks"
+    },
+    {
+      "id": "dark-lich-wall-front",
+      "build": "d88f7ba",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "player_terrain_collision",
+        "player_visibility",
+        "boss_movement",
+        "melee_access"
+      ],
+      "note": "Both wall species accepted for collision, visibility, movement, retreat and combat.",
+      "applicability": "current",
+      "pairings": [
+        "DARKLICH/58",
+        "DARKLICH/61"
+      ],
+      "source": "User acceptance of d88f7ba"
+    },
+    {
+      "id": "snow-wall-overlap",
+      "build": "90b292d",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [
+        "player_terrain_collision",
+        "player_visibility"
+      ],
+      "note": "Escape worked, but part of the player remained able to move beneath the wall.",
+      "applicability": "superseded",
+      "pairings": [
+        "SNOWDRAGON/58",
+        "SNOWDRAGON/61"
+      ],
+      "source": "User partial acceptance of 90b292d"
+    },
+    {
+      "id": "snow-wall-front",
+      "build": "3fff51d",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "player_terrain_collision",
+        "player_visibility",
+        "melee_access"
+      ],
+      "note": "Both edges, retreat, player visibility and melee passed.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/58",
+        "SNOWDRAGON/61"
+      ],
+      "source": "User 15-point Snow Dragon and rooftop acceptance"
+    },
+    {
+      "id": "roof-z-before",
+      "build": "v0.1.0-alpha.4.3",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [
+        "melee_access"
+      ],
+      "note": "Glove could not hit the vulnerable center eye after side-eye defeat.",
+      "applicability": "superseded",
+      "pairings": [
+        "MECHRIDER2/61"
+      ],
+      "source": "User rooftop reproduction"
+    },
+    {
+      "id": "roof-z-after",
+      "build": "0f370a9",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "player_terrain_collision",
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "All three eyes accessible and native completion passed.",
+      "applicability": "current",
+      "pairings": [
+        "MECHRIDER2/61"
+      ],
+      "source": "User 15-point Snow Dragon and rooftop acceptance"
+    },
+    {
+      "id": "roof-sideways",
+      "build": "0f370a9",
+      "method": "source_inspection",
+      "status": "known_vanilla",
+      "aspects": [
+        "player_terrain_collision"
+      ],
+      "note": "Existing contact behavior blocks sideways movement flush against the wall. Retreating south restores room for sideways movement.",
+      "applicability": "current",
+      "pairings": [
+        "MECHRIDER2/61"
+      ],
+      "source": ".codex-build/alpha44-preparation/RoofContact-0.log and RoofContact-1.log"
+    },
+    {
+      "id": "ice-vamp-manual",
+      "build": "bd7e6d7",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "Manual approval explicitly covers Random and Swap.",
+      "applicability": "current",
+      "pairings": [
+        "TRIPLE_TONPOLE/62"
+      ],
+      "campaign": "entry-delay",
+      "source": "User report of 19/20 checks"
+    },
+    {
+      "id": "renderer-structural",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [],
+      "note": "38 display owners and nine generated arena outcomes. No inferred per-pair runtime passes.",
+      "applicability": "current",
+      "campaign": "renderer-owners",
+      "source": "tests/ArenaCorrections.Tests.ps1"
+    },
+    {
+      "id": "red-mantis-before",
+      "build": "541aaab",
+      "method": "controller_gameplay",
+      "status": "failed",
+      "aspects": [
+        "background_rendering",
+        "player_visibility"
+      ],
+      "note": "Ordinary replacement was omitted from the earlier renderer shortlist.",
+      "applicability": "superseded",
+      "pairings": [
+        "REDDRAGON/57"
+      ],
+      "source": ".codex-build/alpha44-preparation/arena-audit"
+    },
+    {
+      "id": "red-mantis-after",
+      "build": "bd7e6d7",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "player_visibility",
+        "boss_visibility",
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "Reported Red Dragon placement fully approved.",
+      "applicability": "current",
+      "pairings": [
+        "REDDRAGON/57"
+      ],
+      "campaign": "renderer-owners",
+      "source": "User report of 19/20 checks"
+    },
+    {
+      "id": "pandora-before",
+      "build": "v0.1.0-alpha.4.3",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [
+        "background_rendering"
+      ],
+      "note": "Visible foreground pillar with Kilroy.",
+      "applicability": "superseded",
+      "pairings": [
+        "WALLFACE/65"
+      ],
+      "source": "Original Pandora report and .003"
+    },
+    {
+      "id": "pandora-after",
+      "build": "c0a1047",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "boss_visibility"
+      ],
+      "note": "Pillar removed. Kill was not verified in the manual fixture.",
+      "applicability": "potentially_stale",
+      "pairings": [
+        "WALLFACE/65"
+      ],
+      "source": "docs/releases/Update-4.4-Verification.md"
+    },
+    {
+      "id": "kal-red-44",
+      "build": "02c4d0e",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_visibility",
+        "player_visibility"
+      ],
+      "note": "Kettle Kin / Red Dragon accepted from targeted audit evidence.",
+      "applicability": "current",
+      "pairings": [
+        "REDDRAGON/70"
+      ],
+      "source": ".codex-build/alpha44-preparation/final-audit/KettleRed-run.log"
+    },
+    {
+      "id": "mech-snow-44",
+      "build": "02c4d0e",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "arena_initialization",
+        "boss_visibility",
+        "player_visibility"
+      ],
+      "note": "Mech Rider III / Snow Dragon accepted from targeted audit evidence.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/72"
+      ],
+      "source": ".codex-build/alpha44-preparation/final-audit/MechSnowCorrect-run.log"
+    },
+    {
+      "id": "buffy-pandora-44",
+      "build": "02c4d0e",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "boss_visibility",
+        "player_visibility"
+      ],
+      "note": "Alpha 4.3/4.4 target replay and comparative rendered evidence.",
+      "applicability": "current",
+      "pairings": [
+        "WALLFACE/78"
+      ],
+      "source": ".codex-build/alpha44-preparation/final-audit/BuffyPandora44-render.log"
+    },
+    {
+      "id": "hexas-transition-before",
+      "build": "v0.1.0-alpha.4.3",
+      "method": "headless_mesen",
+      "status": "failed",
+      "aspects": [
+        "original_exit",
+        "progression_flags"
+      ],
+      "note": "Northern door 3DD did not trigger after clearing Watermelon; the remapped collision-equivalent tile lost its native function.",
+      "applicability": "superseded",
+      "pairings": [
+        "HEXAS/6E"
+      ],
+      "campaign": "tile-markers",
+      "source": ".codex-build/alpha44-preparation/tairead"
+    },
+    {
+      "id": "hexas-transition-after",
+      "build": "02c4d0e",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "original_exit",
+        "progression_flags"
+      ],
+      "note": "Native door 3DD reaches map 419. Verified incomplete and complete Orb gates and return transitions in focused fixtures.",
+      "applicability": "current",
+      "pairings": [
+        "HEXAS/6E"
+      ],
+      "campaign": "tile-markers",
+      "source": ".codex-build/alpha44-preparation/marker-preservation/manual"
+    },
+    {
+      "id": "hexas-transition-manual",
+      "build": "02c4d0e",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [
+        "original_exit",
+        "progression_flags"
+      ],
+      "note": "User approved the corrected northern exit and Mana Fortress progression. Exact emulator version and individual reward inputs were not recorded in the approval.",
+      "applicability": "current",
+      "pairings": [
+        "HEXAS/6E"
+      ],
+      "campaign": "tile-markers",
+      "source": "User acceptance restated in the tracking request"
+    },
+    {
+      "id": "hexas-native-south",
+      "build": "02c4d0e",
+      "method": "controller_gameplay",
+      "status": "known_vanilla",
+      "aspects": [
+        "player_terrain_collision"
+      ],
+      "note": "Southern edge matched the native arena at the tested positions.",
+      "applicability": "current",
+      "pairings": [
+        "HEXAS/6E",
+        "HEXAS/58",
+        "HEXAS/6F"
+      ],
+      "source": ".codex-build/alpha44-preparation/final-audit/Hexas*-side.log"
+    },
+    {
+      "id": "watermelon-reported-scroll",
+      "build": "v0.1.0-alpha.4.3",
+      "method": "community_report",
+      "status": "awaiting_reproduction",
+      "aspects": [],
+      "note": "Tairead called the location Fire Palace. Exact destination unresolved; the separate map-495 recreation is Earth Palace.",
+      "applicability": "current",
+      "source": "Tairead screenshot and report"
+    },
+    {
+      "id": "watermelon-earth-control",
+      "build": "pre-02c4d0e Alpha 4.4 diagnostic (exact build unknown)",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [
+        "boss_movement",
+        "background_rendering"
+      ],
+      "note": "Lab recreation at map 495 preserved independent arena and boss scrolling over the traced interval. It does not identify Tairead's destination or reproduce the reported corruption.",
+      "applicability": "potentially_stale",
+      "pairings": [
+        "FIREGIGAS/6E"
+      ],
+      "source": ".codex-build/alpha44-preparation/tairead/a44/FireFinish.log"
+    },
+    {
+      "id": "wall-no-jump",
+      "build": "b7fdc78",
+      "method": "source_inspection",
+      "status": "not_applicable",
+      "aspects": [
+        "jump_landing"
+      ],
+      "note": "The tracked platform-jump mechanic does not apply to the two wall bosses.",
+      "applicability": "current",
+      "pairings": [
+        "KETTLEKIN/58",
+        "KETTLEKIN/61",
+        "SPRINGBEAK/58",
+        "SPRINGBEAK/61",
+        "DOPPELGANGERS/58",
+        "DOPPELGANGERS/61",
+        "BOREAL/58",
+        "BOREAL/61",
+        "MECHRIDER2/58",
+        "MECHRIDER2/61",
+        "BLUESPIKE/58",
+        "BLUESPIKE/61",
+        "GORGON/58",
+        "GORGON/61",
+        "JABBER/58",
+        "JABBER/61",
+        "WALLFACE/58",
+        "WALLFACE/61",
+        "DRAGONWORM/58",
+        "DRAGONWORM/61",
+        "AXEBEAK/58",
+        "AXEBEAK/61",
+        "THUNDERGIGAS/58",
+        "THUNDERGIGAS/61",
+        "SNOWDRAGON/58",
+        "SNOWDRAGON/61",
+        "REDDRAGON/58",
+        "REDDRAGON/61",
+        "BLUEDRAGON/58",
+        "BLUEDRAGON/61",
+        "MECHRIDER3/58",
+        "MECHRIDER3/61",
+        "AEGRTOJNFSDGHOPALNIAPLEIAN/58",
+        "AEGRTOJNFSDGHOPALNIAPLEIAN/61",
+        "BUFFY/58",
+        "BUFFY/61",
+        "DARKLICH/58",
+        "DARKLICH/61",
+        "MANTISANT/58",
+        "MANTISANT/61",
+        "TONPOLE/58",
+        "TONPOLE/61",
+        "TROPICALLO/58",
+        "TROPICALLO/61",
+        "SPIKEY/58",
+        "SPIKEY/61",
+        "KILROY/58",
+        "KILROY/61",
+        "GREATVIPER/58",
+        "GREATVIPER/61",
+        "MECHRIDER1/58",
+        "MECHRIDER1/61",
+        "MINOTAUR/58",
+        "MINOTAUR/61",
+        "TRIPLE_TONPOLE/58",
+        "TRIPLE_TONPOLE/61",
+        "FROSTGIGAS/58",
+        "FROSTGIGAS/61",
+        "METALMANTIS/58",
+        "METALMANTIS/61",
+        "DOOMSWALL/58",
+        "DOOMSWALL/61",
+        "VAMPIRE/58",
+        "VAMPIRE/61",
+        "HEXAS/58",
+        "HEXAS/61",
+        "SNAPDRAGON/58",
+        "SNAPDRAGON/61",
+        "HYDRA/58",
+        "HYDRA/61",
+        "DREADSLIME/58",
+        "DREADSLIME/61",
+        "LIMESLIME/58",
+        "LIMESLIME/61",
+        "FIREGIGAS/58",
+        "FIREGIGAS/61"
+      ],
+      "source": "SoMRandomizer/processing/common/BossSwaps.cs"
+    },
+    {
+      "id": "boss-pool-inventory",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [],
+      "note": "All 38 effective candidate pools contain all 38 encounter IDs. This is eligibility; generation and runtime require individual evidence.",
+      "applicability": "current",
+      "campaign": "boss-assignment",
+      "source": "tests/Alpha4BossSwap.Tests.ps1"
+    },
+    {
+      "id": "bounded-dread-manual",
+      "build": "fe20625",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "boss_movement",
+        "player_terrain_collision",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "save_continue",
+        "cleared_reentry"
+      ],
+      "note": "Both encounters manually accepted including growth and reload. Emulator and version unspecified.",
+      "applicability": "historical",
+      "pairings": [
+        "MANTISANT/7C",
+        "TROPICALLO/7C"
+      ],
+      "campaign": "bounded-dread",
+      "source": "tests/RepeatedDreadAcceptance.json"
+    },
+    {
+      "id": "bounded-shadows-manual",
+      "build": "historical accepted diagnostic (commit unknown)",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "native_completion"
+      ],
+      "note": "Both encounters and combat accepted. Do not infer detailed Stage B, Game Over or reload.",
+      "applicability": "historical",
+      "pairings": [
+        "MECHRIDER1/81",
+        "TRIPLE_TONPOLE/81"
+      ],
+      "campaign": "bounded-shadows",
+      "source": "tests/RepeatedShadowAcceptance.json"
+    },
+    {
+      "id": "native-slime-aftermath",
+      "build": "historical accepted Update 4 diagnostic",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "player_terrain_collision",
+        "melee_access",
+        "fullscreen_menu",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "save_continue",
+        "cleared_reentry"
+      ],
+      "note": "Representative same-map aftermath accepted, including pre-victory Game Over. Other admissions use structural equivalence.",
+      "applicability": "historical",
+      "pairings": [
+        "SNOWDRAGON/7C"
+      ],
+      "campaign": "native-black-slime",
+      "source": "tests/NativeSlimeAftermathProduction.md"
+    },
+    {
+      "id": "native-lime-spikey",
+      "build": "historical accepted Update 4 diagnostic",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "boss_movement",
+        "player_terrain_collision",
+        "melee_access",
+        "magic_access",
+        "fullscreen_menu",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "save_continue"
+      ],
+      "note": "User explicitly accepted this single native black-arena placement.",
+      "applicability": "historical",
+      "pairings": [
+        "SPIKEY/6A"
+      ],
+      "campaign": "native-black-slime",
+      "source": "tests/NativeBlackSlimeAcceptance.json"
+    },
+    {
+      "id": "ice-native-wall",
+      "build": "historical accepted Update 4 diagnostic",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "boss_visibility",
+        "player_terrain_collision",
+        "melee_access",
+        "native_completion",
+        "reward",
+        "original_exit"
+      ],
+      "note": "Fix5 Girl/Axe, Boy/Sword, both side eyes and coherent central eye. Map 361 confirmed by the native collision-plane hook.",
+      "applicability": "historical",
+      "pairings": [
+        "TRIPLE_TONPOLE/58"
+      ],
+      "source": "User Fix5 acceptance and accepted Ice Palace production correction"
+    },
+    {
+      "id": "native-lime-wall-manual",
+      "build": "9132017",
+      "method": "manual_emulator_unspecified",
+      "status": "passed",
+      "aspects": [
+        "background_rendering",
+        "player_terrain_collision",
+        "melee_access",
+        "native_completion",
+        "reward",
+        "original_exit",
+        "save_continue",
+        "cleared_reentry"
+      ],
+      "note": "Full manual acceptance recorded, including all three eyes, Shade return, save/reset and cleared route.",
+      "applicability": "historical",
+      "pairings": [
+        "LIMESLIME/58"
+      ],
+      "source": "tests/NativeLimeWallFace.md"
+    },
+    {
+      "id": "display-fixture-bytes",
+      "build": "b7fdc78",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [
+        "rom_generation"
+      ],
+      "note": "Individually checked generated actor and header profile in the saved display, trap and dual-wall fixtures.",
+      "applicability": "current",
+      "pairings": [
+        "REDDRAGON/57",
+        "REDDRAGON/73",
+        "BLUEDRAGON/7C",
+        "DARKLICH/79",
+        "AEGRTOJNFSDGHOPALNIAPLEIAN/7D",
+        "TRIPLE_TONPOLE/62",
+        "SNOWDRAGON/58",
+        "DARKLICH/58"
+      ],
+      "campaign": "renderer-owners",
+      "source": "tests/ArenaCorrections.Tests.ps1"
+    },
+    {
+      "id": "hexas-tile-consumers",
+      "build": "b7fdc78",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [
+        "original_exit"
+      ],
+      "note": "Hexas functional marker survives the two native event readers, including off-map and other-layer controls. Does not count as a full traversal.",
+      "applicability": "current",
+      "pairings": [
+        "HEXAS/6E"
+      ],
+      "campaign": "tile-markers",
+      "source": "tests/ComposedTileEvents.Tests.ps1"
+    },
+    {
+      "id": "dark-mode7-rule",
+      "build": "b7fdc78",
+      "method": "source_inspection",
+      "status": "passed",
+      "aspects": [
+        "background_rendering"
+      ],
+      "note": "Ownership rule preserves native Dark Lich's BG2 profile. This source pass covers profile selection only. See SOM-023 for residual streaks.",
+      "applicability": "current",
+      "pairings": [
+        "DARKLICH/79"
+      ],
+      "campaign": "renderer-owners",
+      "source": "tests/ArenaCorrections.Tests.ps1"
+    }
+  ],
+  "fixture_root": "Repository-relative ignored .codex-build paths. No diagnostic payload is tracked.",
+  "repeat_recipe": {
+    "seed": "PureLands-Alpha44-Manual",
+    "base": "Headerless supported US ROM",
+    "generator": ".codex-build/alpha44-preparation/coordinate-owners/bin/CoordinateManual.cs",
+    "settings": "version=1.49 mode=open testOnly=yes opBosses=random opGoal=vshort opLogic=restrictive opStatGrowth=vanilla opFlammieDrumInLogic=yes opStartWeapon=1; then DirectDiagnosticProfile.Configure",
+    "plando_pattern": "P_snowDragon:<boss>;P_fireGigas:<boss>;",
+    "profile": "DirectDiagnosticProfile and DoppelgangerManualProfile in tests/support. Diagnostics shorten enemy HP. Hub map 92, native autosave door 194 (hex), guide events 6AC/6AD and native entry events 5EE/236 (hex)."
+  },
+  "repeat_guard_source": "SoMRandomizer/processing/common/BossCoordinateOwners.cs: CanRepeatLegacy / UsesExclusiveAdapter"
+}

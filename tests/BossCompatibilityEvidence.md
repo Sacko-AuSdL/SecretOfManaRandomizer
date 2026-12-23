@@ -1,5 +1,8 @@
 # Boss compatibility evidence
 
+For current pairings, issue history and explicit verification provenance, see
+[Compatibility and issue tracking](../docs/verification/README.md).
+
 These CSV files describe a measured **working-tree snapshot**, not a claim that
 every recorded production adapter is already committed in the same Git revision.
 The development tree still contains accepted adapters mixed with unfinished work.
