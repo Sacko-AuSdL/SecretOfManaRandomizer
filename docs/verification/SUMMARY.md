@@ -13,7 +13,7 @@ Pool inventory, campaign-only checks, community reports and equivalence do not c
 | Structural generation | 20 | 0 | 20 |
 | Instruction level | 13 | 0 | 13 |
 | Headless Mesen | 13 | 1 | 15 |
-| Controller gameplay | 12 | 0 | 15 |
+| Controller gameplay | 15 | 0 | 18 |
 | Manual Snes9x | 14 | 3 | 15 |
 | Community report | 0 | 0 | 0 |
 | Manual emulator unspecified | 0 | 8 | 8 |
@@ -30,16 +30,16 @@ Pool inventory, campaign-only checks, community reports and equivalence do not c
 | boss terrain collision | 0 | 0 |
 | jump landing | 8 | 4 |
 | spawn child coordinates | 4 | 2 |
-| melee access | 13 | 5 |
+| melee access | 15 | 5 |
 | magic access | 0 | 0 |
 | phase transitions | 0 | 0 |
-| native completion | 13 | 9 |
-| reward | 9 | 9 |
-| progression flags | 9 | 1 |
-| original exit | 14 | 10 |
+| native completion | 16 | 9 |
+| reward | 12 | 9 |
+| progression flags | 12 | 1 |
+| original exit | 17 | 10 |
 | fullscreen menu | 4 | 4 |
-| save continue | 0 | 0 |
-| cleared reentry | 0 | 0 |
+| save continue | 1 | 0 |
+| cleared reentry | 1 | 0 |
 
 ## Linked historical ledgers
 

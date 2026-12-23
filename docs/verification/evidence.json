@@ -304,6 +304,13 @@
       "subsystem": "mode7_render_and_save",
       "note": "Representative native Black Mode 7 arena acceptance and structural equivalence. Generated scaffolding and save cases are scoped in source notes.",
       "source": "tests/NativeBlackSlimeRemainingAcceptance.md"
+    },
+    {
+      "id": "pandora-kilroy-lifecycle",
+      "build": "c0a1047 Pandora savestate-compatible diagnostic",
+      "subsystem": "native_completion",
+      "note": "Exact reported seed and patched Pandora header. The original .002 SRAM is loaded through Continue before the native arena entrance.",
+      "source": ".codex-build/alpha44-preparation/final-targeted/PandoraTail.log"
     }
   ],
   "observations": [
@@ -1495,6 +1502,130 @@
       ],
       "campaign": "renderer-owners",
       "source": "tests/ArenaCorrections.Tests.ps1"
+    },
+    {
+      "id": "axe-snow-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "reward",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Controller attack killed a one-HP diagnostic Axe Beak. Native clear flag $46 reached 2, the tracked Orb counters advanced by two, and the original exit reached map 207. Diagnostic survival assistance applied.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-230.log",
+      "artifacts": [
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-230.sfc",
+          "sha256": "F63EBB6A11E058559134C39C4ACE914378B258C48E5E1F957AB32BE56CB5491D"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-230.log",
+          "sha256": "DF78312D9E1A22EC20070EE669DF06DD453AF7F83DA166288A48F86B76B4EFFB"
+        }
+      ]
+    },
+    {
+      "id": "axe-earth-clear",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "melee_access",
+        "native_completion",
+        "reward",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Same two-placement ROM. Controller attack killed a one-HP diagnostic Axe Beak. Native flag $18 reached 6, the Orb total advanced by one, and the original exit reached map 314.",
+      "applicability": "current",
+      "pairings": [
+        "FIREGIGAS/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-495.log",
+      "artifacts": [
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-495.sfc",
+          "sha256": "F63EBB6A11E058559134C39C4ACE914378B258C48E5E1F957AB32BE56CB5491D"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeFinal-495.log",
+          "sha256": "2B3964665FFC1A6219D5E2D5E970259D21425AAC9FB8E4224B4E34D1437180A0"
+        }
+      ]
+    },
+    {
+      "id": "axe-snow-continue",
+      "build": "b7fdc78",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "save_continue",
+        "cleared_reentry"
+      ],
+      "note": "Fresh emulator boot loaded the post-victory native SRAM at door $380, map 207. The original return approach routed through the native cleared map 444. Flag $46 remained 2, Orb total remained six and no Axe Beak respawned.",
+      "applicability": "current",
+      "pairings": [
+        "SNOWDRAGON/76"
+      ],
+      "campaign": "repeat-axe",
+      "source": ".codex-build/alpha44-preparation/final-targeted/AxeReentry.log",
+      "artifacts": [
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxePostVictory.srm",
+          "sha256": "5FAC02E539A968F341CCE2AC16ADEB189F9A630D3848B001241AE8F2C99A5036"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeReentry.sfc",
+          "sha256": "F63EBB6A11E058559134C39C4ACE914378B258C48E5E1F957AB32BE56CB5491D"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/AxeReentry.log",
+          "sha256": "64AD4B417A7E562352F9F3E27E2FF1DD61B50F84B335FB69CED2C43516796E31"
+        }
+      ]
+    },
+    {
+      "id": "pandora-kilroy-clear",
+      "build": "c0a1047 Pandora savestate-compatible diagnostic",
+      "method": "controller_gameplay",
+      "status": "passed",
+      "aspects": [
+        "native_completion",
+        "reward",
+        "progression_flags",
+        "original_exit"
+      ],
+      "note": "Reported seed 97663D888610F68D and .002 native SRAM. Restored the original pre-entry player position after Continue. The test copy gave a stronger Bow, lower positive boss HP and party survival assistance. All damage came from controller attacks. Native event $16E incremented the Orb counter, granted the destination prize, set flags $12/$1A to 10/8 and returned through door $25 to map 160.",
+      "applicability": "current",
+      "pairings": [
+        "WALLFACE/65"
+      ],
+      "campaign": "pandora-kilroy-lifecycle",
+      "source": ".codex-build/alpha44-preparation/final-targeted/PandoraTail.log",
+      "artifacts": [
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/PandoraFinal.srm",
+          "sha256": "075FEA02B18C9118D7E2286529087E8BD18D4BC606D1F34AB002236E10E6C591"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/PandoraTail.sfc",
+          "sha256": "882813249AFB7F19B1FBD2B35E58B0781F9240BDF2CB636D415810381678AE3E"
+        },
+        {
+          "path": ".codex-build/alpha44-preparation/final-targeted/PandoraTail.log",
+          "sha256": "AA483F06A47E45B6A6050A079219FCE1417335B65A99E9C97F4B90A87FA4506D"
+        }
+      ]
     }
   ],
   "fixture_root": "Repository-relative ignored .codex-build paths. No diagnostic payload is tracked.",

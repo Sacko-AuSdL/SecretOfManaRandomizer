@@ -240,7 +240,8 @@
       "reproduction": [
         "pandora-before",
         "pandora-after",
-        "buffy-pandora-44"
+        "buffy-pandora-44",
+        "pandora-kilroy-clear"
       ],
       "root_cause": "Native wall display profile exposed incompatible BG2 foreground.",
       "subsystem": "arena_display",
@@ -249,7 +250,7 @@
         "bd7e6d7"
       ],
       "first_fixed_release": null,
-      "automated": "Resolved header pointer and checked ordinary and BG2-dependent assignments.",
+      "automated": "Resolved header pointer and checked ordinary and BG2-dependent assignments. Exact seed controller completion from original pre-entry native SRAM, including destination reward and exit.",
       "manual_acceptance": "Kilroy pillar removed; combat completion unverified for the supplied character.",
       "status": "manually_approved",
       "limitations": null,
@@ -485,7 +486,10 @@
         "repeat-spring",
         "repeat-axe",
         "repeat-tropicallo",
-        "repeat-boreal"
+        "repeat-boreal",
+        "axe-snow-clear",
+        "axe-earth-clear",
+        "axe-snow-continue"
       ],
       "root_cause": "Legacy placement writes one set of script operands and native table coordinates per species.",
       "subsystem": "arena_coordinate_ownership",
@@ -493,10 +497,10 @@
         "b7fdc78"
       ],
       "first_fixed_release": null,
-      "automated": "156 instruction checks; native coordinates for all six families in both maps.",
+      "automated": "156 instruction checks; native coordinates for all six families in both maps. Axe Beak native completion, rewards and exits in both arenas, plus Snow Dragon post-victory Continue and native cleared re-entry.",
       "manual_acceptance": "14/14 Spikey Tiger, Spring Beak and Boreal Face checks. No independent Blue Spike, Axe Beak or Tropicallo manual pass inferred.",
       "status": "manually_approved",
-      "limitations": "Axe Beak full combat/reward/exit, repeated-scene cleared re-entry and post-victory Continue are not covered by this acceptance.",
+      "limitations": "Representative post-victory Continue and cleared routing passed for Axe Beak in Snow Dragon. Other repeated placements do not inherit that runtime result. The focused Axe Beak fight copies had shortened HP.",
       "release_blocker": false
     },
     {

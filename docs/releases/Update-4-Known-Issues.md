@@ -4,7 +4,9 @@
 
 - The reported 8,600 GP enemy chest overpayment was confirmed and fixed in Update 4.4.
 - Doppelgangers may display Level 00. This reflects the native enemy data. Verified combat statistics and progression are unaffected.
-- Intermittent world-map corruption during Cannon Travel remains under observation.
+- Cannon Travel reports outside the verified Alpha 4.2 fix remain under observation.
+- The reported Watermelon background issue awaits the original ROM, settings and savestate. The exact arena remains unconfirmed.
+- Residual Dark Lich graphical streaks remain under observation. Its native background renderer remains in use.
 
 Please include the ROM hash, seed, full options string, emulator version and a pre-failure savestate with new reports.
 
