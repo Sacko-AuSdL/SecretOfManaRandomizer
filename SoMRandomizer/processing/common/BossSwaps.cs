@@ -400,7 +400,8 @@ namespace SoMRandomizer.processing.common
                         byte boss = supportedBosses[r.Next() % supportedBosses.Length];
                         // don't allow duplicates of ones with hardcoded positions
                         while ((randoMode==OpenWorldSettings.MODE_KEY&&!NativeTrioPlacements.CanAllocate(context,swapMap1,boss,assignedMaps,newBossNums)) || restrictedPositionBosses.Contains(boss) && !restrictedPositionBossesRemaining.Contains(boss)
-                            && !(randoMode == OpenWorldSettings.MODE_KEY && ((boss == BOSSID_LIMESLIME || boss == BOSSID_DREADSLIME)
+                            && !(randoMode == OpenWorldSettings.MODE_KEY && (BossCoordinateOwners.CanRepeatLegacy(swapMap1, boss, assignedMaps, newBossNums)
+                                || (boss == BOSSID_LIMESLIME || boss == BOSSID_DREADSLIME)
                                 && ReusableSlimeArena.CanRepeatSlime(context, swapMap1, boss, assignedMaps, newBossNums)
                                 || boss == DoppelgangerBossArenaRedirect.BOSS_ID
                                 && RepeatedDoppelgangerEncounters.CanSelect(context, swapMap1, assignedMaps, newBossNums)
@@ -427,6 +428,10 @@ namespace SoMRandomizer.processing.common
                 DoppelgangerEncounterExpansion.Configure(outRom, context, newBossNums);
             if(randoMode==OpenWorldSettings.MODE_KEY&&NativeBlackSlimePlacements.Maps(context).Length!=0)NativeBlackSlimePlacements.AllocateStage(outRom,context);
 
+            var repeatedCoordinates = randoMode == OpenWorldSettings.MODE_KEY
+                ? new HashSet<byte>(newBossNums.Values.GroupBy(b => b)
+                    .Where(g => g.Count() > 1 && BossCoordinateOwners.UsesCoordinates(g.Key)).Select(g => g.Key))
+                : new HashSet<byte>();
             foreach (VanillaBossMap testMap in swapMaps)
             {
                 byte bossNum = newBossNums[testMap];
@@ -531,6 +536,16 @@ namespace SoMRandomizer.processing.common
                     if (randoMode != OpenWorldSettings.MODE_KEY || testMap != VanillaBossMaps.TONPOLE)
                         testMap.process(outRom, bossNum);
                 }
+                Action<int, int> writeCoordinate = (offset, value) =>
+                {
+                    if (repeatedCoordinates.Contains(bossNum))
+                        context.bossCoordinateOwners.Add(testMap.originalMapNum, bossNum, offset, value);
+                    else
+                    {
+                        outRom[offset] = (byte)value;
+                        outRom[offset + 1] = (byte)(value >> 8);
+                    }
+                };
                 // set positions for jumps and stuff for bosses that need them
                 switch (bossNum)
                 {
@@ -549,19 +564,15 @@ namespace SoMRandomizer.processing.common
                         {
                             short xpos = pos[i % pos.Count].xpos;
                             short ypos = pos[i % pos.Count].ypos;
-                            outRom[tropicalloXLocations[i]] = (byte)xpos;
-                            outRom[tropicalloXLocations[i] + 1] = (byte)(xpos >> 8);
-                            outRom[tropicalloYLocations[i]] = (byte)ypos;
-                            outRom[tropicalloYLocations[i] + 1] = (byte)(ypos >> 8);
+                            writeCoordinate(tropicalloXLocations[i], xpos);
+                            writeCoordinate(tropicalloYLocations[i], ypos);
                         }
                         for (int i = 0; i < tropicalloBXLocations.Length; i++)
                         {
                             short xpos = bpos[i % pos.Count].xpos;
                             short ypos = bpos[i % pos.Count].ypos;
-                            outRom[tropicalloBXLocations[i]] = (byte)xpos;
-                            outRom[tropicalloBXLocations[i] + 1] = (byte)(xpos >> 8);
-                            outRom[tropicalloBYLocations[i]] = (byte)ypos;
-                            outRom[tropicalloBYLocations[i] + 1] = (byte)(ypos >> 8);
+                            writeCoordinate(tropicalloBXLocations[i], xpos);
+                            writeCoordinate(tropicalloBYLocations[i], ypos);
                         }
                         break;
                     case BOSSID_SPIKEY:
@@ -570,38 +581,28 @@ namespace SoMRandomizer.processing.common
                             XyPos posC = physicalArena.spikeyCenterPos;
                             XyPos posL = physicalArena.spikeyLeftPos;
                             XyPos posR = physicalArena.spikeyRightPos;
-                            outRom[spikeyMiddleXLoc] = (byte)posC.xpos;
-                            outRom[spikeyMiddleXLoc + 1] = (byte)(posC.xpos >> 8);
-                            outRom[spikeyMiddleYLoc] = (byte)posC.ypos;
-                            outRom[spikeyMiddleYLoc + 1] = (byte)(posC.ypos >> 8);
-                            outRom[spikeyLeftXLoc] = (byte)posL.xpos;
-                            outRom[spikeyLeftXLoc + 1] = (byte)(posL.xpos >> 8);
-                            outRom[spikeyLeftYLoc] = (byte)posL.ypos;
-                            outRom[spikeyLeftYLoc + 1] = (byte)(posL.ypos >> 8);
-                            outRom[spikeyRightXLoc] = (byte)posR.xpos;
-                            outRom[spikeyRightXLoc + 1] = (byte)(posR.xpos >> 8);
-                            outRom[spikeyRightYLoc] = (byte)posR.ypos;
-                            outRom[spikeyRightYLoc + 1] = (byte)(posR.ypos >> 8);
+                            writeCoordinate(spikeyMiddleXLoc, posC.xpos);
+                            writeCoordinate(spikeyMiddleYLoc, posC.ypos);
+                            writeCoordinate(spikeyLeftXLoc, posL.xpos);
+                            writeCoordinate(spikeyLeftYLoc, posL.ypos);
+                            writeCoordinate(spikeyRightXLoc, posR.xpos);
+                            writeCoordinate(spikeyRightYLoc, posR.ypos);
                         }
                         break;
                     case BOSSID_SPRINGBEAK:
                         // spring beak
                         {
                             XyPos posC = physicalArena.springBeakCenterPos;
-                            outRom[springBeakCenterXLocation] = (byte)posC.xpos;
-                            outRom[springBeakCenterXLocation + 1] = (byte)(posC.xpos >> 8);
-                            outRom[springBeakCenterYLocation] = (byte)posC.ypos;
-                            outRom[springBeakCenterYLocation + 1] = (byte)(posC.ypos >> 8);
+                            writeCoordinate(springBeakCenterXLocation, posC.xpos);
+                            writeCoordinate(springBeakCenterYLocation, posC.ypos);
 
                             List<XyPos> posP = physicalArena.springBeakPodiumPositions;
                             for (int i = 0; i < springBeakPodiumXLocations.Length; i++)
                             {
                                 short xpos = posP[i % posP.Count].xpos;
                                 short ypos = posP[i % posP.Count].ypos;
-                                outRom[springBeakPodiumXLocations[i]] = (byte)xpos;
-                                outRom[springBeakPodiumXLocations[i] + 1] = (byte)(xpos >> 8);
-                                outRom[springBeakPodiumYLocations[i]] = (byte)ypos;
-                                outRom[springBeakPodiumYLocations[i] + 1] = (byte)(ypos >> 8);
+                                writeCoordinate(springBeakPodiumXLocations[i], xpos);
+                                writeCoordinate(springBeakPodiumYLocations[i], ypos);
                             }
 
                             List<XyPos> posJ = physicalArena.springBeakJumpPositions;
@@ -609,10 +610,8 @@ namespace SoMRandomizer.processing.common
                             {
                                 short xpos = posJ[i % posJ.Count].xpos;
                                 short ypos = posJ[i % posJ.Count].ypos;
-                                outRom[springBeakJumpXLocations[i]] = (byte)xpos;
-                                outRom[springBeakJumpXLocations[i] + 1] = (byte)(xpos >> 8);
-                                outRom[springBeakJumpYLocations[i]] = (byte)ypos;
-                                outRom[springBeakJumpYLocations[i] + 1] = (byte)(ypos >> 8);
+                                writeCoordinate(springBeakJumpXLocations[i], xpos);
+                                writeCoordinate(springBeakJumpYLocations[i], ypos);
                             }
                         }
                         break;
@@ -624,19 +623,24 @@ namespace SoMRandomizer.processing.common
                         {
                             short xpos = pos[i % pos.Count].xpos;
                             short ypos = pos[i % pos.Count].ypos;
-                            outRom[borealXLocations[i]] = (byte)xpos;
-                            outRom[borealXLocations[i] + 1] = (byte)(xpos >> 8);
-                            outRom[borealYLocations[i]] = (byte)ypos;
-                            outRom[borealYLocations[i] + 1] = (byte)(ypos >> 8);
+                            writeCoordinate(borealXLocations[i], xpos);
+                            writeCoordinate(borealYLocations[i], ypos);
                         }
                         for (int i = 0; i < borealBXLocations.Length; i++)
                         {
                             short xpos = bpos[i % pos.Count].xpos;
                             short ypos = bpos[i % pos.Count].ypos;
-                            outRom[borealBXLocations[i]] = (byte)xpos;
-                            outRom[borealBXLocations[i] + 1] = (byte)(xpos >> 8);
-                            outRom[borealBYLocations[i]] = (byte)ypos;
-                            outRom[borealBYLocations[i] + 1] = (byte)(ypos >> 8);
+                            if (repeatedCoordinates.Contains(bossNum))
+                            {
+                                // Native Brambler records are interleaved X/Y.
+                                writeCoordinate(0x2464B + 4*i, xpos);
+                                writeCoordinate(0x2464D + 4*i, ypos);
+                            }
+                            else
+                            {
+                                writeCoordinate(borealBXLocations[i], xpos);
+                                writeCoordinate(borealBYLocations[i], ypos);
+                            }
                         }
                         break;
                     case BOSSID_BLUESPIKE:
@@ -645,38 +649,28 @@ namespace SoMRandomizer.processing.common
                             XyPos posC = physicalArena.spikeyCenterPos;
                             XyPos posL = physicalArena.spikeyLeftPos;
                             XyPos posR = physicalArena.spikeyRightPos;
-                            outRom[blueSpikeMiddleXLoc] = (byte)posC.xpos;
-                            outRom[blueSpikeMiddleXLoc + 1] = (byte)(posC.xpos >> 8);
-                            outRom[blueSpikeMiddleYLoc] = (byte)posC.ypos;
-                            outRom[blueSpikeMiddleYLoc + 1] = (byte)(posC.ypos >> 8);
-                            outRom[blueSpikeLeftXLoc] = (byte)posL.xpos;
-                            outRom[blueSpikeLeftXLoc + 1] = (byte)(posL.xpos >> 8);
-                            outRom[blueSpikeLeftYLoc] = (byte)posL.ypos;
-                            outRom[blueSpikeLeftYLoc + 1] = (byte)(posL.ypos >> 8);
-                            outRom[blueSpikeRightXLoc] = (byte)posR.xpos;
-                            outRom[blueSpikeRightXLoc + 1] = (byte)(posR.xpos >> 8);
-                            outRom[blueSpikeRightYLoc] = (byte)posR.ypos;
-                            outRom[blueSpikeRightYLoc + 1] = (byte)(posR.ypos >> 8);
+                            writeCoordinate(blueSpikeMiddleXLoc, posC.xpos);
+                            writeCoordinate(blueSpikeMiddleYLoc, posC.ypos);
+                            writeCoordinate(blueSpikeLeftXLoc, posL.xpos);
+                            writeCoordinate(blueSpikeLeftYLoc, posL.ypos);
+                            writeCoordinate(blueSpikeRightXLoc, posR.xpos);
+                            writeCoordinate(blueSpikeRightYLoc, posR.ypos);
                         }
                         break;
                     case BOSSID_AXEBEAK:
                         // axe beak
                         {
                             XyPos posC = physicalArena.springBeakCenterPos;
-                            outRom[axeBeakCenterXLocation] = (byte)posC.xpos;
-                            outRom[axeBeakCenterXLocation + 1] = (byte)(posC.xpos >> 8);
-                            outRom[axeBeakCenterYLocation] = (byte)posC.ypos;
-                            outRom[axeBeakCenterYLocation + 1] = (byte)(posC.ypos >> 8);
+                            writeCoordinate(axeBeakCenterXLocation, posC.xpos);
+                            writeCoordinate(axeBeakCenterYLocation, posC.ypos);
 
                             List<XyPos> posP = physicalArena.springBeakPodiumPositions;
                             for (int i = 0; i < axeBeakPodiumXLocations.Length; i++)
                             {
                                 short xpos = posP[i % posP.Count].xpos;
                                 short ypos = posP[i % posP.Count].ypos;
-                                outRom[axeBeakPodiumXLocations[i]] = (byte)xpos;
-                                outRom[axeBeakPodiumXLocations[i] + 1] = (byte)(xpos >> 8);
-                                outRom[axeBeakPodiumYLocations[i]] = (byte)ypos;
-                                outRom[axeBeakPodiumYLocations[i] + 1] = (byte)(ypos >> 8);
+                                writeCoordinate(axeBeakPodiumXLocations[i], xpos);
+                                writeCoordinate(axeBeakPodiumYLocations[i], ypos);
                             }
 
                             List<XyPos> posJ = physicalArena.springBeakJumpPositions;
@@ -684,10 +678,8 @@ namespace SoMRandomizer.processing.common
                             {
                                 short xpos = posJ[i % posJ.Count].xpos;
                                 short ypos = posJ[i % posJ.Count].ypos;
-                                outRom[axeBeakJumpXLocations[i]] = (byte)xpos;
-                                outRom[axeBeakJumpXLocations[i] + 1] = (byte)(xpos >> 8);
-                                outRom[axeBeakJumpYLocations[i]] = (byte)ypos;
-                                outRom[axeBeakJumpYLocations[i] + 1] = (byte)(ypos >> 8);
+                                writeCoordinate(axeBeakJumpXLocations[i], xpos);
+                                writeCoordinate(axeBeakJumpYLocations[i], ypos);
                             }
                         }
                         break;

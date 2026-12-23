@@ -109,6 +109,7 @@ namespace SoMRandomizer.processing.common
             NativeDoomTrio.Apply(output,settings,c);
             NativeTrioPlacements.Apply(original,output,settings,c);
             NativeReptilePlacements.Apply(original,output,c);
+            c.bossCoordinateOwners.Install(output,c);
             NativeWallArenaPlacements.InstallRepeatedFaceThresholds(output,c);
             ApplyReplacementDisplayProfiles(original,output,c);
             return true;

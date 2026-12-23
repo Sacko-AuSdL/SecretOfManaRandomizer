@@ -56,6 +56,7 @@ public static class NativeSlimeArenaRendering
         {
             AcceptedWallVisuals.Install(output,c,new Dictionary<int,NativeSlimeArenaScene>());
             NativeSlimeBurrowPlacements.Apply(output,c);
+            c.bossCoordinateOwners.CaptureHelperReaders(output);
             NativeArenaLandings.Apply(output,c);
             if(AcceptedDirectBossPlacements.IceSingle(c)==0x79)InstallSlimeLichFade(output,c,new[]{361});
             return;
@@ -100,6 +101,7 @@ public static class NativeSlimeArenaRendering
         if(Has(c,377)&&Species(c,377)==0x61)MetalMantisWall.Install(output,c);
         NativeWallArenaPlacements.InstallDescent(output,c);
         NativeSlimeBurrowPlacements.Apply(output,c);
+        c.bossCoordinateOwners.CaptureHelperReaders(output);
         NativeArenaLandings.Apply(output,c);
     }
     public static bool IsBg2Boss(byte boss){return boss==0x79||boss==0x6E||boss==0x73||boss==0x75||boss==0x77;}

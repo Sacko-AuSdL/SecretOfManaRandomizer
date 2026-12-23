@@ -1,4 +1,4 @@
-﻿using SoMRandomizer.config.settings;
+using SoMRandomizer.config.settings;
 using SoMRandomizer.processing.common.structure;
 using SoMRandomizer.processing.hacks.common.util;
 using System;
@@ -48,6 +48,7 @@ namespace SoMRandomizer.processing.common
         // Generation metadata only. The existing selector and runtime adapters
         // remain authoritative; this is not another boss roll or runtime router.
         public BossEncounterRegistry bossEncounters;
+        internal readonly BossCoordinateOwners bossCoordinateOwners = new BossCoordinateOwners();
         public DoppelgangerEncounterExpansion doppelgangerExpansion;
         // Deliberately no UI/serialized option. Only manual test tooling sets
         // this internal gate before BossSwaps via reflection.
