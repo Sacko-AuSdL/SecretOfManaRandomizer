@@ -2,6 +2,7 @@
 using SoMRandomizer.logging;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.hacks.common.util;
+using SoMRandomizer.processing.openworld.randomization;
 using SoMRandomizer.util;
 using System;
 using System.Collections.Generic;
@@ -928,6 +929,8 @@ namespace SoMRandomizer.processing.hacks.common.enhancement
 
             List<string> usedNames = new List<string>();
             List<List<string>> allWeaponNames = new List<List<string>>();
+            bool craftedBonusesOnly = context.workingData.getBool("weaponCraftingPrototype")
+                && CraftingCrystalPrizes.IsActive(settings);
             List<List<string>> allWeaponDescs = new List<List<string>>();
             for (int i=0; i < 8; i++)
             {
@@ -1143,7 +1146,7 @@ namespace SoMRandomizer.processing.hacks.common.enhancement
                             statEffects.Add(thisCond.boostStat);
                         }
 
-                        if(thisCond.weaponDescription != null && thisCond.weaponDescription != "" && !descConditions.Contains(thisCond)
+                        if(!craftedBonusesOnly && thisCond.weaponDescription != null && thisCond.weaponDescription != "" && !descConditions.Contains(thisCond)
                             && !(context.workingData.getBool("weaponCraftingPrototype") && (thisCond.boostStat >= 0 || thisCond.element != 0)))
                         {
                             weaponDesc += thisCond.weaponDescription;

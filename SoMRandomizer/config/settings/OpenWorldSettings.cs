@@ -1,3 +1,4 @@
+using System;
 ﻿using System.Collections.Generic;
 
 namespace SoMRandomizer.config.settings
@@ -9,6 +10,25 @@ namespace SoMRandomizer.config.settings
     /// <remarks>Author: Moppleton</remarks>
     public class OpenWorldSettings : RandoSettings
     {
+        internal static bool IsUnavailableInUpdate5(string key, string value)
+        {
+            return (key == PROPERTYNAME_GOAL && value == "weaponMaster")
+                || key.StartsWith("opWeaponMaster", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("opMtrMandatory", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("opMtrRequire", StringComparison.OrdinalIgnoreCase)
+                || key.IndexOf("canoni", StringComparison.OrdinalIgnoreCase) >= 0
+                || key.IndexOf("fastCannon", StringComparison.OrdinalIgnoreCase) >= 0
+                || key.IndexOf("expandedCannon", StringComparison.OrdinalIgnoreCase) >= 0
+                || key.IndexOf("cannonChecks", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        public override void set(string key, string value)
+        {
+            if (IsUnavailableInUpdate5(key, value))
+                throw new ArgumentException("This setting is unavailable in Alpha 0.1 Update 5: " + key + "=" + value);
+            base.set(key, value);
+        }
+
         public const string MODE_KEY = "open";
         public const string MODE_NAME = "Open";
 
@@ -56,6 +76,7 @@ namespace SoMRandomizer.config.settings
         public const string PROPERTYNAME_GIRL_CLASS = "opGirlRole";
         public const string PROPERTYNAME_SPRITE_CLASS = "opSpriteRole";
         public const string PROPERTYNAME_START_WITH_ALL_WEAPON_ORBS = "opAllWeaponOrbs";
+        public const string PROPERTYNAME_WEAPON_ORB_SHUFFLE = "opWeaponOrbShuffle";
         public const string PROPERTYNAME_FAST_WHIP_POSTS = "opFastWhipPosts";
         public const string PROPERTYNAME_NUMERIC_GOLD_CHECK_MULTIPLIER = "opGoldCheckMul";
         public const string PROPERTYNAME_NUMERIC_GOLD_DROP_MULTIPLIER = "opGoldDropMul";
@@ -127,6 +148,7 @@ namespace SoMRandomizer.config.settings
             setInitial(PROPERTYNAME_ALLOW_MISSED_ITEMS, false); // logic can create spots you can never reach but you can still meet the goal
             setInitial(PROPERTYNAME_NO_HINTS, false); // only trash hints
             setInitial(PROPERTYNAME_START_WITH_ALL_WEAPON_ORBS, false); // start with all weapon orbs
+            setInitial(PROPERTYNAME_WEAPON_ORB_SHUFFLE, new[] { "default", "full" }, new[] { "Default", "Fully Randomized" }, "default");
             setInitial(PROPERTYNAME_FAST_WHIP_POSTS, true); // step on whip spot with whip to jump automatically
             setInitial(PROPERTYNAME_FLAMMIE_DRUM_IN_LOGIC, false); // have to find flammie drum
 

@@ -22,6 +22,7 @@ namespace SoMRandomizer.processing.openworld.randomization
 
         protected override bool process(byte[] origRom, byte[] outRom, string seed, RandoSettings settings, RandoContext context)
         {
+            OpenWorldBossOrbRewards.Shuffle(seed, settings, context);
             StartingWeaponRandomizer.setStartingWeapons(settings, context);
             List<PrizeLocation> allLocations = OpenWorldLocations.getForSelectedOptions(settings, context);
             List<PrizeItem> allPrizes = OpenWorldPrizes.getForSelectedOptions(settings, context, allLocations);
@@ -126,20 +127,25 @@ namespace SoMRandomizer.processing.openworld.randomization
                 throw new Exception("Open world generation failed!");
             }
             // injection into events
-            OpenWorldResultInjector.injectRandomization(outRom, finalRandomization, settings, context);
+            var injectedPrizes = finalRandomization;
+            if (CraftingCrystalPrizes.IsActive(settings))
+                injectedPrizes = CraftingCrystalPrizes.Allocate(outRom, finalRandomization, finalResult, context);
+            OpenWorldResultInjector.injectRandomization(outRom, injectedPrizes, settings, context);
             // hints
             OpenWorldHints.addHints(settings, context, finalRandomization, finalResult);
             // spoiler log
-            OpenWorldSpoilers.logOpenWorldSpoilers(finalRandomization, finalResult, context);
+            OpenWorldSpoilers.logOpenWorldSpoilers(injectedPrizes, finalResult, context);
             Logging.log("Open world generation finished!");
             return true;
         }
 
         private SimResult attemptRando(List<PrizeLocation> allLocations, List<PrizeItem> allPrizes, RandoSettings settings, RandoContext context, Dictionary<PrizeLocation, PrizeItem> placedPrizes, bool allowBypass)
         {
-            bool placedItems = OpenWorldLocationPrizeMatcher.placeItems(allLocations, allPrizes, settings, context, placedPrizes);
+            var pinned = CraftingCrystalPrizes.IsActive(settings) ? new List<string>() : null;
+            bool placedItems = OpenWorldLocationPrizeMatcher.placeItems(allLocations, allPrizes, settings, context, placedPrizes, pinned);
             Dictionary<string, List<string>> plandoSettings = context.plandoSettings;
-            if(allowBypass && plandoSettings.ContainsKey(KEY_BYPASS_VALIDATION) && plandoSettings[KEY_BYPASS_VALIDATION].Contains("yes"))
+            bool bypassRequested = plandoSettings.ContainsKey(KEY_BYPASS_VALIDATION) && plandoSettings[KEY_BYPASS_VALIDATION].Contains("yes");
+            if (allowBypass && bypassRequested)
             {
                 // skip sim if bypass validation was enabled
                 SimResult bypass = new SimResult();
@@ -155,7 +161,9 @@ namespace SoMRandomizer.processing.openworld.randomization
             }
             if (placedItems)
             {
-                return OpenWorldSimulator.runSimulation(placedPrizes, settings, context);
+                var result = OpenWorldSimulator.runSimulation(placedPrizes, settings, context);
+                if (!bypassRequested) result.crystalExcludedPlandoLocations = pinned;
+                return result;
             }
             return null;
         }

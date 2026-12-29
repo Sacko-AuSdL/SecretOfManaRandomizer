@@ -299,6 +299,11 @@ namespace SoMRandomizer.config.ui
                 }
             }
 
+            foreach (var entry in allEntriesMap)
+                if (OpenWorldSettings.IsUnavailableInUpdate5(entry.Key, entry.Value))
+                    throw new OptionsException(versionMatch, "This setting is unavailable in Alpha 0.1 Update 5: "
+                        + entry.Key + "=" + entry.Value);
+
             // if entries has a replacement, use it, otherwise use the initials.
             foreach (Control currentControl in controlProperties.Keys)
             {

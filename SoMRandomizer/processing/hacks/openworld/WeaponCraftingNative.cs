@@ -13,7 +13,7 @@ namespace SoMRandomizer.processing.hacks.openworld
   void Apply(byte[] original,byte[] output,string seed,RandoContext context)
   {
    if(context.workingData.hasSetting(Prefix+"Installed"))throw new InvalidOperationException("Crafting already installed");
-   rom=output;ctx=context;seedTag=2166136261;foreach(char ch in seed){seedTag=unchecked((seedTag^ch)*16777619);}
+   rom=output;ctx=context;seedTag=SeedTag(seed);
    WeaponCraftingRules.PrepareNativeTables(output,context.workingData.hasSetting(WeaponRandomizer.ELEMENTS_TABLE_OFFSET_HIROM)?context.workingData.getInt(WeaponRandomizer.ELEMENTS_TABLE_OFFSET_HIROM):-1);
    InstallPersistence();InstallEquipment();InstallWatts(original);InstallStatusDescription();context.workingData.setBool(Prefix+"Installed",true);
   }
@@ -44,12 +44,13 @@ namespace SoMRandomizer.processing.hacks.openworld
    c=new Code();c.Push();c.L(0xAF,0x7EA211);c.W(0x29,255);c.B(0xEB,0x0A,0x0A);c.L(0x8F,Slot);c.Pop();
    if(music)c.L(0x5C,entry);else{c.B(0xC2,0x20,0xAD,0x11,0xA2,0x29,255,0,0xEB,0x0A,0x0A,0xAA,0xE2,0x20,0xDA);c.L(0x5C,0xC755DA);}Hook(0x755D6,Emit(c,"SaveEntry"),0x5C);
    c=new Code();if(save!=0)c.L(0x22,save);else c.L(0x9F,0x306001);c.Push();c.B(0x8A);c.L(0xCF,Slot);c.If(0xD0,"done");
-   Zero(c,Live,4);c.B(0xA9,0x57);c.L(0x8F,Live);c.B(0xA9,0x43);c.L(0x8F,Live+1);c.B(0xA9,1);c.L(0x8F,Live+2);Fingerprint(c,0);c.L(0x8F,Live+52);c.B(0xE2,0x20);
+   Zero(c,Live,4);c.B(0xA9,0x57);c.L(0x8F,Live);c.B(0xA9,0x43);c.L(0x8F,Live+1);c.B(0xA9,SaveVersion);c.L(0x8F,Live+2);Fingerprint(c,0);c.L(0x8F,Live+52);c.B(0xE2,0x20);
    for(int n=0;n<4;n++){c.B(0xA9,(byte)(seedTag>>(n*8)));c.L(0x8F,Live+54+n);}Zero(c,Live+62,2);c.L(0x22,crc);c.B(0xC2,0x20);c.L(0xAF,Live+58);c.W(0x49,65535);c.L(0x8F,Live+60);c.B(0xE2,0x20,0xA9,0);c.L(0x9F,0x3062D0);c.L(0x9F,0x3072D0);
    for(int n=1;n<64;n++){c.L(0xAF,Live+n);c.L(0x9F,0x3062D0+n);c.L(0x9F,0x3072D0+n);}c.L(0xAF,Live);c.L(0x9F,0x3062D0);c.L(0x9F,0x3072D0);c.Label("done");c.Pop();c.B(0x6B);Hook(0x756C5,Emit(c,"Save"));
-   c=new Code();c.Push();Zero(c,Live,80);for(int n=0;n<64;n++){c.L(0xBF,0x3062CF+n);c.L(0x8F,Live+n);}c.B(0xC2,0x20);c.L(0xAF,Live);c.W(0xC9,0x4357);c.If(0xD0,"invalid");c.L(0xAF,Live+2);c.W(0xC9,1);c.If(0xD0,"invalid");c.L(0xAF,Live+62);c.If(0xD0,"invalid");Fingerprint(c,-1);c.L(0xCF,Live+52);c.If(0xD0,"invalid");
+   c=new Code();c.Push();Zero(c,Live,80);for(int n=0;n<64;n++){c.L(0xBF,0x3062CF+n);c.L(0x8F,Live+n);}c.B(0xC2,0x20);c.L(0xAF,Live);c.W(0xC9,0x4357);c.If(0xD0,"invalid");c.L(0xAF,Live+2);c.W(0xC9,SaveVersion);c.If(0xD0,"invalid");c.L(0xAF,Live+62);c.If(0xD0,"invalid");Fingerprint(c,-1);c.L(0xCF,Live+52);c.If(0xD0,"invalid");
    for(int n=0;n<2;n++){c.L(0xAF,Live+54+n*2);c.W(0xC9,(int)(seedTag>>(n*16))&65535);c.If(0xD0,"invalid");}c.L(0xAF,Live+58);c.L(0x8F,Scratch+2);c.L(0x4F,Live+60);c.W(0xC9,65535);c.If(0xD0,"invalid");c.L(0x22,crc);c.L(0xAF,Live+58);c.L(0xCF,Scratch+2);c.If(0xD0,"invalid");
-   for(int w=0;w<8;w++){c.W(0xA9,0);c.L(0x8F,Sum);for(int a=0;a<5;a++){c.L(0xAF,Payload+w*6+a);c.W(0x29,255);c.W(0xC9,6);c.If(0xB0,"invalid");c.B(0x18);c.L(0x6F,Sum);c.L(0x8F,Sum);}c.L(0xAF,Sum);c.W(0xC9,6);c.If(0xB0,"invalid");c.L(0xAF,Payload+w*6+5);c.W(0x29,255);c.If(0xF0,"element"+w);c.W(0xC9,0x81);c.If(0x90,"invalid");c.W(0xC9,0x89);c.If(0xB0,"invalid");c.Label("element"+w);}
+   if(crystalClaims>=0)ValidateCrystalPayload(c);
+   else for(int w=0;w<8;w++){c.W(0xA9,0);c.L(0x8F,Sum);for(int a=0;a<5;a++){c.L(0xAF,Payload+w*6+a);c.W(0x29,255);c.W(0xC9,6);c.If(0xB0,"invalid");c.B(0x18);c.L(0x6F,Sum);c.L(0x8F,Sum);}c.L(0xAF,Sum);c.W(0xC9,6);c.If(0xB0,"invalid");c.L(0xAF,Payload+w*6+5);c.W(0x29,255);c.If(0xF0,"element"+w);c.W(0xC9,0x81);c.If(0x90,"invalid");c.W(0xC9,0x89);c.If(0xB0,"invalid");c.Label("element"+w);}
    c.Jump("done");c.Label("invalid");Zero(c,Live,64);c.Label("done");c.Pop();c.L(0x22,load);c.B(0x6B);Hook(0x755C7,Emit(c,"Load"));
    // Starting a fresh game after Game Over/title must never inherit live SRAM.
    c=new Code();c.Push();Zero(c,Live,80);c.Pop();c.B(0x6B);int clear=Emit(c,"NewGame"),cmd=ctx.eventHackMgr.registerNewEvent("crafting new game",clear-0xC00000,false);

@@ -74,7 +74,9 @@ namespace SoMRandomizer.processing.openworld.randomization
                         PrizeItem thisPrize = prizePlacements[prizeLocation];
                         Logging.log("    " + prizeLocation.locationName + " -> " + prizePlacements[prizeLocation].prizeName 
                             + " [event 0x" + prizeLocation.eventNum.ToString("X") 
-                            + "] [flag 0x" + thisPrize.gotItemEventFlag.ToString("X") + "]", "spoiler");
+                            + "] [flag 0x" + thisPrize.gotItemEventFlag.ToString("X") + "]"
+                            + (thisPrize.crystalClaim < 0 ? "" : " [slot " + prizeLocation.eventReplacementIndex
+                                + "] [crystal claim " + thisPrize.crystalClaim + "]"), "spoiler");
                         allLocationsLeft.Remove(prizeLocation);
                     }
                 }

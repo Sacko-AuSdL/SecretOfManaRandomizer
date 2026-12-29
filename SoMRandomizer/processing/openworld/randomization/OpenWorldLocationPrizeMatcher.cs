@@ -20,12 +20,12 @@ namespace SoMRandomizer.processing.openworld.randomization
     {
         public const string GIFT_SELECTION_PREFIX = "giftSelection";
 
-        public static bool placeItems(List<PrizeLocation> allLocations, List<PrizeItem> allPrizes, RandoSettings settings, RandoContext context, Dictionary<PrizeLocation, PrizeItem> itemPlacements)
+        public static bool placeItems(List<PrizeLocation> allLocations, List<PrizeItem> allPrizes, RandoSettings settings, RandoContext context, Dictionary<PrizeLocation, PrizeItem> itemPlacements, List<string> plandoLocations = null)
         {
             Random r = context.randomFunctional;
             Dictionary<string, List<string>> plandoSettings = context.plandoSettings;
             string goal = context.workingData.get(OpenWorldGoalProcessor.GOAL_SHORT_NAME);
-            List<string> plandoLocations = new List<string>();
+            if (plandoLocations == null) plandoLocations = new List<string>();
             bool flammieDrumInLogic = settings.getBool(OpenWorldSettings.PROPERTYNAME_FLAMMIE_DRUM_IN_LOGIC);
             bool cannonTravelEnabled = settings.get(OpenWorldSettings.PROPERTYNAME_CANNON_TRAVEL_RANDOMIZATION) !=
                 OpenWorldSettings.PROPERTYVALUE_CANNON_TRAVEL_OFF;

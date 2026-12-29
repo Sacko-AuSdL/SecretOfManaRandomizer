@@ -10,7 +10,7 @@ namespace SoMRandomizer.processing.hacks.openworld
         protected override bool process(byte[] original, byte[] output, string seed, RandoSettings settings, RandoContext context)
         {
             if (!settings.getBool(OpenWorldSettings.PROPERTYNAME_WEAPON_CRAFTING)) return false;
-            WeaponCraftingNative.Install(original, output, seed, context);
+            WeaponCraftingNative.InstallCrystalRuntime(original, output, seed, settings, context);
             return true;
         }
     }

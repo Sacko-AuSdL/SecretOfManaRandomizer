@@ -8,10 +8,10 @@
     <Product>SoMRandomizer</Product>
     <Copyright>Copyright ©  2016-2024</Copyright>
     <Deterministic>true</Deterministic>
-    <AssemblyVersion>1.0.0.4</AssemblyVersion>
-    <FileVersion>1.0.4.4</FileVersion>
-    <Version>0.1.0-alpha.4.4</Version>
-    <InformationalVersion>0.1.0-alpha.4.4</InformationalVersion>
+    <AssemblyVersion>1.0.0.5</AssemblyVersion>
+    <FileVersion>1.0.0.5</FileVersion>
+    <Version>0.1.0-alpha.5</Version>
+    <InformationalVersion>0.1.0-alpha.5</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <LangVersion>7.2</LangVersion>

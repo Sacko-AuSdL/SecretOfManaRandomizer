@@ -63,12 +63,16 @@ namespace SoMRandomizer.processing.hacks.openworld
     int address=Emit(f,"FieldSprites"+operation);if(operation==0)fieldSpriteSave=address;else if(operation==1)fieldSpriteHide=address;else fieldSpriteRestore=address;
    }
    ringPrepare=ShortBridge(0xC1F3F3,0xC1F412);ringInput=ShortBridge(0xC0695E,0xC00078);ringConfirm=ShortBridge(0xC07E30,0xC00078);
-   foreach(byte e in Enumerable.Range(0x81,8).Select(n=>(byte)n))eligibility[e]=Eligibility(e);
-   purchases=Enumerable.Range(0,5).Select(n=>Transaction(n)).Concat(Enumerable.Range(0x81,8).Select(n=>Transaction(-1,(byte)n))).ToArray();
-   InstallPresentationHooks(original);
+   if (!crystalPurchases)
+   {
+    foreach(byte e in Enumerable.Range(0x81,8).Select(n=>(byte)n))eligibility[e]=Eligibility(e);
+    purchases=Enumerable.Range(0,5).Select(n=>Transaction(n)).Concat(Enumerable.Range(0x81,8).Select(n=>Transaction(-1,(byte)n))).ToArray();
+    InstallPresentationHooks(original);
+   }
    // Debounce only after C06696/C06AA5 initialize native input ownership.
    // Calling C0695E before that initialization reads stale $1836/menu state.
-   Require(0x6675,0xE2,0x30,0xAD,0x12,0x18);var release=new Code();ActiveGuard(release);release.L(0xAF,RingActive);release.W(0x29,0x40);release.If(0xF0,"saved");release.L(0x22,fieldSpriteSave);release.B(0xE2,0x20);release.L(0xAF,RingActive);release.B(0x29,0xBF);release.L(0x8F,RingActive);release.B(0xC2,0x20);release.Label("saved");release.L(0x22,fieldSpriteHide);release.L(0xAF,RingActive);release.W(0x29,0x80);release.If(0xF0,"native");release.L(0xAF,0x7E1800);release.W(0x29,0xC000);release.If(0xF0,"released");release.Pop();release.L(0x5C,0xC0668C);release.Label("released");release.B(0xE2,0x20,0xA9,1);release.L(0x8F,RingActive);release.Label("native");release.Pop();release.B(0xE2,0x30,0xAD,0x12,0x18);release.L(0x5C,0xC0667A);Hook(0x6675,Emit(release,"RingInputReady"),0x5C,5);
+   Require(0x6675,0xE2,0x30,0xAD,0x12,0x18);var release=new Code();ActiveGuard(release);release.L(0xAF,RingActive);release.W(0x29,0x40);release.If(0xF0,"saved");release.L(0x22,fieldSpriteSave);release.B(0xE2,0x20);release.L(0xAF,RingActive);release.B(0x29,0xBF);release.L(0x8F,RingActive);release.B(0xC2,0x20);release.Label("saved");release.L(0x22,fieldSpriteHide);release.L(0xAF,RingActive);release.W(0x29,0x80);release.If(0xF0,"native");release.L(0xAF,0x7E1800);release.W(0x29,0xC000);release.If(0xF0,"released");release.Pop();release.L(0x5C,0xC0668C);release.Label("released");release.B(0xE2,0x20,0xA9,1);release.L(0x8F,RingActive);release.Label("native");if(crystalPurchases)release.L(0x22,crystalInlineInput);release.Pop();release.B(0xE2,0x30,0xAD,0x12,0x18);release.L(0x5C,0xC0667A);Hook(0x6675,Emit(release,"RingInputReady"),0x5C,5);
+   if (crystalPurchases) { InstallCrystalWeaponPicker(); return; }
    // Keep the accepted native Watts weapon list/icons/rank decoding. Confirmation
    // selects a crafting owner instead of running the native upgrade transaction.
    Require(0x7AB5,0x22,0x08,0xCF,0xD0);
@@ -125,10 +129,10 @@ namespace SoMRandomizer.processing.hacks.openworld
   int OpenRing(int mode)
   {
    var c=new Code();c.Push();if(mode==0)c.L(0x22,menuPaletteSave);c.Label("open");
-   if(mode==2){foreach(byte element in Enumerable.Range(0x81,8).Select(n=>(byte)n)){c.L(0x22,eligibility[element]);c.B(0xC2,0x20);c.W(0x29,255);c.W(0xC9,0);c.If(0xF0,"available");}c.B(0xE2,0x20,0xA9,15);c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);c.Label("available");}
-   c.L(0x22,ringPrepare);c.B(0xE2,0x20,0xA9,255);c.L(0x8F,RingChoice);c.B(0xA9,mode);c.L(0x8F,RingMode);c.B(0xA9,0xC1);c.L(0x8F,RingActive);
+   if(!crystalPurchases && mode==2){foreach(byte element in Enumerable.Range(0x81,8).Select(n=>(byte)n)){c.L(0x22,eligibility[element]);c.B(0xC2,0x20);c.W(0x29,255);c.W(0xC9,0);c.If(0xF0,"available");}c.B(0xE2,0x20,0xA9,15);c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);c.Label("available");}
+   c.L(0x22,ringPrepare);c.B(0xE2,0x20,0xA9,255);c.L(0x8F,RingChoice);c.B(0xA9,mode);c.L(0x8F,RingMode);if(crystalPurchases)Zero(c,CrystalPending,8);c.B(0xA9,0xC1);c.L(0x8F,RingActive);
    c.B(0xC2,0x30);c.L(0xAF,0x7E003A);c.B(0xAA);c.L(0xAF,0x7E0099);c.W(0x29,255);c.W(0xA0,254);c.L(0x22,0xC0004E);
-   c.L(0x22,menuPaletteRestore);c.L(0x22,fieldSpriteRestore);c.B(0xE2,0x20,0xA9,0);c.L(0x8F,RingActive);c.L(0xAF,RingChoice);if(mode==1){c.B(0xC9,14);c.If(0xF0,"open");}c.B(0xC9,255);c.If(0xD0,"chosen");c.B(0xA9,15);c.Label("chosen");c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);return Emit(c,"OpenRing"+mode);
+   c.L(0x22,menuPaletteRestore);c.L(0x22,fieldSpriteRestore);c.B(0xE2,0x20,0xA9,0);c.L(0x8F,RingActive);c.L(0xAF,RingChoice);if(!crystalPurchases && mode==1){c.B(0xC9,14);c.If(0xF0,"open");}c.B(0xC9,255);c.If(0xD0,"chosen");c.B(0xA9,15);c.Label("chosen");c.L(0x8F,0x7ECF0F);c.Pop();c.B(0x6B);return Emit(c,"OpenRing"+mode);
   }
   void InstallRingWorkshop(byte[] original)
   {

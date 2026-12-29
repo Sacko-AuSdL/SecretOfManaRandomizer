@@ -5,6 +5,7 @@ using SoMRandomizer.config.settings;
 using SoMRandomizer.logging;
 using SoMRandomizer.processing.common;
 using SoMRandomizer.processing.common.structure;
+using SoMRandomizer.processing.openworld;
 
 namespace SoMRandomizer.processing.hacks.common.other
 {
@@ -50,13 +51,16 @@ namespace SoMRandomizer.processing.hacks.common.other
                 // always swap for open world.
                 Dictionary<int, int> orbSwaps = processSwaps(context.randomFunctional);
                 orbSwaps = processSwaps(context.randomFunctional);
-                Logging.log("Weapon orb swaps (for boss rewards only):", "spoiler");
+                bool individualRewards = OpenWorldBossOrbRewards.IsFullyRandomized(settings);
+                Logging.log(individualRewards ? "Native boss orb pool:" : "Weapon orb swaps (for boss rewards only):", "spoiler");
                 for (int i = 0; i < 8; i++)
                 {
                     Logging.log("  " + SomVanillaValues.weaponByteToName(i) + " => " + SomVanillaValues.weaponByteToName(orbSwaps[i]), "spoiler");
                 }
                 // nope that for open world, this impacts only boss orb rewards.
                 // orb prize events, which are generated in OpenWorldPrizes, re-write these events and don't use 0x500 - 0x507 directly.
+                if (individualRewards)
+                    for (int i = 0; i < 8; i++) context.workingData.setInt(OpenWorldBossOrbRewards.FamilyKey + i, orbSwaps[i]);
                 processEventChanges(context, orbRewardFix, orbSwaps);
                 // for open world, the logic overrides all the event flags for chests, so no need to swap them here
             }

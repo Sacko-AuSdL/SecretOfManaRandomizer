@@ -211,7 +211,7 @@ namespace SoMRandomizer.processing.common
             BossArenaGeometry.RequireNativeDestination(original,output,277,new Dictionary<byte,byte>{{0xA9,0xA0}});
             var jumps=new DirectBossJumpPositions(new[]{new DirectBossSpawn(18,10),new DirectBossSpawn(16,8),new DirectBossSpawn(20,10)},new[]{0x2DCB7,0x2DCCA,0x2DCDD},1);
             BossArenaGeometry.RequireEvent(c,0x232,new byte[]{0x42,0xA0,0,0x17,4,0});
-            BossArenaGeometry.RequireEvent(c,0x233,new byte[]{0x25,0,0x27,0x84,0x29,0xA0,0x0A,0x17,0x0B,0});
+            BossArenaGeometry.RequireEvent(c,0x233,new byte[]{0x25,SoMRandomizer.processing.openworld.OpenWorldBossOrbRewards.GetDestinationFamily(c,0x233,0),0x27,0x84,0x29,0xA0,0x0A,0x17,0x0B,0});
             var control=VanillaMapUtil.getObjects(output,277);
             Require(control.Count==1 && control[0].getSpecies()==0x71 && control[0].getEvent()==0x233,
                 "Undine native actor is already owned.");
@@ -292,7 +292,7 @@ namespace SoMRandomizer.processing.common
         {
             Require(!c.generatedMaps.ContainsKey(277) && !c.replacementDoors.ContainsKey(0x144),"Undine direct arena is already owned.");
             BossArenaGeometry.RequireEvent(c,0x232,new byte[]{0x42,0xA0,0,0x17,4,0});
-            BossArenaGeometry.RequireEvent(c,0x233,new byte[]{0x25,0,0x27,0x84,0x29,0xA0,0x0A,0x17,0x0B,0});
+            BossArenaGeometry.RequireEvent(c,0x233,new byte[]{0x25,SoMRandomizer.processing.openworld.OpenWorldBossOrbRewards.GetDestinationFamily(c,0x233,0),0x27,0x84,0x29,0xA0,0x0A,0x17,0x0B,0});
             var control=VanillaMapUtil.getObjects(output,277);
             Require(control.Count==1 && control[0].getSpecies()==0x71 && control[0].getEvent()==0x233,"Undine native actor is already owned.");
             var floor=new DirectBossFloor(output,277,new Dictionary<byte,byte>{{0xA0,0}});

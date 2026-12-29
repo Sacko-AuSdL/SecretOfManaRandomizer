@@ -12,6 +12,7 @@ namespace SoMRandomizer.processing.openworld.randomization
         private static int PRIZE_UID = 0;
         // name of the prize
         public string prizeName;
+        internal int crystalClaim = -1;
         // i think this is actually not used currently and can probably be removed
         public string prizeType;
         // event data to inject (including dialogue) to give prize

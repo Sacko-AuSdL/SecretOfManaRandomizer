@@ -30,7 +30,7 @@ namespace SoMRandomizer.processing.hacks.openworld
   {
    var c=new Code();c.Push();c.L(0xAF,RingMode);c.W(0x29,255);c.If(0xD0,"detail");
    c.L(0x22,0xC07C4C);c.B(0xC2,0x20);c.L(0xAF,0x7E1843);c.B(0xE2,0x20);c.L(0x8F,Selected);c.Jump("done");
-   c.Label("detail");c.L(0x22,0xC06BE2);c.B(0xC2,0x30);c.W(0x29,255);c.B(0x0A,0xAA);c.L(0xBF,0x7E18A0);c.W(0x29,255);c.B(0x4A,0x4A,0x3A,0xE2,0x20);c.L(0x8F,Detail);
+   c.Label("detail");c.L(0x22,0xC06BE2);c.B(0xC2,0x30);if(crystalPurchases)c.L(0xAF,0x7E1835);c.W(0x29,255);c.B(0x0A,0xAA);c.L(0xBF,0x7E18A0);c.W(0x29,255);c.B(0x4A,0x4A,0x3A,0xE2,0x20);c.L(0x8F,Detail);
    c.Label("done");c.Pop();c.B(0x6B);return Emit(c,"PrepareInfo");
   }
   void ElementText(Code c)
@@ -65,12 +65,12 @@ namespace SoMRandomizer.processing.hacks.openworld
    c.Jump("done");c.Label("invalid");c.W(0xA2,0);c.B(0xE2,0x20);Text(c,"?");c.Label("done");c.B(0xE2,0x20,0xA9,0);c.L(0x9F,0x7EA22F);c.Pop();c.B(0x6B);return Emit(c,"Info"+field);
   }
 
-  static byte[] AttributeGlyph(byte[] original,string label,int bonus)
+  static byte[] AttributeGlyph(byte[] original,string label,int bonus,bool centered=false)
   {
    var pixels=new byte[16,16];int[] columns={1,3,4,5,6};
    for(int ch=0;ch<label.Length;ch++){
     int font=0x12DC00+(VanillaEventUtil.getByte(label[ch])-0x80)*12;
-    for(int y=0;y<9;y++)for(int x=0;x<5;x++)if((original[font+y]&(128>>columns[x]))!=0)pixels[ch*5+x,y]=15;
+    for(int y=0;y<9;y++)for(int x=0;x<5;x++)if((original[font+y]&(128>>columns[x]))!=0)pixels[ch*5+x+(centered?(16-label.Length*5)/2:0),y+(centered?3:0)]=15;
    }
    if(bonus>=0){int font=0x12DC00+(VanillaEventUtil.getByte((char)('0'+bonus))-0x80)*12;int[] rows={0,1,3,5,7,8};for(int y=0;y<6;y++)for(int x=0;x<5;x++)if((original[font+rows[y]]&(128>>columns[x]))!=0)pixels[x+5,y+10]=15;}
    var outlined=(byte[,])pixels.Clone();for(int y=0;y<16;y++)for(int x=0;x<16;x++)if(pixels[x,y]==15)for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<16&&y+dy>=0&&y+dy<16&&outlined[x+dx,y+dy]==0)outlined[x+dx,y+dy]=1;
@@ -99,6 +99,11 @@ namespace SoMRandomizer.processing.hacks.openworld
    // Attribute glyphs read the existing party white/dark ramp; never rewrite
    // party/NPC palettes. Native OAM priority and selection marker are retained.
    Require(0x7069,0x95,0x06,0xAD,0x10,0x18);c=new Code();ActiveGuard(c,true);c.L(0xAF,RingMode);c.W(0x29,255);c.W(0xC9,1);c.If(0xD0,"native");c.B(0xA3,5);c.W(0x29,0xF1FF);c.W(0x09,0x0200);c.B(0x83,5);c.Label("native");c.Pop();c.B(0x95,0x06,0xAD,0x10,0x18);c.L(0x5C,0xC0706E);Hook(0x7069,Emit(c,"AttributeOam"),0x5C,5);
+   InstallRingPanel();
+  }
+  void InstallRingPanel()
+  {
+   Code c;
    // Use the native framed two-line information panel. The native Okay?
    // path retains its separate one-line mode, dimensions and incremental
    // update entry; never reset that active confirmation to the panel mode.
@@ -109,7 +114,21 @@ namespace SoMRandomizer.processing.hacks.openworld
    // The existing menu text driver accepts a bank/address stream. Its ordinary
    // field substitutions provide prices and counts without another event/dialogue.
    Require(0x10D3CD,0xC2,0x30,0xA2,0xD0,0x19);c=new Code();ActiveGuard(c);
-   for(int mode=0;mode<3;mode++){c.L(0xAF,RingMode);c.W(0x29,255);c.W(0xC9,mode);c.If(0xD0,"m"+mode);c.Pop();c.B(0xC2,0x30);c.W(0xA2,infoStreams[mode]&65535);c.W(0xA9,infoStreams[mode]>>16);c.L(0x5C,0xD0D3D5);c.Label("m"+mode);}
+   if(crystalPurchases)
+   {
+    void Stream(int address){c.Pop();c.B(0xC2,0x30);c.W(0xA2,address&65535);c.W(0xA9,address>>16);c.L(0x5C,0xD0D3D5);}
+    c.L(0xAF,CrystalPending);c.W(0x29,255);c.If(0xF0,"notice");Stream(crystalQuoteStream);
+    c.Label("notice");c.L(0xAF,CrystalNotice);c.W(0x29,255);c.If(0xF0,"regular");
+    c.W(0xC9,CrystalNoSeeds);c.If(0xD0,"checkInfusion");Stream(crystalNoSeedsStream);
+    c.Label("checkInfusion");c.W(0xC9,CrystalInfused);c.If(0xD0,"otherNotice");Stream(crystalInfusedStream);
+    c.Label("otherNotice");Stream(crystalNoticeStream);
+    c.Label("regular");c.L(0xAF,RingMode);c.W(0x29,255);
+    c.W(0xC9,CrystalFirstBonusRing+(int)CraftingCategory.Element);c.If(0xD0,"ordinary");
+    c.L(0xAF,Selected);c.W(0x29,7);c.B(0x0A,0x0A,0xAA);
+    ReadCrystalField(c,CrystalCraftingState.Describe(CraftingCategory.Element));
+    c.If(0xF0,"ordinary");Stream(crystalInfusedStream);c.Label("ordinary");
+   }
+   for(int mode=0;mode<infoStreams.Length;mode++){c.L(0xAF,RingMode);c.W(0x29,255);c.W(0xC9,mode);c.If(0xD0,"m"+mode);c.Pop();c.B(0xC2,0x30);c.W(0xA2,infoStreams[mode]&65535);c.W(0xA9,infoStreams[mode]>>16);c.L(0x5C,0xD0D3D5);c.Label("m"+mode);}
    c.Label("native");c.Pop();c.B(0xC2,0x30);c.W(0xA2,0x19D0);c.L(0x5C,0xD0D3D2);Hook(0x10D3CD,Emit(c,"RingInfoStream"),0x5C,5);
   }
  }

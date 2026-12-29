@@ -16,9 +16,12 @@ namespace SoMRandomizer.processing.hacks.common.util
         private int index = 3;
         // event type name to x57 xx command type to run
         private Dictionary<string, int> indexesByName = new Dictionary<string, int>();
+        internal bool EnsureTextDispatchSpace { get; set; }
 
         public int registerNewEvent(string commandName, int offset, bool producesText = true)
         {
+            if (EnsureTextDispatchSpace && index > byte.MaxValue)
+                throw new System.InvalidOperationException("Custom event command capacity exceeded.");
             int id = index;
             eventJumpOffsets[index] = offset;
             indexesByName[commandName] = index;
@@ -40,6 +43,8 @@ namespace SoMRandomizer.processing.hacks.common.util
             // added anything?
             if(index > 3)
             {
+                if (EnsureTextDispatchSpace)
+                    SoMRandomizer.util.CodeGenerationUtils.ensureSpaceInBank(ref newCodeOffset, 32 + (index - 3) * 15);
                 outRom[0x185F] = 0x22;
                 outRom[0x1860] = (byte)newCodeOffset;
                 outRom[0x1861] = (byte)(newCodeOffset >> 8);

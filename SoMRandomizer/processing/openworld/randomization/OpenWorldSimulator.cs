@@ -19,6 +19,7 @@ namespace SoMRandomizer.processing.openworld.randomization
         public class SimResult
         {
             public double score = 0.0;
+            internal List<string> crystalExcludedPlandoLocations;
             public List<List<string>> collectionCycles = new List<List<string>>();
         }
 
