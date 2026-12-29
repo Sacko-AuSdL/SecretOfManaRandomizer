@@ -12,6 +12,8 @@ Start with the [verification summary](SUMMARY.md) and [issue register](issues.js
 | [issues.json](issues.json) | Stable issue IDs, release and fix history, reproduction context, proposed or completed disposition and blocker status. |
 | [SUMMARY.md](SUMMARY.md) | Generated view. Edit the data and regenerate this file. |
 | [Legacy evidence index](../../tests/BossCompatibilityEvidence.md) | Existing historical ledgers and scope. The report joins them at read time without translating Stage A/B or equivalence into aspect-level verification. |
+| [Update 5 Crafting redesign](Update-5-Crafting-Crystals.md) | Gated crystal allocation, Phase 1 acceptance and complete workshop verification. |
+| [Crafting tracker contract and workshop fixture](Update-5-Crafting-Tracker.md) | Stable prize and save layout, live RAM and manual checklist. |
 
 Pairing keys are a destination field from `VanillaBossMaps` and a hexadecimal encounter ID, for example `FIREGIGAS/5B`. The catalog uses descriptive labels where locations have easily confused names. `FIREGIGAS` is **Earth Palace (Fire Gigas), physical map 495** for the reported repeated legacy placements. Entry event `236` increments `EARTHPALACE_FLAG` and takes door `14B`. Completion `237` returns to Earth Palace's map 314. The diagnostic bind logs identify maps 230 and 495. Fire Palace's Minotaur slot is map 347. Older coordinate fixtures and notes that say “Fire Palace” for map 495 refer to Earth Palace. Tairead's separately reported Watermelon location remains unidentified.
 
@@ -46,6 +48,8 @@ The six coordinate campaigns identify the two physical destinations in the same 
 Automatic Random may repeat cats, birds and plants when their assignments use the reviewed legacy readers. Specialized landings, Blue Spike presets, burrow adapters and the per-map cases in `UsesExclusiveAdapter` retain the shared-operand and actor-ownership guards. Swap remains one-of-each. Plando remains subject to native event and resource limits. A compatible pair in the CSV is not evidence that a different whole-seed allocation works.
 
 Artifacts stay under ignored local paths. For the six coordinate fixtures, the evidence gives the generation seed, Plando pattern, diagnostic profile, hub and native entry events. The old diagnostic generator, if available locally, is referenced by path. Existing tests and evidence notes carry equivalent reproduction recipes for other cases. Hashes identify the archived files. Do not pair unrelated seeds, ROMs and saves.
+
+Regrs suggested using non-boss room variants for ordinary replacements in native Layer 2 arenas. [SOM-026](issues.json) records the proposal, including the reported Aegagropilon exception and unverified Dark Lich observation. Review it only as future architecture work.
 
 ## On a new report
 

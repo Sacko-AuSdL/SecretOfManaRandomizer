@@ -12,7 +12,7 @@ Pool inventory, campaign-only checks, community reports and equivalence do not c
 | Source inspection | 1 | 0 | 77 |
 | Structural generation | 20 | 0 | 20 |
 | Instruction level | 13 | 0 | 13 |
-| Headless Mesen | 13 | 1 | 15 |
+| Headless Mesen | 14 | 1 | 15 |
 | Controller gameplay | 15 | 0 | 18 |
 | Manual Snes9x | 14 | 3 | 15 |
 | Community report | 0 | 0 | 0 |
@@ -38,7 +38,7 @@ Pool inventory, campaign-only checks, community reports and equivalence do not c
 | progression flags | 12 | 1 |
 | original exit | 17 | 10 |
 | fullscreen menu | 4 | 4 |
-| save continue | 1 | 0 |
+| save continue | 2 | 0 |
 | cleared reentry | 1 | 0 |
 
 ## Linked historical ledgers
@@ -51,14 +51,14 @@ Pool inventory, campaign-only checks, community reports and equivalence do not c
 
 Original Stage A/B and equivalence records remain separate from the normalized aspect counts above.
 
-## Issue register (25)
+## Issue register (32)
 
 ### Awaiting reproduction (2)
 
 - **SOM-022** Watermelon background follows boss in reported Fire Palace fight
 - **SOM-024** Intermittent Cannon Travel corruption outside exact verified route
 
-### Manually approved (13)
+### Manually approved (19)
 
 - **SOM-006** Vanilla-stat chest overpays 8,600 GP - `2e21ab0`
 - **SOM-007** Chest Gold Drop multiplier caps at 255 GP per level - `1f09637`
@@ -73,6 +73,12 @@ Original Stage A/B and equivalence records remain separate from the normalized a
 - **SOM-016** Dark Lich wall placements obscure the party - `d88f7ba`
 - **SOM-017** Hexas northern door can block Mana Fortress progression - `02c4d0e`
 - **SOM-018** Repeated jump and spawn scripts share one coordinate set - `b7fdc78`
+- **SOM-027** Crafting Crystal receipt corrupts later dialogue and GP windows - `851284b`
+- **SOM-028** Redesigned Crafting needs native selection rings - `bc2e98b`, `ba6f71a`
+- **SOM-029** Crafting Leave does not immediately exit Watts - `bc2e98b`, `ba6f71a`, `b3dbf35`
+- **SOM-030** Uncrafted Javelin displays Perfect Hitrate - `bc2e98b`
+- **SOM-031** Crafting confirmation interrupts rings and clips limit feedback - `ba6f71a`
+- **SOM-032** Crafting native selection feedback and eligibility presentation - `b3dbf35`
 
 ### Native behavior (3)
 
@@ -92,6 +98,7 @@ Original Stage A/B and equivalence records remain separate from the normalized a
 - **SOM-004** Removed spells shift runtime ring selection - v0.1.0-alpha.4.3
 - **SOM-005** Shuffled Analyze cannot activate matching Orbs - v0.1.0-alpha.4.3
 
-### Reported (1)
+### Reported (2)
 
 - **SOM-023** Residual Dark Lich rendering streaks
+- **SOM-026** Evaluate non-boss map variants for ordinary replacements in Layer 2 arenas

@@ -438,12 +438,15 @@
       "pairings": [
         "HEXAS/6E"
       ],
-      "seed": null,
+      "seed": "EFEDC836053CE5D2",
       "settings": null,
-      "emulator": null,
+      "emulator": "Snes9x 1.60 for Windows (original report); headless Mesen (native SRAM replay)",
       "reproduction": [
         "tile-markers",
-        "hexas-transition-manual"
+        "hexas-transition-manual",
+        "tairead-original-hexas-baseline",
+        "tairead-original-hexas-recovery",
+        "docs/verification/Alpha44-Tairead-Hexas-Recovery.md"
       ],
       "root_cause": "Collision-equivalent BG tile remapping destroyed native trigger ID on map 418.",
       "subsystem": "functional_tiles",
@@ -451,10 +454,10 @@
         "02c4d0e"
       ],
       "first_fixed_release": null,
-      "automated": "Door 3DD, incomplete and complete Orb gates, return and native trigger preservation.",
+      "automated": "Confirmed on the supplied ROM and snapshot's native SRAM. Original stops at the north door; exact-ROM recovery enters map 419, enforces the Orb gate, and completes the native Kilroy reward, return and Fortress unlock.",
       "manual_acceptance": "User approved the northern transition and Mana Fortress behavior.",
       "status": "manually_approved",
-      "limitations": "Was a progression blocker before correction.",
+      "limitations": "The original Snes9x snapshot caches the broken tiles until a map reload. Native Continue with the recovery SRAM is verified. Loading the optional repaired snapshot in Snes9x remains pending.",
       "release_blocker": false
     },
     {
@@ -671,6 +674,185 @@
       "manual_acceptance": null,
       "status": "not_reproducible",
       "limitations": "Closed pending new evidence. Earlier Magic Rope crash report not independently reproduced.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-026",
+      "title": "Evaluate non-boss map variants for ordinary replacements in Layer 2 arenas",
+      "affected": null,
+      "reporter": "Regrs",
+      "symptom": "Architecture suggestion. Most native Layer 2 boss rooms reportedly have non-boss map variants, with Aegagropilon as an exception. Dark Lich reportedly already uses its non-boss map.",
+      "pairings": [],
+      "seed": null,
+      "settings": null,
+      "emulator": null,
+      "reproduction": [],
+      "root_cause": null,
+      "subsystem": "arena_display_architecture",
+      "fix_commits": [],
+      "first_fixed_release": null,
+      "automated": null,
+      "manual_acceptance": null,
+      "status": "reported",
+      "limitations": "Unverified future design idea, not a confirmed gameplay bug. A future review would need to establish physical map ownership, native entry and exit, progression, collision, and compatibility for each candidate. Keep the approved Alpha 4.4 architecture in use.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-027",
+      "title": "Crafting Crystal receipt corrupts later dialogue and GP windows",
+      "affected": "Update 5 Crafting redesign preview at 9a4da21",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "The first crystal was awarded after Mantis Ant. Subsequent dialogue and the inn GP window showed orange/yellow patterns. Save and Continue were possible. The attempted Luka check lacked the required Water Seed.",
+      "pairings": [],
+      "seed": "CraftAudit-MasterAny",
+      "settings": "Gated Phase 1, Open World Weapon Master Any, restrictive logic, native bosses, Fully Randomized Weapon Orbs, Flammie Drum in logic, start both companions",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        "docs/verification/Update-5-Crafting-Crystals.md",
+        ".codex-build/crystal-crafting-phase1/CrystalCrafting-Mantis.sfc",
+        ".codex-build/crystal-crafting-phase1/old-ppu-fresh.log"
+      ],
+      "root_cause": "The $57 receipt writes 23 characters to the 12-character substitution buffer at $7EA22F. Eleven writes extend beyond its terminator through $7EA246, corrupting native UI color words beginning at $7EA23E. The native dialogue path reads the damaged words, and native saving can preserve them.",
+      "subsystem": "crafting_crystal_dialogue",
+      "fix_commits": ["851284b"],
+      "first_fixed_release": null,
+      "automated": "Headless Mesen reproduced and captured the original corruption. Corrected and legacy controls retained normal dialogue. Compact fixture passed native reset/Continue and both Luka prize slots. Instruction tests verify receipt bounds, registers and saves.",
+      "manual_acceptance": "The original ROM failed dialogue rendering. Fix2 passed all 11 Snes9x checks, including dialogue and inn/GP windows before and after the reward, reset/Continue, repeat interaction, and both Luka prizes after collecting the Water Seed.",
+      "status": "manually_approved",
+      "limitations": "The corrected fixture starts with a clean native autosave. The receipt correction does not repair UI words already written to the original fixture's SRAM.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-028",
+      "title": "Redesigned Crafting needs native selection rings",
+      "affected": "Update 5 Crafting redesign preview at eaecaf9",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "Manual Snes9x gameplay passed. Category and bonus navigation uses text choices where native rings are required.",
+      "pairings": [],
+      "seed": null,
+      "settings": "Gated Crystal Workshop Acceptance fixture",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        ".codex-build/crystal-crafting-runtime/CrystalWorkshop-Acceptance.sfc",
+        "docs/verification/Update-5-Crafting-Tracker.md"
+      ],
+      "root_cause": "The redesigned transaction layer kept the native weapon picker but replaced category and bonus selection with paginated event dialogue.",
+      "subsystem": "crafting_workshop_presentation",
+      "fix_commits": [
+        "bc2e98b",
+        "ba6f71a"
+      ],
+      "first_fixed_release": null,
+      "automated": "Controller-driven headless Mesen rendered the owned-weapon, category, attribute, element, status and enemy-type rings, including eight entries and the last enemy-type entry. The quote, cancellation, purchase and locked Undine paths were verified. The revised category and attribute rings render with the original letter-glyph loader and a shared palette.",
+      "manual_acceptance": "Accepted within the combined scope of the earlier 33 representative gameplay passes and the final 15 Snes9x presentation checks on b3dbf35. See update5-crystal-native-final-manual-acceptance.",
+      "status": "manually_approved",
+      "limitations": "Development-gated preview.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-029",
+      "title": "Crafting Leave does not immediately exit Watts",
+      "affected": "Update 5 Crafting redesign preview at eaecaf9",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "Manual Snes9x navigation worked, but the redesign did not offer a direct exit out of the complete workshop from the category flow.",
+      "pairings": [],
+      "seed": null,
+      "settings": "Gated Crystal Workshop Acceptance fixture",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        ".codex-build/crystal-crafting-runtime/CrystalWorkshop-Acceptance.sfc",
+        "docs/verification/Update-5-Crafting-Tracker.md"
+      ],
+      "root_cause": "The prior category pages only routed cancellation back to their parents. They offered no direct exit out of the workshop. The initial Watts event $1B7 still offered a third Leave choice in ba6f71a.",
+      "subsystem": "crafting_workshop_navigation",
+      "fix_commits": [
+        "bc2e98b",
+        "ba6f71a",
+        "b3dbf35"
+      ],
+      "first_fixed_release": null,
+      "automated": "Controller-selected Leave from the crafting category ring ended the native event. Party movement resumed without reopening a ring. Field sprite palettes matched the pre-interaction snapshot. The revised rings use Y as their sole exit. Y in the weapon picker restores field control without reopening the root dialogue. The latest controller replay verified Y at the two-option root dialogue and from every ring level.",
+      "manual_acceptance": "Accepted within the combined scope of the earlier 33 representative gameplay passes and the final 15 Snes9x presentation checks on b3dbf35. See update5-crystal-native-final-manual-acceptance.",
+      "status": "manually_approved",
+      "limitations": "Development-gated preview.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-030",
+      "title": "Uncrafted Javelin displays Perfect Hitrate",
+      "affected": "Update 5 Crafting redesign preview at eaecaf9",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "Tester saw Perfect Hitrate on the Javelin in the Workshop Acceptance fixture.",
+      "pairings": [],
+      "seed": null,
+      "settings": "Gated Crystal Workshop Acceptance fixture",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        ".codex-build/crystal-crafting-runtime/CrystalWorkshop-Acceptance.sfc",
+        "docs/verification/Update-5-Crafting-Tracker.md"
+      ],
+      "root_cause": "The randomized Perfect hitrate description survives the earlier crafting description filter because the source condition has no stat or element tag. Combat normalization later resets ordinary accuracy to 75. In the exact old ROM the stale text was present for forms 13, 35, 58, and 70, and SRAM showed the Javelin had no crafting upgrades.",
+      "subsystem": "crafting_weapon_description",
+      "fix_commits": [
+        "bc2e98b"
+      ],
+      "first_fixed_release": null,
+      "automated": "The final ROM and original fixture have identical combat data across all 72 weapon records. Focused tests verify all 72 generated descriptions, ordinary rows, the temporary Mana Sword row and Crafting Off byte parity.",
+      "manual_acceptance": "Accepted within the combined scope of the earlier 33 representative gameplay passes and the final 15 Snes9x presentation checks on b3dbf35. See update5-crystal-native-final-manual-acceptance.",
+      "status": "manually_approved",
+      "limitations": "Development-gated preview.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-031",
+      "title": "Crafting confirmation interrupts rings and clips limit feedback",
+      "affected": "Update 5 Crafting redesign preview at bc2e98b",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "Manual Snes9x review reported that purchases closed and reopened the ring and that Limit appeared as Li. The weapon level display was approved.",
+      "pairings": [],
+      "seed": null,
+      "settings": "Gated Crystal Workshop Acceptance fixture",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        "docs/verification/Update-5-Crafting-Tracker.md",
+        ".codex-build/crystal-crafting-rings/CrystalWorkshop-Rings.sfc"
+      ],
+      "root_cause": "The previous workflow dispatched purchases through a separate event dialogue. Its completion and limit feedback did not fit the tested presentation. The inline implementation also bypasses the native forge rebuild that otherwise returns the cursor to index zero after a handled action.",
+      "subsystem": "crafting_workshop_presentation",
+      "fix_commits": [
+        "ba6f71a"
+      ],
+      "first_fixed_release": null,
+      "automated": "Headless Mesen traced separate A presses, held A, cancellation, cursor movement and repeated purchases on the same ring. The native panel rendered the full Limit text, the Water Seed lock and the exact GP and crystal cost.",
+      "manual_acceptance": "Accepted within the combined scope of the earlier 33 representative gameplay passes and the final 15 Snes9x presentation checks on b3dbf35. See update5-crystal-native-final-manual-acceptance.",
+      "status": "manually_approved",
+      "limitations": "Development-gated preview.",
+      "release_blocker": false
+    },
+    {
+      "id": "SOM-032",
+      "title": "Crafting native selection feedback and eligibility presentation",
+      "affected": "Update 5 Crafting redesign preview at ba6f71a",
+      "reporter": "Manual Snes9x verification",
+      "symptom": "Manual review requested native B only, blinking while a purchase is pending, the native purchase sound, filtered elemental choices, and distinct Status and Enemy Type letter icons.",
+      "pairings": [],
+      "seed": null,
+      "settings": "Gated Crystal Workshop Acceptance fixture",
+      "emulator": "Snes9x, version not recorded",
+      "reproduction": [
+        ".codex-build/crystal-crafting-polish/CrystalWorkshop-Ux.sfc",
+        "docs/verification/Update-5-Crafting-Tracker.md"
+      ],
+      "root_cause": "The preview aliased A to B, skipped the native selected-icon marker and purchase audio, and constructed the Element ring without applying Seed eligibility. The older Status and Enemy Type icons reused generic game graphics.",
+      "subsystem": "crafting_workshop_presentation",
+      "fix_commits": [
+        "b3dbf35"
+      ],
+      "first_fixed_release": null,
+      "automated": "Native controller verification covered B edges, both blink phases, seven effect $2C requests for seven purchases across all six categories, no success audio request for non-purchases, filtered rings with zero, one, three and eight eligible choices, disabled elemental damage, permanent infusion, and field return.",
+      "manual_acceptance": "Accepted within the combined scope of the earlier 33 representative gameplay passes and the final 15 Snes9x presentation checks on b3dbf35. See update5-crystal-native-final-manual-acceptance.",
+      "status": "manually_approved",
+      "limitations": "Development-gated preview.",
       "release_blocker": false
     }
   ]

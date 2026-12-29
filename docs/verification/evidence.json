@@ -1,5 +1,5 @@
 {
-  "scope": "Normalized evidence for Alpha 4 through Alpha 4.4 at b7fdc78. No new runtime tests performed for consolidation.",
+  "scope": "Normalized Alpha 4 through Alpha 4.4 evidence and individually identified Update 5 observations.",
   "legacy_sources": [
     {
       "path": "tests/BossManualAcceptance.csv",
@@ -314,6 +314,304 @@
     }
   ],
   "observations": [
+    {
+      "id": "tairead-original-hexas-baseline",
+      "build": "Original reported Alpha 4.3 ROM, seed EFEDC836053CE5D2",
+      "method": "headless_mesen",
+      "status": "failed",
+      "aspects": ["original_exit"],
+      "note": "The original Snes9x state showed Watermelon cleared and a remapped north marker on physical map 418. Its native SRAM reproduced the same stalled exit through controller movement after Continue. All seven lower-palace Orb flags were already set.",
+      "applicability": "historical",
+      "pairings": ["HEXAS/6E"],
+      "source": "docs/verification/Alpha44-Tairead-Hexas-Recovery.md"
+    },
+    {
+      "id": "tairead-original-hexas-recovery",
+      "build": "Tester ROM EFEDC836053CE5D2 with 02c4d0e marker behavior applied in place",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": ["original_exit", "save_continue"],
+      "note": "Native Continue from the supplied checkpoint's SRAM preserved the cleared arena. Controller movement reached map 419 via 3DD, the missing-Orb negative control remained locked, and the original complete-Orb path reached the Kilroy replacement, native reward, 3F7 return and Fortress flag 75=2. Kilroy HP and party attack received playback-only assistance. Repaired Snes9x snapshot loading is pending.",
+      "applicability": "current",
+      "pairings": ["HEXAS/6E"],
+      "source": "docs/verification/Alpha44-Tairead-Hexas-Recovery.md"
+    },
+    {
+      "id": "update5-crystal-workshop-native",
+      "build": "eaecaf9",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "All six categories, atomic success and failure, stacked/capped attributes, authorization against stale confirmation, disabled mechanic checks, status immunity and damage guards, species and Saber handling, proficiency and ranged critical scaling, forged-family ownership and native save validation passed.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/support/CrystalCraftingPhase1Checks.cs"
+    },
+    {
+      "id": "update5-release-production-generation",
+      "build": "Alpha 0.1 Update 5 isolated candidate",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": [],
+      "note": "Release matrix established 33 destination-owned shuffled Orb callbacks with identical per-weapon totals and no changes to ordinary reward events. Crafting Off differed from Alpha 4.4 only in the title verification text. Crafting On was deterministic and preserved explicit Plando Nothing. Existing Mana Tree Revival, Swap and Random generation were exercised. All 15 manual presentation checks apply to the accepted diagnostic ROM only.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/Alpha5ReleaseGeneration.Tests.ps1"
+    },
+    {
+      "id": "update5-release-production-rendered",
+      "build": "Alpha 0.1 Update 5 isolated candidate",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "On the unchanged production-generated ROM, the external test entered native Watts at Gaia\u2019s Navel and invoked the real claim twice for a single crystal. Controller input purchased one improvement with the native sound request, returned to the field, saved through a native map transition, reset and Continued, then landed normally at Water Palace. No manual result is attributed to the packaged build.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/releases/Update-5-Verification.md"
+    },
+    {
+      "id": "update5-crystal-native-final-manual-acceptance",
+      "build": "b3dbf35",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [],
+      "note": "All 15 presentation checks passed: Forge/Craft only; root Y exit; native B price and blink; held B safe; Y cancels and stops blinking; moving stops blinking; separate B buys in place; native purchase sound audible; first purchase leaves 10 crystals and 245,035 GP; only Gnome, Salamando and Sylphid listed; Status and Enemy Type glyphs approved; Y navigation without Leave; immediate field control; unchanged weapon levels. The earlier 33 gameplay checks remain a separate result.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-native-final/CrystalWorkshop-Final.sfc",
+          "sha256": "3522F10E2A3A77ED69B5A44761C80F92CA51C7F59BF599CFA6A47C92742BCB7B"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-native-final-manual-review",
+      "build": "ba6f71a",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [],
+      "note": "User explicitly approved the category and attribute letter icons, inline purchases without closing the ring, the weapon level display, corrected weapon information and Javelin text, and general functionality. Final presentation acceptance was withheld pending the additional changes in SOM-029 and SOM-032.",
+      "applicability": "historical",
+      "pairings": [],
+      "source": "docs/verification/issues.json#SOM-032"
+    },
+    {
+      "id": "update5-crystal-native-final-automated",
+      "build": "b3dbf35",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "Release build and focused tests passed. The inline transaction leaves the native cancel sentinel intact. Save, gameplay transaction parity, all 72 weapon records and Crafting Off byte parity were checked. Gated generation also passed with Mandatory Mana Seeds, shuffled orbs and spells, and randomized roles.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/CrystalCraftingPhase1.Tests.ps1"
+    },
+    {
+      "id": "update5-crystal-native-final-rendered",
+      "build": "b3dbf35",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "Native B playback verified two-step selection, visible and hidden phases of the selected icon, holds, cancellation, cursor invalidation and direct field exit. Original sale/forge effect $2C was requested exactly once for each of seven successful purchases across all six categories. Sound was traced, with audible verification pending. Element scenarios used 0, 1, 3 and 8 sealed flags, a permanent infusion and a separate damage-disabled ROM. Verified actual rendering, root cancellation, field palette, fullscreen weapon status, native Save/Continue and Cannon Travel.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-native-final/CrystalWorkshop-Final.sfc",
+          "sha256": "3522F10E2A3A77ED69B5A44761C80F92CA51C7F59BF599CFA6A47C92742BCB7B"
+        },
+        {
+          "path": ".codex-build/crystal-crafting-native-final/CrystalWorkshop-Final.srm",
+          "sha256": "BCE6D2183CCBE6C4B9043435CE1CADCDD66C0CCC4BBD5315C27F040ADBC8F903"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-ring-polish-manual-review",
+      "build": "bc2e98b",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [],
+      "note": "Presentation acceptance remained pending. The user confirmed the rings were functional and explicitly approved the weapon level display. They reported confusing icons, unwanted Leave entries, separate purchase dialogues and a clipped Limit label. The earlier 33 gameplay checks remain a separate observation.",
+      "applicability": "historical",
+      "pairings": [],
+      "source": "docs/verification/issues.json#SOM-031"
+    },
+    {
+      "id": "update5-crystal-ring-polish-automated",
+      "build": "ba6f71a",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "Release build and focused runtime and generation checks passed. First press only quotes, changing the owner requires a fresh quote, and the original transaction costs, limits, save records and weapon data passed. Crafting Off was byte-identical with both diagnostic gates enabled.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/CrystalCraftingPhase1.Tests.ps1"
+    },
+    {
+      "id": "update5-crystal-ring-polish-rendered",
+      "build": "ba6f71a",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "Rendered six categories and five attributes using letter icons and the native palette. Controller replay verified the first A quote, second A purchase, held A, held Y cancellation, cursor-change invalidation, repeated purchases, exact balances, the attribute and Accuracy Limit labels, the Water Seed lock, and clean return to the field through the three rings. Separate playback preserved weapon status and reached Water Palace via the native Cannon path after a diagnostic door and native Save/Continue.",
+      "applicability": "potentially_stale",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-polish/CrystalWorkshop-Ux.sfc",
+          "sha256": "E4946A462A02F1D81EE8C881B0F1081A8AECCC8DCD08FECBB4972DD4855C10E7"
+        },
+        {
+          "path": ".codex-build/crystal-crafting-polish/CrystalWorkshop-Ux.srm",
+          "sha256": "44466323081E987778328F862C354C85F785E3181041A0A5F22B5E6B27D5DB41"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-rings-focused",
+      "build": "bc2e98b",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "Release build and focused Phase 1 and purchase checks passed. Verified 72 ordinary-view descriptions and weapon rows including native temporary Mana Sword inputs, Crafting Off byte parity, and a generated coexistence seed combining Mandatory Mana Seeds, shuffled orbs and spells, and randomized roles.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/CrystalCraftingPhase1.Tests.ps1"
+    },
+    {
+      "id": "update5-crystal-rings-rendered",
+      "build": "bc2e98b",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "Controller workflow rendered all six selection rings, including eight entries each in the Element and Enemy Type rings. Cancel kept both balances; buying one STR increment consumed one crystal and 500 GP; display refreshed and the same ring reopened. Undine reported the Water Seed lock. Leave restored control, field sprite palettes matched the initial copy, and a native map transition, autosave, reset and Continue preserved the purchase. A separate playback reached Gaia's Navel Cannon Office through a diagnostic door, then used controller input for the native launch. Flight resumed in bank 00 and landed normally at Water Palace (map 19). A repeated-purchase playback confirmed 500 and 1,500 GP STR upgrades, then a 500 GP Fire infusion. Both originating rings reopened and the final balance was eight crystals and 243,035 GP. The maximum 80-crystal and 9,999,999 GP panel rendered with an unowned Javelin excluded. A separate dense Axe fixture rendered the native fullscreen summary and returned to gameplay.",
+      "applicability": "potentially_stale",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-rings/CrystalWorkshop-Rings.sfc",
+          "sha256": "CC338F5B074FF897A1581D9E1A8F6C25266A32EF1042301C8237DDA7DC9F2DD1"
+        },
+        {
+          "path": ".codex-build/crystal-crafting-rings/CrystalWorkshop-Rings.srm",
+          "sha256": "382D878FB1BF05279C53930505C2A063AF2C88092A9C0475886BB0C0499083D8"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-workshop-manual-gameplay",
+      "build": "eaecaf9",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [],
+      "note": "All 33 representative functional checks passed, covering menu and purchase rules, all six categories, exact costs and limits, locked Water, display of crafted bonuses, ordinary forging, melee, charge and projectiles, and native Save/Continue. Presentation findings are tracked separately in SOM-028 through SOM-030.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md"
+    },
+    {
+      "id": "update5-crystal-workshop-manual-presentation",
+      "build": "eaecaf9",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [],
+      "note": "Presentation acceptance was withheld for the original fixture because it used text category and bonus selections, did not provide direct Leave from Craft, and displayed stale Perfect Hitrate text on the Javelin. The separately recorded 33 gameplay passes still apply to that build.",
+      "applicability": "historical",
+      "pairings": [],
+      "source": "docs/verification/issues.json#SOM-028"
+    },
+    {
+      "id": "update5-crystal-workshop-rendered",
+      "build": "eaecaf9",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "Native controller workflow entered the workshop, cancelled a confirmation, bought Glove strength, forged Glove, left Watts, saved through a native field transition and reset/Continued with the purchase and rank intact. The fullscreen weapon-information check rendered a prefilled dense Axe record. Manual acceptance and live charged/projectile combat checks remain outstanding.",
+      "applicability": "potentially_stale",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Tracker.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-runtime/CrystalWorkshop-Acceptance.sfc",
+          "sha256": "97D5EB692E301B506F75AB1CFA57229D6078AC15F9C8F979DE937782563464DC"
+        },
+        {
+          "path": ".codex-build/crystal-crafting-runtime/CrystalWorkshop-Acceptance.srm",
+          "sha256": "3BCAFAC9374B3C33EB6F583853C5F493F8046B97558D35E0552912DBA06F3AA2"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-phase1-manual-fix2",
+      "build": "851284b",
+      "method": "manual_snes9x",
+      "status": "passed",
+      "aspects": [],
+      "note": "User approved all 11 Fix2 checks. Normal dialogue and inn/GP windows before and after the crystal, correct receipt, reset/Continue, no duplicate reward, Luka's Water Seed prompt, Seed acquisition, both Luka prizes and subsequent dialogue all passed.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/verification/issues.json#SOM-027"
+    },
+    {
+      "id": "update5-crystal-phase1-manual-failed",
+      "build": "9a4da21",
+      "method": "manual_snes9x",
+      "status": "failed",
+      "aspects": [],
+      "note": "The original diagnostic awarded the Mantis Ant crystal and supported Save/Continue, but later NPC and inn/GP windows were corrupt. Luka was not tested successfully because the player lacked the Water Seed. Phase 1 manual acceptance is partial and failed.",
+      "applicability": "historical",
+      "pairings": [],
+      "source": "docs/verification/issues.json#SOM-027"
+    },
+    {
+      "id": "update5-crystal-phase1-rendered-dialogue",
+      "build": "851284b",
+      "method": "headless_mesen",
+      "status": "passed",
+      "aspects": [],
+      "note": "The original exact seed reproduced dialogue corruption and eleven adjacent writes. Fix2 and previous Crafting controls preserved the UI words and rendered cleanly. The compact fixture used diagnostic event dispatch, native dialogue and actual native autosave reset/Continue. Luka refused the first attempt without Water Seed and then awarded the crystal and Axe Orb with the correct completion flag. Manual Snes9x approval is pending.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "docs/verification/Update-5-Crafting-Crystals.md",
+      "artifacts": [
+        {
+          "path": ".codex-build/crystal-crafting-phase1/CrystalCrafting-Dialogue-QuickCheck.snes-test.sfc",
+          "sha256": "4ABD89C086DAFFBDEB75571CC6750779B4F4D68046FC43635959D522F08F2AE9"
+        },
+        {
+          "path": ".codex-build/crystal-crafting-phase1/CrystalCrafting-Dialogue-QuickCheck.snes-test.srm",
+          "sha256": "7D9C08F6ED4ACDBE07B478ADA7015F2CDAE0F483FD073F3E5729720D59575C8D"
+        }
+      ]
+    },
+    {
+      "id": "update5-crystal-phase1-generation",
+      "build": "Update 5 gated Weapon Crafting redesign Phase 1",
+      "method": "structural_generation",
+      "status": "passed",
+      "aspects": ["rom_generation"],
+      "note": "Three fixtures allocated 11, 7 and 9 crystals. Verified deterministic output, explicit Plando Nothing, RNG parity, preserved sibling rewards and event tails, and Weapon Master orb repair priority. Crafting Off matched across the gate.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/CrystalCraftingPhase1.Tests.ps1"
+    },
+    {
+      "id": "update5-crystal-phase1-native",
+      "build": "Update 5 gated Weapon Crafting redesign Phase 1",
+      "method": "instruction_level",
+      "status": "passed",
+      "aspects": [],
+      "note": "Native event interpreter and emitted handlers verified two independent same-event claims, duplicate interaction, completion tail, receipts and released controls. Save hooks verified Continue, independent slots, New Game and rejection of incompatible and corrupt payloads. Manual Snes9x verification remains unrecorded.",
+      "applicability": "current",
+      "pairings": [],
+      "source": "tests/support/CrystalCraftingPhase1Checks.cs"
+    },
     {
       "id": "repeat-spikey-boot",
       "build": "b7fdc78",

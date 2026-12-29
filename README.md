@@ -1,25 +1,28 @@
 # Secret of Mana Randomizer
 It's a multi-mode randomizer for the SNES game Secret of Mana.
 
-## Alpha 0.1 Update 4.4
+## Alpha 0.1 Update 5
 
-This hotfix restores native party/NPC sprites and palettes after leaving Weapon
-Crafting and restores Open World Boss Swap as a separate mode. Swap uses the
-original pairwise algorithm and includes each of the 38 bosses exactly once;
-Random retains independent assignments, including supported duplicates.
-All 1,444 individual Open World boss/location pairings remain supported, with
-existing whole-seed resource guards. Weapon Crafting remains off by default.
+Open World's optional **Weapon Crafting** redesign adds shared Crafting
+Crystals at eligible empty rewards. Bring crystals and GP to Watts to buy
+permanent weapon improvements. Ordinary forging still raises weapon rank and
+attack power while keeping purchased bonuses.
 
-See the [hotfix changelog](docs/releases/Alpha-0.1-Update-4.4.md),
-[player settings guide](docs/releases/Update-4-Player-Guide.md),
-[known limitations](docs/releases/Update-4-Known-Issues.md) and
-[hotfix verification](docs/releases/Update-4.4-Verification.md).
-Update 4.4 fixes enemy-chest gold rewards, the weapon charge HUD, boss arena graphics and two wall encounters.
+**Weapon Orb Shuffle** can individually shuffle the 33 native boss Orb rewards,
+including Sword Orbs. Rewards follow their encounter locations and each weapon
+keeps its total number of Orbs. Default keeps the earlier grouped behavior.
 
-The settings-string schema remains `version=1.49`; the application release is
-`0.1.0-alpha.4.4`. Existing settings, including `opBosses=swap`, can be imported.
-Use the same binary and settings to reproduce a seed. Back up ROMs and saves.
-No game ROM, save or diagnostic fixture is distributed.
+Update 5 also includes the prepared Alpha 4.4 corrections. All 1,444 individual
+Open World boss placements remain available, subject to whole-seed resource
+limits. Boss Swap uses each boss once. Random allows supported duplicates.
+
+See the [Update 5 guide](docs/releases/Update-5-Player-Guide.md),
+[release changelog](docs/releases/Alpha-0.1-Update-5.md) and
+[known issues](docs/releases/Update-4-Known-Issues.md).
+
+The settings-string schema remains `version=1.49`. Older public settings can
+still be imported. Use the same application release and settings to reproduce a
+seed. No game ROM or diagnostic save is distributed.
 
 The eight-character [Hash check](docs/releases/Update-4-Checksum.md) includes the
 seed, all canonical Randomizer settings (including cosmetics, inactive options
@@ -42,7 +45,7 @@ I'll be posting releases, so unless you're actively working on the project, you 
 
 # Using
 
-The current release scope is documented in the Update 4 links above.
+The current release scope is documented in the Update 5 links above.
 [ProjectClosure.json](tests/ProjectClosure.json) is a dated consolidation snapshot,
 not the current compatibility count. Historical Alpha preparation files remain
 available as release history; they are not current development gates.
